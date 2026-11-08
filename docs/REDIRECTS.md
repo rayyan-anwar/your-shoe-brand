@@ -1,0 +1,2 @@
+# Redirects
+Permanent moves live in `redirects.config.json` (currently empty), e.g. `[{ "source": "/old-catalogue", "destination": "/products" }]`. They return **301** and keep the query string (verified on a build with a test entry). Rules enforced by `src/lib/redirects.ts` (unit-tested): no duplicates, loops, chains or self-redirects. Rebuild after editing. The database `Redirect` table exists but is not used yet. If a product slug ever changes, add its old path here; slugs are otherwise stable.

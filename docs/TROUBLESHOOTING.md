@@ -1,0 +1,15 @@
+# Troubleshooting
+- **`prisma` fails downloading engines / `ENOTFOUND binaries.prisma.sh`**: your network blocks Prisma's CDN. Allow `binaries.prisma.sh`.
+- **`tsc` error about `globals.css`**: fixed by `src/types/assets.d.ts`; make sure it exists.
+- **Orders fail with `BUSINESS_NOT_CONFIGURED`**: save the business profile in `/admin/settings`.
+- **`/api/setup/admin` returns 404**: `FIRST_ADMIN_SETUP_TOKEN` is unset or shorter than 16 characters. 409 means an admin already exists.
+- **Emails stay QUEUED**: SMTP variables are not set. FAILED: check the host, port (465 uses TLS) and credentials; use Resend in `/admin/enquiries`.
+- **Online payment unavailable**: Razorpay keys missing or "Online payment" switched off in settings.
+- **Sitemap is empty / canonical URLs relative**: set `NEXT_PUBLIC_SITE_URL` and rebuild.
+- **Database tests refuse to run**: the database name must contain `shoe_test`; they erase all tables.
+- **Mail looks encoded when read raw**: normal quoted-printable encoding; clients decode it.
+- **Missing product/category URL shows a blank page without JavaScript**: known limitation. The response is a correct 404 with noindex, but Next.js delivers that page's text via script. Other unknown URLs render fully on the server. Four fixes were tried without success (colocated not-found files, forcing dynamic rendering, blocking metadata, a database-free not-found page).
+- **Uploaded photos vanish after a deploy**: your host has a temporary disk. Mount a persistent volume and point `STORAGE_DIR` at it.
+- **Photo upload says "could not be processed"**: the file is not a real JPEG/PNG/WebP (the file contents are checked, not the name), is under 300×300, or over 8 MB.
+- **PDF invoice shows "?" for some letters**: PDFs use a standard Latin font and print "INR" instead of the rupee sign; the HTML invoice shows every character.
+- **Hover or reveal animations feel stuck**: check the OS "reduce motion" setting; all movement is disabled by design.

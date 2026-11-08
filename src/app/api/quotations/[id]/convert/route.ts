@@ -1,0 +1,2 @@
+import { api, authed, HttpError } from "@/lib/http"; import { checkoutSchema } from "@/lib/validation"; import { placeOrder } from "@/lib/services/orders";
+export const POST = authed("quote:request", {}, async (c) => { const r = await placeOrder(c.user, { kind: "quotation", quotationId: c.params.id }, checkoutSchema.parse(await c.json()), c.req.headers.get("idempotency-key") ?? ""); return Response.json(r, { status: r.replayed ? 200 : 201 }); });

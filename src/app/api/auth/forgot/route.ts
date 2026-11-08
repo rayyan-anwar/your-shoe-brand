@@ -1,0 +1,2 @@
+import { api, authed, HttpError } from "@/lib/http"; import { z } from "zod"; import { email } from "@/lib/validation"; import { requestPasswordReset } from "@/lib/services/auth";
+export const POST = api({ limit: { name: "forgot", max: 5, windowMs: 3600_000 } }, async (c) => { await requestPasswordReset(z.object({ email }).parse(await c.json()).email); return { ok: true, message: "If an account exists for that email, a reset link has been prepared." }; });

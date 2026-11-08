@@ -1,0 +1,19 @@
+import { expect, test } from "@playwright/test";
+test("home page shows the hero and a working primary action", async ({ page }) => {
+  await page.goto("/"); await expect(page.getByRole("heading", { level: 1 })).toContainText("Wholesale Prices");
+  await page.getByRole("link", { name: "Explore Wholesale Collection" }).click(); await expect(page).toHaveURL(/\/products/);
+});
+test("signed-out visitors are sent to sign in for private areas", async ({ page }) => {
+  await page.goto("/admin"); await expect(page).toHaveURL(/\/login\?next=%2Fadmin/); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
+});
+test("contact form shows server validation messages", async ({ page }) => {
+  await page.goto("/contact"); await page.getByRole("button", { name: "Send enquiry" }).click(); await expect(page.getByRole("alert").first()).toBeVisible();
+});
+test("analytics asks first and loads nothing before consent", async ({ page }) => {
+  const gtag: string[] = []; page.on("request", (r) => { if (r.url().includes("googletagmanager")) gtag.push(r.url()); });
+  await page.goto("/"); await expect(page.getByRole("dialog", { name: "Cookies and analytics" })).toBeVisible(); expect(gtag).toHaveLength(0);
+  await page.getByRole("button", { name: "Reject analytics" }).click(); await expect(page.getByRole("dialog")).toBeHidden(); await page.reload(); await expect(page.getByRole("dialog")).toBeHidden(); expect(gtag).toHaveLength(0);
+});
+test("reduced motion keeps content visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await expect(page.getByText("Quantity-based pricing")).toBeVisible();
+});

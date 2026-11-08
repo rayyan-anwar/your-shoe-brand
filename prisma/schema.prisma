@@ -1,0 +1,601 @@
+// YOUR SHOE BRAND – B2B wholesale platform. Developer: Rayyan Anwar. Stage 1 schema (Prisma 6, PostgreSQL).
+// Money = Decimal (never Float). Order/invoice rows snapshot name, SKU, price, tax at purchase time.
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES_MANAGER
+  DISTRIBUTOR
+  BUSINESS_CUSTOMER
+}
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+}
+enum ApplicationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  INFO_REQUIRED
+}
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+enum PaymentMethod {
+  RAZORPAY
+  BANK_TRANSFER
+  MANUAL
+  COD
+  CREDIT_TERMS
+}
+enum PaymentMode {
+  LIVE
+  TEST
+  OFFLINE
+}
+enum QuotationStatus {
+  REQUESTED
+  QUOTED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CONVERTED
+}
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  SPAM
+}
+enum NotifyStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+enum InventoryReason {
+  RECEIPT
+  RESERVE
+  RELEASE
+  SALE
+  ADJUSTMENT
+  RETURN
+}
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+enum AddressType {
+  BILLING
+  SHIPPING
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  phone           String?
+  role            Role      @default(BUSINESS_CUSTOMER)
+  status          AccountStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  sessions        Session[]
+  resetTokens     PasswordResetToken[]
+  distributor     DistributorProfile?
+  applications    DistributorApplication[]
+  addresses       Address[]
+  cart            Cart?
+  orders          Order[]
+  quotations      Quotation[]
+  saved           SavedProduct[]
+  auditLogs       AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // SHA-256 of cookie token; raw token never stored
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Address {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      AddressType
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pin       String
+  country   String      @default("IN")
+  isDefault Boolean     @default(false)
+  @@index([userId])
+}
+
+model DistributorApplication {
+  id            String   @id @default(cuid())
+  reference     String   @unique
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName      String
+  businessName  String
+  email         String
+  mobile        String
+  whatsapp      String?
+  state         String
+  city          String
+  address       String
+  pin           String
+  businessType  String
+  gstin         String?
+  yearsInBusiness Int?
+  monthlyVolume String?
+  categories    String[]
+  notes         String?
+  status        ApplicationStatus @default(PENDING)
+  adminNotes    String?
+  publicMessage String? // shown to the applicant on status lookup
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  documents     ApplicationDocument[]
+  @@index([status])
+  @@index([email])
+  @@index([gstin])
+}
+
+model ApplicationDocument {
+  id            String @id @default(cuid())
+  applicationId String
+  application   DistributorApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  storageKey    String
+  filename      String
+  mime          String
+  sizeBytes     Int
+}
+
+model PricingGroup {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  profiles    DistributorProfile[]
+  tiers       PriceTier[]
+}
+
+model DistributorProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName  String
+  gstin         String?
+  pricingGroupId String?
+  pricingGroup  PricingGroup? @relation(fields: [pricingGroupId], references: [id], onDelete: SetNull)
+  discountPct   Decimal? @db.Decimal(5, 2)
+  creditEnabled Boolean  @default(false) // only an admin may enable
+  creditLimit   Decimal? @db.Decimal(12, 2)
+  approvedAt    DateTime?
+  approvedById  String?
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  seoTitle    String?
+  seoDescription String?
+  sortOrder   Int      @default(0)
+  products    Product[]
+}
+
+model Size {
+  id        String @id @default(cuid())
+  label     String @unique
+  sortOrder Int    @default(0)
+  variants  ProductVariant[]
+}
+model Color {
+  id       String @id @default(cuid())
+  name     String @unique
+  hex      String?
+  variants ProductVariant[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  sku           String   @unique
+  slug          String   @unique
+  name          String
+  description   String
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id])
+  brand         String?
+  material      String?
+  soleMaterial  String?
+  productType   String?
+  countryOfOrigin String?
+  moq           Int      @default(1)
+  packQty       Int      @default(1)
+  srp           Decimal? @db.Decimal(12, 2)
+  gstRate       Decimal  @db.Decimal(5, 2)
+  hsnCode       String?
+  dispatchDays  Int?
+  specs         Json?
+  status        ProductStatus @default(DRAFT)
+  seoTitle      String?
+  seoDescription String?
+  isSample      Boolean  @default(false) // flags synthetic seed data
+  publishedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  images        ProductImage[]
+  variants      ProductVariant[]
+  tiers         PriceTier[]
+  saved         SavedProduct[]
+  @@index([status, categoryId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String  // editable by admin; required for accessibility
+  baseKey   String  @default("") // storage prefix; variants are <baseKey>-<width>.webp|avif and <baseKey>-fb.jpg
+  widths    Int[]
+  width     Int
+  height    Int
+  sortOrder Int     @default(0)
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sizeId    String
+  size      Size    @relation(fields: [sizeId], references: [id])
+  colorId   String
+  color     Color   @relation(fields: [colorId], references: [id])
+  sku       String  @unique
+  onHand    Int     @default(0) // add CHECK (onHand >= 0 AND reserved >= 0) in migration SQL
+  reserved  Int     @default(0)
+  movements InventoryMovement[]
+  cartItems CartItem[]
+  orderItems OrderItem[]
+  quoteItems QuotationItem[]
+  @@unique([productId, sizeId, colorId])
+}
+
+model InventoryMovement {
+  id        String   @id @default(cuid())
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  delta     Int
+  reason    InventoryReason
+  orderId   String?
+  actorId   String?
+  note      String?
+  createdAt DateTime @default(now())
+  @@index([variantId, createdAt])
+}
+
+// groupId NULL = default wholesale tier (shown to approved buyers only). Add partial unique indexes in migration SQL.
+model PriceTier {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  groupId   String?
+  group     PricingGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  minQty    Int
+  maxQty    Int?
+  unitPrice Decimal @db.Decimal(12, 2)
+  @@index([productId, groupId, minQty])
+}
+
+model SavedProduct {
+  userId    String
+  productId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([userId, productId])
+}
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @updatedAt
+  items     CartItem[]
+}
+
+model CartItem { // no prices stored: server recomputes on every read
+  id        String @id @default(cuid())
+  cartId    String
+  cart      Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  qty       Int
+  @@unique([cartId, variantId])
+}
+
+model Coupon {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  type      DiscountType
+  value     Decimal  @db.Decimal(12, 2)
+  minOrder  Decimal? @db.Decimal(12, 2)
+  maxUses   Int?
+  usedCount Int      @default(0)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  active    Boolean  @default(true)
+  orders    Order[]
+}
+
+model Quotation {
+  id         String   @id @default(cuid())
+  number     String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  status     QuotationStatus @default(REQUESTED)
+  validUntil DateTime?
+  buyerNote  String?
+  adminNote  String?
+  createdAt  DateTime @default(now())
+  items      QuotationItem[]
+  order      Order?
+}
+
+model QuotationItem {
+  id          String @id @default(cuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+  qty         Int
+  quotedPrice Decimal? @db.Decimal(12, 2) // set by admin
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  orderNumber    String   @unique
+  idempotencyKey String   @unique // blocks duplicate order creation on retry/double-click
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  quotationId    String?  @unique
+  quotation      Quotation? @relation(fields: [quotationId], references: [id])
+  couponId       String?
+  coupon         Coupon?  @relation(fields: [couponId], references: [id])
+  status         OrderStatus   @default(PENDING)
+  paymentStatus  PaymentStatus @default(UNPAID)
+  paymentMethod  PaymentMethod
+  subtotal       Decimal  @db.Decimal(12, 2)
+  discountTotal  Decimal  @db.Decimal(12, 2) @default(0)
+  shippingTotal  Decimal  @db.Decimal(12, 2) @default(0)
+  taxTotal       Decimal  @db.Decimal(12, 2)
+  shippingTax    Decimal  @db.Decimal(12, 2) @default(0)
+  placeOfSupply  String?
+  grandTotal     Decimal  @db.Decimal(12, 2)
+  gstin          String?
+  billingAddress  Json
+  shippingAddress Json
+  notes          String?
+  placedAt       DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          OrderItem[]
+  history        OrderStatusHistory[]
+  payments       Payment[]
+  invoice        Invoice?
+  shipments      Shipment[]
+  @@index([userId, placedAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  sku         String  // snapshots below survive product edits/deletes
+  productName String
+  size        String
+  color       String
+  qty         Int
+  unitPrice   Decimal @db.Decimal(12, 2)
+  taxRate     Decimal @db.Decimal(5, 2)
+  discount    Decimal @db.Decimal(12, 2) @default(0)
+  taxAmount   Decimal @db.Decimal(12, 2)
+  cgst        Decimal @db.Decimal(12, 2) @default(0)
+  sgst        Decimal @db.Decimal(12, 2) @default(0)
+  igst        Decimal @db.Decimal(12, 2) @default(0)
+  lineTotal   Decimal @db.Decimal(12, 2)
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  from      OrderStatus?
+  to        OrderStatus
+  actorId   String?
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id])
+  method            PaymentMethod
+  mode              PaymentMode
+  status            PaymentStatus
+  amount            Decimal  @db.Decimal(12, 2)
+  currency          String   @default("INR")
+  providerOrderId   String?
+  providerPaymentId String?  @unique // blocks duplicate payment processing
+  signatureVerified Boolean  @default(false)
+  reference         String?  // bank UTR / offline reference
+  recordedById      String?  // admin who recorded an offline payment
+  paidAt            DateTime?
+  createdAt         DateTime @default(now())
+  @@index([orderId])
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventId     String
+  payload     Json
+  receivedAt  DateTime @default(now())
+  processedAt DateTime?
+  @@unique([provider, eventId]) // duplicate deliveries are ignored
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  orderId       String   @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  subtotal      Decimal  @db.Decimal(12, 2)
+  taxTotal      Decimal  @db.Decimal(12, 2)
+  total         Decimal  @db.Decimal(12, 2)
+  snapshot      Json     // seller/buyer/GST details frozen at issue time
+  pdfKey        String?
+  issuedAt      DateTime @default(now())
+  dueAt         DateTime?
+}
+
+model Shipment {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  carrier        String
+  trackingNumber String?
+  trackingUrl    String?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  notes          String?
+}
+
+model ContactEnquiry {
+  id           String   @id @default(cuid())
+  reference    String   @unique
+  fullName     String
+  businessName String?
+  email        String
+  phone        String
+  state        String?
+  city         String?
+  type         String
+  estQuantity  Int?
+  subject      String
+  message      String
+  status       EnquiryStatus @default(NEW)
+  ipHash       String?
+  emailStatus  NotifyStatus  @default(QUEUED)
+  createdAt    DateTime @default(now())
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  type        String
+  channel     String   @default("email")
+  toAddress   String
+  status      NotifyStatus @default(QUEUED)
+  error       String?
+  providerRef String?  // set only when the provider confirms
+  relatedType String?
+  relatedId   String?
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model BusinessSetting {
+  key   String @id
+  value Json
+}
+
+model Redirect {
+  id         String  @id @default(cuid())
+  fromPath   String  @unique
+  toPath     String
+  statusCode Int     @default(301)
+  active     Boolean @default(true)
+}
+
+model ContentPage {
+  id             String  @id @default(cuid())
+  slug           String  @unique
+  title          String
+  body           String
+  isDraft        Boolean @default(true)
+  seoTitle       String?
+  seoDescription String?
+  updatedAt      DateTime @updatedAt
+}
+
+// Sequences for order, invoice, quotation and application numbers
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
