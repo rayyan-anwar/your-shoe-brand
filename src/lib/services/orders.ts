@@ -21,7 +21,7 @@ import { notifyOrderPlaced, notifyOrderStatus } from "./notify-events";
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type OrderSource = { kind: "cart" } | { kind: "quotation"; quotationId: string };
-export const ORDER_INCLUDE = { items: true, history: { orderBy: { createdAt: "asc" } }, payments: { select: { id: true, method: true, mode: true, status: true, amount: true, reference: true, paidAt: true } }, shipments: true, invoice: { select: { id: true, invoiceNumber: true, issuedAt: true } } } satisfies Prisma.OrderInclude;
+export const ORDER_INCLUDE = { items: { include: { variant: { include: { product: { select: { sellerId: true, seller: { select: { displayName: true } } } } } } }, history: { orderBy: { createdAt: "asc" } }, payments: { select: { id: true, method: true, mode: true, status: true, amount: true, reference: true, paidAt: true } }, shipments: true, invoice: { select: { id: true, invoiceNumber: true, issuedAt: true } } } satisfies Prisma.OrderInclude;
 
 async function loadLines(tx: Tx, user: SessionUser, src: OrderSource) {
   if (src.kind === "cart") {
@@ -129,13 +129,15 @@ async function transition(tx: Tx, orderId: string, to: OrderStatus, actorId: str
   for (const it of o.items) if (it.variantId) qty.set(it.variantId, (qty.get(it.variantId) ?? 0) + it.qty);
   const ids = [...qty].sort((a, b) => a[0].localeCompare(b[0]));
   if (to === "SHIPPED") {
-    await tx.shipment.create({ data: { orderId, carrier: p.shipment!.carrier, trackingNumber: p.shipment!.trackingNumber, trackingUrl: p.shipment!.trackingUrl, shippedAt: new Date() } });
+    const bookedShipments = await tx.shipment.findMany({ where: { orderId } });
+    if (bookedShipments.length) await tx.shipment.updateMany({ where: { orderId }, data: { shippedAt: new Date(), shipmentStatus: "IN_TRANSIT" } });
+    else await tx.shipment.create({ data: { orderId, pickupGroupKey: "VAYRO", carrier: p.shipment!.carrier, trackingNumber: p.shipment!.trackingNumber, trackingUrl: p.shipment!.trackingUrl, shippedAt: new Date(), shipmentStatus: "IN_TRANSIT" } });
     for (const [id, q] of ids) {
       const n = await tx.$executeRaw`UPDATE "ProductVariant" SET "onHand" = "onHand" - ${q}, "reserved" = "reserved" - ${q} WHERE "id" = ${id} AND "reserved" >= ${q} AND "onHand" >= ${q}`;
       if (n !== 1) throw new HttpError(409, "Stock records do not match this order. Check inventory before shipping.", "INVENTORY_MISMATCH");
       await tx.inventoryMovement.create({ data: { variantId: id, delta: -q, reason: "SALE", orderId, actorId } });
     }
-  } else if (to === "DELIVERED") await tx.shipment.updateMany({ where: { orderId, deliveredAt: null }, data: { deliveredAt: new Date() } });
+  } else if (to === "DELIVERED") await tx.shipment.updateMany({ where: { orderId, deliveredAt: null }, data: { deliveredAt: new Date(), shipmentStatus: "DELIVERED" } });
   else if (to === "CANCELLED") {
     for (const [id, q] of ids) {
       await tx.$executeRaw`UPDATE "ProductVariant" SET "reserved" = "reserved" - ${q} WHERE "id" = ${id} AND "reserved" >= ${q}`;
