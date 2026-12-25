@@ -1,16 +1,36 @@
-# NOT RUN YET: written without access to GitHub Actions. Check the first run's logs.
 name: ci
-on: { push: { branches: [main] }, pull_request: {} }
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    name: Build, database, API and browser verification
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:16
-        env: { POSTGRES_PASSWORD: test, POSTGRES_DB: shoe_test }
-        ports: ["5432:5432"]
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: shoe_test
+        ports:
+          - "5432:5432"
         options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:test@localhost:5432/shoe_test
       TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/shoe_test
@@ -26,19 +46,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with:
+          node-version: 22
+          cache: npm
       - run: npm ci
-      - run: sudo apt-get install -y poppler-utils   # lets the tests read text out of the PDF invoice
-      - run: npx prisma validate
-      - run: npx prisma generate
-      - run: npx tsc --noEmit
-      - run: npm test
-      - name: Create schema with real Prisma, then the extra constraints
+      - name: Install PDF inspection utility
+        run: sudo apt-get install -y poppler-utils
+      - name: Validate Prisma schema
+        run: npx prisma validate
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Database integration tests
         run: |
           npx prisma db push --skip-generate
           psql -h localhost -U postgres -d shoe_test -v ON_ERROR_STOP=1 -f prisma/sql/post-init.sql
-      - run: npm run test:db
-      - name: Seed, build, start and run the SEO checks
+          npm run test:db
+      - name: Build, seed and SEO smoke tests
         run: |
           npx prisma db push --skip-generate --force-reset
           psql -h localhost -U postgres -d shoe_test -v ON_ERROR_STOP=1 -f prisma/sql/post-init.sql
@@ -48,7 +75,7 @@ jobs:
           npx -y wait-on -t 60000 http://localhost:3000/robots.txt
           SITE=https://www.example.com npm run test:seo -- http://localhost:3000
           kill %1
-      - name: Full business flow over HTTP (empty database)
+      - name: Full business flow over HTTP
         run: |
           npx prisma db push --skip-generate --force-reset
           psql -h localhost -U postgres -d shoe_test -v ON_ERROR_STOP=1 -f prisma/sql/post-init.sql
