@@ -719,3 +719,13 @@ html[data-theme="light"] .shop-hero-actions .shop-secondary{color:#514123;border
 .shop-brand-group-heading .shop-kicker{font-size:.56rem}
 @media(max-width:600px){.shop-brand-tile{flex-basis:78vw;max-width:310px}.shop-brand-grid{gap:.75rem;margin-right:-.2rem;padding-right:.8rem}.shop-brand-model{font-size:.59rem}.shop-brand-discovery{align-items:flex-start;flex-direction:column;padding:1rem}}
 @media(prefers-reduced-motion:reduce){.shop-brand-tile{transition:none}.shop-brand-grid{scroll-behavior:auto}}
+
+
+/* Prominent VAYRO brand signature on the storefront hero, alongside the globe artwork. */
+.shop-hero-brand{display:grid;grid-template-columns:62px auto;grid-template-rows:auto auto;align-items:center;column-gap:.85rem;width:max-content;max-width:100%;margin:0 0 1.35rem;padding:.65rem 1rem .65rem .7rem;border:1px solid rgba(209,180,119,.42);border-radius:12px;background:linear-gradient(120deg,rgba(209,180,119,.13),rgba(209,180,119,.025));box-shadow:0 10px 30px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.06);color:#e4c98f}
+.shop-hero-brand svg{grid-row:1/3;width:62px;height:auto;filter:drop-shadow(0 3px 8px rgba(209,180,119,.18))}
+.shop-hero-brand>span{align-self:end;font:750 1.65rem/.95 var(--font-sans);letter-spacing:.25em;color:var(--ink)}
+.shop-hero-brand small{align-self:start;margin-top:.3rem;font-size:.52rem;font-weight:750;letter-spacing:.19em;color:var(--muted)}
+html[data-theme="light"] .shop-hero-brand{background:linear-gradient(120deg,rgba(177,145,85,.16),rgba(255,255,255,.65));border-color:rgba(110,87,48,.3);color:#765a28}
+html[data-theme="light"] .shop-hero-brand>span{color:#24252a}
+@media(max-width:600px){.shop-hero-brand{grid-template-columns:52px auto;margin-bottom:1rem;padding:.55rem .8rem .55rem .55rem}.shop-hero-brand svg{width:52px}.shop-hero-brand>span{font-size:1.4rem}.shop-hero-brand small{font-size:.46rem}}
