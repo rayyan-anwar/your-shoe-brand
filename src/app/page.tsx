@@ -113,6 +113,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Bacca Bucci Essential blue men's sports shoes, official product image",
     source: "Bacca Bucci official product page",
   },
+  clarks: {
+    url: "https://cdn.media.amplience.net/i/clarks/26155522_GW_1?fmt=auto&img404=imageNotFound&qlt=75&w=1200",
+    alt: "Clarks Wallabee black suede shoe, official product image",
+    source: "Clarks official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
