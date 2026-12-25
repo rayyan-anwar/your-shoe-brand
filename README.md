@@ -74,3 +74,7 @@ Still not built: multi-vendor seller onboarding and tenant isolation, brand and 
 
 ## Review before production
 GST rates per product, intra/inter-state logic, shipping GST rate, state-code table and invoice layout are drafts that need review by your tax adviser. Invoices carry a DRAFT notice until `invoiceDraft` is set to false.
+
+
+## Automated brand discovery (foundation)
+VAYRO now has a documented discovery pipeline and database entities for configured sources, brand candidates, product candidates, image-rights evidence and auditable sync runs. Candidates are deliberately isolated from the live catalogue: discovery never creates public products, inventory, seller authorization or pricing. User-added sources remain disabled until configured and reviewed; the built-in Wikidata source is enabled for metadata-only discovery. See [Automated Brand Discovery](docs/VAYRO-AUTOMATED-BRAND-DISCOVERY.md). The worker now supports public RSS/Atom and JSON feeds plus a built-in Wikidata footwear-manufacturer discovery connector. Admins can register/enable sources, run discovery, review brand/product candidates and verify brands. Only owner-verified brands appear in the public brand showcase; product candidates remain unpublished; candidate-to-product import is a later phase. Daily Vercel Cron is configured for production, subject to the production database migration and initial seed.
