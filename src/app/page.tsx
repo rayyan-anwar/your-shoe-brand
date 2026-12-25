@@ -6,6 +6,7 @@ import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
+import BrandCarousel from "@/components/BrandCarousel";
 
 export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
@@ -54,6 +55,29 @@ const brandShowcase = [
   { name: "Solethreads", slug: "solethreads", region: "India", models: ["Flip-Flops","Slides","Clogs"] },
   { name: "Bacca Bucci", slug: "baccabucci", region: "India", models: ["High-Tops","Chunky Sneakers","Casual Boots"] },
 ];
+
+const officialBrandPhotos: Record<string, { url: string; alt: string; source: string }> = {
+  skechers: {
+    url: "https://images.skechers.com/image%3Bwidth%3D1120%2Cformat%3Dauto/54351ID_BLU_HERO_LG?width=800",
+    alt: "Skechers GO RUN 400 blue running shoe, official product image",
+    source: "Skechers official product page",
+  },
+  puma: {
+    url: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_600%2Ch_600/global/399781/15/sv01/fnd/IND/fmt/png/Suede-Classic-Sneakers",
+    alt: "PUMA Suede Classic sneaker, official product image",
+    source: "PUMA India official product page",
+  },
+  adidas: {
+    url: "https://assets.adidas.com/images/w_500%2Cf_auto%2Cq_auto/4c70105150234ac4b948a8bf01187e0c_9366/Samba_OG_Shoes_Black_B75807_01_standard.jpg",
+    alt: "adidas Samba OG black shoe, official product image",
+    source: "adidas India official product page",
+  },
+  converse: {
+    url: "https://converse.in/cdn/shop/files/m9160c_a_107x1-web_7a2ad499-86c8-475f-9795-210bfd542e40.jpg?v=1785503368&width=3840",
+    alt: "Converse Chuck Taylor All Star black high-top, official product image",
+    source: "Converse India official product page",
+  },
+};
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 
@@ -120,11 +144,11 @@ export default async function Home() {
         <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
         {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
           <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{brandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
-          <div className="shop-brand-grid" role="list" aria-label={region + " brand slider"}>{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
-            <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{match ? "SHOP LIVE COLLECTION" : "POPULAR MODELS GUIDE"}</span></div>
+          <BrandCarousel label={region + " footwear brands"}>{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
+            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO LIVE COLLECTION" : "POPULAR MODELS GUIDE"}</span></div>
             <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
             <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>
-          </Link>; })}</div>
+          </Link>; })}</BrandCarousel>
           <p className="shop-brand-note">Model names are discovery guides. Live product availability and images appear when sellers publish verified listings on VAYRO.</p>
         </div>)}
         <div className="shop-brand-discovery"><strong>Not limited to these labels.</strong><span>VAYRO is an open footwear marketplace. Explore all listed brands, new sellers and independent footwear collections.</span><Link href="/products">Explore the complete marketplace ↗</Link></div>
