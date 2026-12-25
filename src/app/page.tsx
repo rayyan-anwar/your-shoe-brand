@@ -178,6 +178,16 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Mochi men's tan formal Oxford shoe, official product image",
     source: "Mochi official product page",
   },
+  fila: {
+    url: "https://fila.co.in/cdn/shop/files/11011174_1.jpg?v=1738149601&width=1080",
+    alt: "Fila TERATECH 600 black men's sneaker, official product image",
+    source: "Fila India official product page",
+  },
+  crocs: {
+    url: "https://www.crocs.in/cdn/shop/files/10001-410_1.jpg?v=1738149601&width=1200",
+    alt: "Crocs Classic Clog navy unisex clog, official product image",
+    source: "Crocs India official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
