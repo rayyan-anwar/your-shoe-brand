@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 type Product = {
@@ -11,6 +11,17 @@ type Product = {
 
 export default function CatalogueCompare({ products }: { products: Product[] }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("shoe-compare-v1") ?? "[]");
+      if (Array.isArray(saved)) setSelected(saved.filter((id): id is string => typeof id === "string").slice(0, 3));
+    } catch { /* ignore invalid or unavailable browser storage */ }
+    setHydrated(true);
+  }, []);
+  useEffect(() => {
+    if (hydrated) window.localStorage.setItem("shoe-compare-v1", JSON.stringify(selected));
+  }, [hydrated, selected]);
   const chosen = useMemo(() => products.filter((p) => selected.includes(p.id)), [products, selected]);
   function toggle(id: string) {
     setSelected((current) => current.includes(id) ? current.filter((v) => v !== id) : current.length < 3 ? [...current, id] : current);
