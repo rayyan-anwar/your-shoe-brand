@@ -7,7 +7,7 @@ const cats = ["Men's Shoes", "Women's Shoes", "Sports Shoes", "Sneakers", "Casua
 async function main() {
   const slug = (s: string) => s.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   for (const [i, name] of cats.entries()) await db.category.upsert({ where: { slug: slug(name) }, create: { name, slug: slug(name), sortOrder: i }, update: {} });
-  await db.pricingGroup.upsert({ where: { name: "Standard Distributor" }, create: { name: "Standard Distributor", description: "Sample group" }, update: {} });
+  await db.pricingGroup.upsert({ where: { name: "Standard Distributor" }, create: { name: "Standard Distributor", description: "Sample group" }, update: {} });\n  await db.brandSource.upsert({ where: { sourceType_baseUrl: { sourceType: "WIKIDATA", baseUrl: "https://query-next.wikidata.org/sparql" } }, create: { name: "Wikidata footwear manufacturer index", sourceType: "WIKIDATA", baseUrl: "https://query-next.wikidata.org/sparql", enabled: true, trustLevel: "VERIFIED", permittedUse: "METADATA_ONLY", termsUrl: "https://www.wikidata.org/wiki/Wikidata:Reuse" }, update: {} });
   if (await db.product.findUnique({ where: { sku: "MCS-101" } })) return console.log("Sample product already present.");
   const category = await db.category.findUniqueOrThrow({ where: { slug: "casual-shoes" } });
   const p = await db.product.create({ data: { sku: "MCS-101", slug: "mens-casual-shoe-mcs-101", name: "Men's Casual Shoe", description: "[SAMPLE] Casual lace-up shoe. Replace this sample product with real catalogue data.", categoryId: category.id, moq: 12, gstRate: "5", status: "PUBLISHED", isSample: true, publishedAt: new Date() } });
