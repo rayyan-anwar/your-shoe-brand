@@ -55,6 +55,7 @@ export async function setupFirstAdmin(i: z.infer<typeof setupAdminSchema>) {
   const configuredOwner = ownerEmail();
   if (!expected || expected.length < 16 || !configuredOwner) throw new HttpError(404, "Not found.", "NOT_FOUND");
   if (!eq(i.setupToken, expected)) throw new HttpError(403, "Invalid setup token.", "BAD_SETUP_TOKEN");
+  if (await db.user.count({ where: { role: "ADMIN" } })) throw new HttpError(409, "Setup has already been completed.", "SETUP_DONE");
   if (i.email.trim().toLowerCase() !== configuredOwner) throw new HttpError(403, "Only the configured VAYRO owner email can create the main administrator.", "OWNER_EMAIL_MISMATCH");
   const hash = await hashPassword(i.password);
   return db.$transaction(async (tx) => {
