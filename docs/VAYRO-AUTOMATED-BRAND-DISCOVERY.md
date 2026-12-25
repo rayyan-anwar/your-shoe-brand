@@ -46,11 +46,11 @@ Additional RSS/Atom and JSON feeds can be registered from Admin → Brand discov
 A daily GitHub Actions schedule calls `/api/cron/brand-discovery`. Configure repository secrets `VAYRO_DISCOVERY_CRON_URL` and `BRAND_DISCOVERY_CRON_SECRET`; the route also accepts `CRON_SECRET` if a Vercel Cron schedule is configured separately. The worker checks at most four enabled sources per run, prioritizes sources least recently checked, uses bounded fetch timeouts and idempotent upserts, and disables a source after repeated failures. Feed URLs must use HTTPS and resolve to public IP addresses; redirects are rejected. Keep future partner credentials in server-side environment variables or a secrets manager, never in the browser or repository. The built-in Wikidata connector needs no API key.
 
 ## Admin workflow
-1. Open Admin → Brand discovery.
-2. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.
-3. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.
-4. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.
-5. Review product candidates individually. Product records, prices, stock and images are never automatically published from discovery. Licensed image status requires a rights-evidence URL.
+1. Apply the migration with `npm run db:deploy` and register the built-in source with `npm run db:seed:discovery` (this dedicated seed does not create sample products).\n2. Open Admin → Brand discovery.
+3. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.
+4. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.
+5. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.
+6. Review product candidates individually. Product records, prices, stock and images are never automatically published from discovery. Licensed image status requires a rights-evidence URL.
 
 ## Rollout gates
 - Apply the Prisma migration in a controlled deployment after backup.
