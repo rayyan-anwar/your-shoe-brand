@@ -248,7 +248,7 @@ const officialBrandLinks: Record<string, string> = {
   crocs: "https://www.crocs.in/", clarks: "https://www.clarks.in/", drmartens: "https://www.drmartens.com/",
   hoka: "https://in.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
   birkenstock: "https://www.birkenstock.com/", campus: "https://www.campusshoes.com/", relaxo: "https://relaxofootwear.com/",
-  redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", metro: "https://www.metroshoes.com/",
+  redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", timberland: "https://www.timberland.com/", metro: "https://www.metroshoes.com/",
   neemans: "https://neemans.com/", comet: "https://www.wearcomet.com/", walkaroo: "https://www.walkaroo.in/",
   aqualite: "https://www.aqualiteindia.com/", liberty: "https://www.libertyshoesonline.com/",
   khadims: "https://www.khadims.com/", mochi: "https://www.mochishoes.com/",
