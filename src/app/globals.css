@@ -463,3 +463,78 @@ footer{border-top-color:rgba(209,180,119,.18)}
 @media(max-width:600px){.vayro-mark{width:112px;height:49px;flex-basis:112px}.vayro-infinity{left:35px;width:42px;height:23px}.vayro-letter{font-size:1rem}.letter-v{--to-x:10px}.letter-a{--to-x:29px}.letter-y{--to-x:49px}.letter-r{--to-x:68px}.letter-o{--to-x:88px}.vayro-letter{top:31px}}
 @media(prefers-reduced-motion:reduce){.infinity-trail,.infinity-core,.infinity-orbit,.vayro-letter{animation:none!important}.infinity-trail{stroke-dashoffset:0;opacity:.75}.vayro-letter{opacity:1;left:var(--to-x);top:34px;transform:none}}
 
+
+
+/* ===== Consistent VAYRO styling for every public destination ===== */
+.vayro-page-shell>main:not(.vayro-shop){
+  max-width:1280px;
+  min-height:52vh;
+  margin:0 auto;
+  padding:clamp(2rem,5vw,4.5rem) clamp(1rem,4vw,3.5rem) 5rem;
+}
+.vayro-page-shell>main:not(.vayro-shop)>h1{
+  max-width:18ch;
+  margin:0 0 1rem;
+  color:#f2eee4;
+  font-size:clamp(2.5rem,5.2vw,4.6rem);
+  line-height:.99;
+}
+.vayro-page-shell>main:not(.vayro-shop)>.lead{
+  max-width:66ch;
+  margin:0 0 2rem;
+  color:#aeb1b8;
+  line-height:1.8;
+}
+.vayro-page-shell>main:not(.vayro-shop)>h1:after{
+  content:"";
+  display:block;
+  width:58px;
+  height:2px;
+  margin-top:1.1rem;
+  background:linear-gradient(90deg,#e1c88d,rgba(209,180,119,.12));
+}
+.vayro-page-shell>main:not(.vayro-shop) form:not(.shop-search){
+  margin-top:1.5rem;
+  padding:clamp(1.2rem,3vw,2rem);
+  border:1px solid rgba(209,180,119,.2);
+  border-radius:14px;
+  background:linear-gradient(150deg,rgba(24,29,39,.96),rgba(11,15,22,.98));
+  box-shadow:0 16px 42px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.vayro-page-shell>main:not(.vayro-shop) form.inline{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  align-items:end;
+  gap:.8rem;
+}
+.vayro-page-shell>main:not(.vayro-shop) .grid>.card,
+.vayro-page-shell>main:not(.vayro-shop) .grid>li.card{
+  border-color:rgba(209,180,119,.17);
+  background:linear-gradient(155deg,#171d27,#0d1118);
+}
+.vayro-page-shell>main:not(.vayro-shop) .actions{gap:.65rem}
+.vayro-page-shell>main:not(.vayro-shop) .actions a{min-height:40px}
+.vayro-page-shell>main:not(.vayro-shop) a:not(.btn):not(.shop-primary){text-underline-offset:4px}
+.vayro-page-shell>main:not(.vayro-shop) .pill{color:#e2cc99}
+.vayro-footer{max-width:none;margin:0;padding:3.2rem clamp(1rem,5vw,4rem) 2rem;border-top:1px solid rgba(209,180,119,.2);background:#080b11;color:#a6a8ae}
+.vayro-footer-top{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:2rem;max-width:1280px;margin:0 auto 2.5rem}
+.vayro-footer-top>div{display:flex;flex-direction:column;align-items:flex-start;gap:.7rem}
+.vayro-footer-brand strong{color:#e7d5ad;font-size:1.45rem;letter-spacing:.2em}
+.vayro-footer-brand>span{color:#9d9278;font-size:.55rem;letter-spacing:.16em}
+.vayro-footer-brand p{max-width:300px;color:#969ba4;font-size:.78rem;line-height:1.8}
+.vayro-footer-top>div>b{margin-bottom:.3rem;color:#d9c38f;font-size:.64rem;letter-spacing:.16em}
+.vayro-footer-top a{color:#b9bbc0;text-decoration:none;font-size:.76rem}
+.vayro-footer-top a:hover{color:#e3cb93}
+.vayro-footer .foot-links{max-width:1280px;margin:0 auto;padding-top:1.2rem;border-top:1px solid rgba(209,180,119,.12)}
+.vayro-footer .foot-links a{font-size:.7rem}
+.vayro-footer-note{max-width:1280px;margin:1.2rem auto 0;color:#777d87;font-size:.68rem}
+@media(max-width:760px){
+ .vayro-footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 1rem}
+ .vayro-footer-brand{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .vayro-page-shell>main:not(.vayro-shop){padding:2rem 1rem 3.5rem}
+ .vayro-page-shell>main:not(.vayro-shop)>h1{font-size:clamp(2.35rem,12vw,3.4rem)}
+ .vayro-page-shell>main:not(.vayro-shop) form:not(.shop-search){padding:1rem}
+ .vayro-footer{padding:2.5rem 1rem 1.5rem}
+}
