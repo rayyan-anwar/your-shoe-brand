@@ -12,7 +12,7 @@ Continuously discover footwear brands and product records from explicitly config
 - Prices and availability from discovery feeds are indicative and must not become VAYRO selling prices or stock counts without a seller/authorized feed and a separate validation step.
 
 ## Data flow
-1. Source registry: administrators configure official sites, public directories, affiliate feeds and partner APIs. Sources are disabled by default.
+1. Source registry: administrators configure public brand directories, official/partner product feeds and affiliate feeds. User-added sources are disabled by default; the built-in Wikidata connector is seeded enabled for metadata-only discovery.
 2. Discovery adapter: source-specific adapters return a normalized feed record with source URL, external key, country, timestamps and evidence.
 3. Normalization: canonicalize brand names, URLs, country codes, product model identifiers and currency.
 4. Deduplication: enforce source + normalized brand uniqueness and brand + product fingerprint uniqueness. Cross-source fuzzy matches remain review candidates; do not auto-merge uncertain matches.
@@ -22,7 +22,7 @@ Continuously discover footwear brands and product records from explicitly config
 8. Monitoring: record each run, counts, timestamps and errors; disable a failing source and alert an administrator after repeated errors.
 
 ## Built-in discovery connector\n\nThe seed process registers an enabled Wikidata source using the public Wikidata Query Service. It discovers manufacturer entities attached to items classified under footwear, stores the Wikidata entity URL and optional country code, and creates unverified brand candidates. These names appear in the storefront only after an administrator reviews and marks the brand candidate VERIFIED. This connector does not copy product images or create product listings. Wikidata Query Service supports structured JSON responses; respect its public query limits and use a low-frequency scheduled batch.\n\nAdditional RSS/Atom and JSON feeds can be registered from Admin → Brand discovery. Sources are disabled until the administrator verifies the source and enables it. The worker handles at most four configured sources per run, prioritizing sources least recently checked.\n\n## Source types
-- `WIKIDATA`: open structured-data discovery of footwear manufacturers; candidate names require human verification.\n- `OFFICIAL_SITE`: official brand metadata. Product imagery remains metadata-only unless an explicit image licence is recorded.
+- `WIKIDATA`: open structured-data discovery of footwear manufacturers; candidate names require human verification.\n
 - `OFFICIAL_FEED`: brand-owned structured feed/API.
 - `AFFILIATE_FEED`: feed under an affiliate agreement, including its image/content usage rules.
 - `DIRECTORY`: public brand directory used only for leads/discovery; it is not proof of official status.
