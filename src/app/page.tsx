@@ -153,6 +153,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Timberland Premium 6-Inch black leather boot, official product image",
     source: "Timberland official product page",
   },
+  liberty: {
+    url: "https://www.libertyshoesonline.com/cdn/shop/files/5824015100_1.jpg?v=1721759627&width=1090",
+    alt: "Liberty Force 10 black sports lacing shoe, official product image",
+    source: "Liberty Shoes official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
@@ -186,6 +191,7 @@ const officialBrandLinks: Record<string, string> = {
   redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", metro: "https://www.metroshoes.com/",
   neemans: "https://neemans.com/", comet: "https://comet.com/", walkaroo: "https://www.walkaroo.in/",
   aqualite: "https://www.aqualiteindia.com/",
+  liberty: "https://www.libertyshoesonline.com/",
   sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
   flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
   bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
