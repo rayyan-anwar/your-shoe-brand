@@ -436,33 +436,36 @@ footer{border-top-color:rgba(209,180,119,.18)}
 
 /* ===== VAYRO infinity + letter-assembly signature: locked storefront identity ===== */
 .shop-brand{display:inline-flex;align-items:center;gap:.15rem;letter-spacing:0}
-.vayro-mark{position:relative;display:inline-block;width:126px;height:54px;flex:0 0 126px;overflow:visible}
-.vayro-infinity{position:absolute;left:40px;top:0;width:46px;height:25px;overflow:visible}
-.vayro-infinity path{fill:none;stroke:url(#vayro-infinity-gold);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.infinity-trail{stroke-dasharray:150;stroke-dashoffset:150;opacity:.35;animation:vayro-infinity-draw 1.8s cubic-bezier(.65,0,.35,1) .2s forwards}
-.infinity-core{stroke-dasharray:150;stroke-dashoffset:0;filter:drop-shadow(0 0 3px rgba(209,180,119,.25));animation:vayro-infinity-breathe 4.8s ease-in-out 2s infinite}
-.infinity-orbit{fill:#f0dba9;transform-origin:32px 17px;filter:drop-shadow(0 0 4px rgba(240,219,169,.85));animation:vayro-infinity-orbit 5.5s linear 2s infinite}
+
+/* VAYRO shoe + infinity + assembling wordmark */
+.vayro-mark{position:relative;display:inline-block;width:142px;height:82px;flex:0 0 142px;overflow:visible;vertical-align:middle}
+.vayro-shoe{position:absolute;left:0;top:0;width:142px;height:62px;overflow:visible}
+.vayro-shoe path{fill:none;stroke:url(#vayro-shoe-gold);stroke-linecap:round;stroke-linejoin:round}
+.shoe-outline{stroke-width:2.2;stroke-dasharray:260;stroke-dashoffset:260;animation:vayro-shoe-draw 1.5s ease-out .1s forwards}
+.shoe-sole{stroke-width:2.3;opacity:.85;stroke-dasharray:140;stroke-dashoffset:140;animation:vayro-shoe-draw 1s ease-out .8s forwards}
+.shoe-stitch{stroke-width:1.6;opacity:.65;stroke-dasharray:55;stroke-dashoffset:55;animation:vayro-shoe-draw .8s ease-out 1.1s forwards}
+.shoe-collar{stroke-width:1.6;opacity:.65;stroke-dasharray:40;stroke-dashoffset:40;animation:vayro-shoe-draw .8s ease-out 1.2s forwards}
+.shoe-infinity{stroke:#f1d9a5;stroke-width:2.6;filter:drop-shadow(0 0 4px rgba(209,180,119,.6));stroke-dasharray:110;stroke-dashoffset:110;animation:vayro-shoe-draw 1.35s ease-out 1.35s forwards}
 .vayro-letters{position:absolute;inset:0;display:block}
-.vayro-letter{position:absolute;left:var(--from-x);top:var(--from-y);display:block;color:#e7d5ad;font:800 1.08rem/1 var(--font-sans);letter-spacing:.02em;text-shadow:0 0 12px rgba(209,180,119,.25);opacity:0;animation:vayro-letter-assemble 6.4s cubic-bezier(.2,.75,.2,1) var(--delay) 1 forwards;will-change:left,top,transform,opacity}
-.letter-v{--from-x:7px;--from-y:5px;--to-x:13px;--delay:0s}
-.letter-a{--from-x:101px;--from-y:4px;--to-x:34px;--delay:.12s}
-.letter-y{--from-x:18px;--from-y:27px;--to-x:55px;--delay:.24s}
-.letter-r{--from-x:91px;--from-y:28px;--to-x:76px;--delay:.36s}
-.letter-o{--from-x:59px;--from-y:-5px;--to-x:97px;--delay:.48s}
-@keyframes vayro-letter-assemble{
-  0%,8%{left:var(--from-x);top:var(--from-y);opacity:0;transform:translate3d(0,0,0) rotate(-24deg) scale(.72)}
-  13%{opacity:1}
-  38%{left:var(--from-x);top:var(--from-y);opacity:1;transform:translate3d(0,0,0) rotate(18deg) scale(1.08)}
-  58%{left:var(--to-x);top:34px;opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}
-  70%,100%{left:var(--to-x);top:34px;opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}
+.vayro-letter{position:absolute;left:var(--from-x);top:var(--from-y);display:block;color:#e7d5ad;font:800 1.03rem/1 var(--font-sans);letter-spacing:.02em;text-shadow:0 0 12px rgba(209,180,119,.25);opacity:0;animation:vayro-letter-loop 8.5s cubic-bezier(.2,.75,.2,1) var(--delay) infinite;will-change:left,top,transform,opacity}
+.letter-v{--from-x:8px;--from-y:25px;--to-x:12px;--delay:1.1s}
+.letter-a{--from-x:118px;--from-y:16px;--to-x:36px;--delay:1.25s}
+.letter-y{--from-x:27px;--from-y:2px;--to-x:60px;--delay:1.4s}
+.letter-r{--from-x:105px;--from-y:42px;--to-x:84px;--delay:1.55s}
+.letter-o{--from-x:67px;--from-y:-4px;--to-x:108px;--delay:1.7s}
+@keyframes vayro-shoe-draw{to{stroke-dashoffset:0}}
+@keyframes vayro-letter-loop{
+  0%,8%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
+  12%{opacity:1}
+  27%{left:var(--from-x);top:var(--from-y);opacity:1;transform:rotate(20deg) scale(1.08)}
+  43%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
+  70%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
+  78%{left:var(--from-x);top:var(--from-y);opacity:1;transform:rotate(-12deg) scale(1.02)}
+  86%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
 }
 .shop-brand-reg{font-size:.5rem;align-self:flex-start;margin:.15rem 0 0 -.15rem;color:#d1b477}
-@keyframes vayro-infinity-draw{to{stroke-dashoffset:0;opacity:.85}}
-@keyframes vayro-infinity-breathe{0%,100%{opacity:.88;stroke-width:2.5}50%{opacity:1;stroke-width:2.9}}
-@keyframes vayro-infinity-orbit{to{transform:rotate(360deg)}}
-@media(max-width:600px){.vayro-mark{width:112px;height:49px;flex-basis:112px}.vayro-infinity{left:35px;width:42px;height:23px}.vayro-letter{font-size:1rem}.letter-v{--to-x:10px}.letter-a{--to-x:29px}.letter-y{--to-x:49px}.letter-r{--to-x:68px}.letter-o{--to-x:88px}.vayro-letter{top:31px}}
-@media(prefers-reduced-motion:reduce){.infinity-trail,.infinity-core,.infinity-orbit,.vayro-letter{animation:none!important}.infinity-trail{stroke-dashoffset:0;opacity:.75}.vayro-letter{opacity:1;left:var(--to-x);top:34px;transform:none}}
-
+@media(max-width:600px){.vayro-mark{width:122px;height:72px;flex-basis:122px}.vayro-shoe{width:122px;height:54px}.vayro-letter{font-size:.9rem}.letter-v{--to-x:9px}.letter-a{--to-x:31px}.letter-y{--to-x:52px}.letter-r{--to-x:73px}.letter-o{--to-x:94px}.vayro-letter{top:58px}}
+@media(prefers-reduced-motion:reduce){.shoe-outline,.shoe-sole,.shoe-stitch,.shoe-collar,.shoe-infinity,.vayro-letter{animation:none!important;stroke-dashoffset:0}.vayro-letter{opacity:1;left:var(--to-x);top:66px;transform:none}}
 
 
 /* ===== Consistent VAYRO styling for every public destination ===== */
