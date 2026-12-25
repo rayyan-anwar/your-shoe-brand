@@ -184,7 +184,7 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     source: "Fila India official product page",
   },
   crocs: {
-    url: "https://www.crocs.in/cdn/shop/files/10001-410_1.jpg?v=1738149601&width=1200",
+    url: "https://www.crocs.in/media/catalog/product/1/0/10001-410.png",
     alt: "Crocs Classic Clog navy unisex clog, official product image",
     source: "Crocs India official product page",
   },
