@@ -629,6 +629,10 @@ footer{border-top-color:rgba(209,180,119,.18)}
 .shop-brand-logo{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(209,180,119,.38);border-radius:9px;background:linear-gradient(145deg,rgba(209,180,119,.2),rgba(209,180,119,.04));color:#e8d6ad;font-size:.68rem;font-weight:800;letter-spacing:-.04em}
 .shop-brand-name{min-width:0;overflow:hidden;color:#f0eee8;font-size:.82rem;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
 .shop-brand-arrow{margin-left:auto;color:#d1b477;font-size:1rem}
+.shop-brand-official-link,.shop-brand-market-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin:0 .75rem .65rem;padding:.45rem .65rem;border:1px solid rgba(209,180,119,.3);border-radius:999px;color:#e7d6b2;font-size:.65rem;font-weight:650;letter-spacing:.025em;text-decoration:none}
+.shop-brand-market-link{background:linear-gradient(135deg,#e1c88d,#b99558);color:#111116;border-color:rgba(245,224,176,.42)}
+.shop-brand-official-link:hover,.shop-brand-market-link:hover{transform:translateY(-1px);border-color:#d1b477}
+.shop-brand-photo-source{position:absolute;right:.55rem;top:.55rem;max-width:70%;padding:.25rem .4rem;border-radius:5px;background:rgba(5,8,13,.78);color:#e6d7b9;font-size:.48rem;letter-spacing:.02em}
 @media(max-width:900px){.shop-brand-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}}
 @media(max-width:600px){.shop-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.shop-brand-meta{gap:.55rem;padding:.65rem}.shop-brand-logo{flex-basis:30px;width:30px;height:30px}.shop-brand-name{font-size:.72rem}.shop-brand-photo-count{font-size:.42rem}.shop-brand-group-heading h3{font-size:.92rem}}
 
