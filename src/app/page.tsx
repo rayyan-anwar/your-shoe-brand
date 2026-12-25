@@ -143,6 +143,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Salomon XT-6 black unisex sneaker, official product image",
     source: "Salomon official product page",
   },
+  drmartens: {
+    url: "https://cdn.media.amplience.net/i/drmartens/NX_11822006.80?fmt=auto&qlt=80&sm=center&upscale=false&w=1200",
+    alt: "Dr. Martens 1460 smooth leather black lace-up boot, official product image",
+    source: "Dr. Martens official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
