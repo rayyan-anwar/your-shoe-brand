@@ -7,8 +7,11 @@ export function renderInvoicePdf(s: InvoiceSnapshot): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 40, info: { Title: `Tax invoice ${t(s.invoiceNumber)}`, Author: t(s.seller.legalName) } });
     const chunks: Buffer[] = []; doc.on("data", (c: Buffer) => chunks.push(c)); doc.on("end", () => resolve(Buffer.concat(chunks))); doc.on("error", reject);
-    doc.font("Helvetica-Bold").fontSize(18).text("TAX INVOICE", 40, 40);
-    doc.font("Helvetica").fontSize(9).text(`Invoice no: ${t(s.invoiceNumber)}    Order: ${t(s.orderNumber)}    Date: ${s.issuedAt.slice(0, 10)}    Place of supply: ${t(s.placeOfSupply ?? "not determined")}`, 40, 66);
+    doc.font("Helvetica-Bold").fontSize(25).fillColor("#111111").text("VAYRO", 40, 34, { characterSpacing: 4 });
+    doc.font("Helvetica-Bold").fontSize(9).fillColor("#b58a35").text("R-ALPHA GLOBAL", 42, 62, { characterSpacing: 2 });
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#111111").text("TAX INVOICE", 390, 43, { width: 165, align: "right" });
+    doc.moveTo(40, 82).lineTo(555, 82).lineWidth(2).strokeColor("#b58a35").stroke();
+    doc.font("Helvetica").fontSize(9).fillColor("#111111").text(`Invoice no: ${t(s.invoiceNumber)}    Order: ${t(s.orderNumber)}    Date: ${s.issuedAt.slice(0, 10)}    Place of supply: ${t(s.placeOfSupply ?? "not determined")}`, 40, 66);
     const block = (title: string, lines: string[], x: number) => { doc.font("Helvetica-Bold").fontSize(9).text(title, x, 92, { width: 165 }); doc.font("Helvetica").fontSize(9).text(lines.filter(Boolean).map(t).join("\n"), x, 106, { width: 165 }); };
     block("Seller", [s.seller.legalName, s.seller.address, s.seller.gstin ? `GSTIN ${s.seller.gstin}` : ""], 40);
     block("Bill to", [s.buyer.businessName ?? s.buyer.name, s.buyer.billingAddress, s.buyer.gstin ? `GSTIN ${s.buyer.gstin}` : ""], 215);
@@ -27,6 +30,8 @@ export function renderInvoicePdf(s: InvoiceSnapshot): Promise<Buffer> {
     const rows: [string, string][] = [["Subtotal", s.totals.subtotal], ["Discount", s.totals.discount], ["Shipping", s.totals.shipping], ["GST on shipping", s.totals.shippingTax], ["Total GST", s.totals.tax]];
     y += 8; doc.font("Helvetica").fontSize(9); for (const [k, v] of rows) { doc.text(k, 330, y, { width: 120 }); doc.text(inr(v), 450, y, { width: 105, align: "right" }); y += 14; }
     doc.font("Helvetica-Bold").fontSize(11).text("Amount due", 330, y + 4, { width: 120 }); doc.text(inr(s.totals.grand), 450, y + 4, { width: 105, align: "right" });
+    doc.moveTo(40, Math.min(y + 62, 770)).lineTo(555, Math.min(y + 62, 770)).lineWidth(0.7).strokeColor("#b58a35").stroke();
+    doc.font("Helvetica").fontSize(8).fillColor("#666666").text("VAYRO  |  A footwear brand by R-Alpha Global", 40, Math.min(y + 70, 778), { width: 515, align: "center" });
     if (s.draft) doc.font("Helvetica-Oblique").fontSize(8).fillColor("#9a3b00").text("DRAFT FORMAT: tax calculations and invoice layout must be reviewed for the business before production use.", 40, y + 40, { width: 515 });
     doc.end();
   });
