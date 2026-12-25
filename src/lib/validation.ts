@@ -81,3 +81,17 @@ export const returnRequestSchema = z.object({
   reason: txt(80, 3),
   details: opt(txt(1000)),
 });
+
+
+export const sellerApplicationSchema = z.object({
+  legalName: txt(160, 2),
+  displayName: txt(100, 2),
+  phone: mobile,
+  gstin: opt(gstin),
+  pan: opt(z.string().trim().toUpperCase().regex(/^[A-Z]{5}[0-9]{4}[A-Z]$/, "Enter a valid PAN").optional()),
+  addressLine1: txt(200, 5),
+  addressLine2: opt(txt(200)),
+  city: txt(80, 2),
+  state: txt(60, 2),
+  pin,
+});
