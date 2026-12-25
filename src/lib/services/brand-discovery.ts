@@ -60,7 +60,7 @@ const fingerprint = (name: string, model: string, url: string) => createHash("sh
 
 export async function registerSource(input: z.infer<typeof sourceInput>, actorId: string) {
   const u = await safeFeedUrl(input.baseUrl);
-  const source = await db.brandSource.create({ data: { name: input.name, sourceType: input.sourceType, baseUrl: u.toString(), countryCode: input.countryCode?.toUpperCase() || null, termsUrl: input.termsUrl || null, permittedUse: input.permittedUse, trustLevel: input.sourceType === "PARTNER_API" ? "PARTNER_PENDING" : "UNVERIFIED", enabled: false } });
+  const source = await db.brandSource.create({ data: { name: input.name, sourceType: input.sourceType, baseUrl: u.toString(), countryCode: input.countryCode?.toUpperCase() || null, termsUrl: input.termsUrl || null, permittedUse: input.permittedUse, trustLevel: "UNVERIFIED", enabled: false } });
   await db.auditLog.create({ data: { actorId, action: "brand_discovery.source.create", entityType: "BrandSource", entityId: source.id, metadata: { sourceType: source.sourceType, host: u.host } } });
   return source;
 }
