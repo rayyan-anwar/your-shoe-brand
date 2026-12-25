@@ -67,15 +67,17 @@ export default async function Home() {
   let cats: { slug: string; name: string }[] = [];
   let products: Awaited<ReturnType<typeof publicProducts>>["items"] = [];
   let brandProducts: { brand: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
+  let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
   try {
     [cats, biz] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
     ]);
-    [products, brandProducts] = await Promise.all([
+    [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
       db.product.findMany({ where: { status: "PUBLISHED", brand: { in: brandShowcase.map((b) => b.name) } }, select: { brand: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ brand: r.brand, image: r.images[0] ?? null }))),
+      db.product.findMany({ where: { status: "PUBLISHED", category: { slug: { in: ["sneakers", "casual", "formal", "sports"] } } }, select: { category: { select: { slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ categorySlug: r.category.slug, image: r.images[0] ?? null }))),
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
@@ -119,7 +121,7 @@ export default async function Home() {
       <section className="shop-section">
         <div className="shop-section-heading"><div><span className="shop-kicker">BROWSE THE EDIT</span><h2>Shop by <em>category</em></h2></div><Link href="/products">Browse all footwear ↗</Link></div>
         <div className="shop-category-grid">
-          {categoryNames.slice(0, 8).map((cat, i) => <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>)}
+          {categoryNames.slice(0, 8).map((cat, i) => { const categoryImage = categoryProducts.find((item) => item.categorySlug === cat.slug)?.image; return <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><div className="shop-category-image">{categoryImage ? <ProductPicture img={categoryImage} sizes="(min-width: 900px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={cat.name + " footwear illustration"}/>}</div><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>; })}
         </div>
       </section>
 
