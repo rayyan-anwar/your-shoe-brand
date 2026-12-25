@@ -2,7 +2,7 @@ import { db } from "../src/lib/db";
 
 async function main() {
   const source = await db.brandSource.upsert({
-    where: { sourceType_baseUrl: { sourceType: "WIKIDATA", baseUrl: "https://query.wikidata.org/sparql" } },
+    where: { sourceType_baseUrl: { sourceType: "WIKIDATA", baseUrl: "https://query-next.wikidata.org/sparql" } },
     create: {
       name: "Wikidata footwear manufacturer index",
       sourceType: "WIKIDATA",
