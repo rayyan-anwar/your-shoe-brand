@@ -62,7 +62,7 @@ async function readWikidata(offset: number): Promise<DiscoveryEntry[]> {
   const response = await fetch(url, { headers: { accept: "application/sparql-results+json", "user-agent": "VAYRO-Brand-Discovery/1.0" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error("Wikidata returned HTTP " + response.status);
   const data = await response.json() as { results?: { bindings?: Array<{ brand?: { value?: string }; brandLabel?: { value?: string }; countryCode?: { value?: string } }> } };
-  return (data.results?.bindings ?? []).map((row) => ({ title: row.brandLabel?.value?.trim() ?? "", url: row.brand?.value ?? "", description: "Discovered through Wikidata footwear manufacturer statements.", image: "", model: "", price: null, currency: "INR", countryCode: row.countryCode?.value?.toUpperCase() ?? null })).filter((row) => row.title && row.url);
+  return (data.results?.bindings ?? []).map((row) => ({ title: row.brandLabel?.value?.trim() ?? "", url: (row.brand?.value ?? "").replace(/^http:\/\/www\\.wikidata\\.org\\//, "https://www.wikidata.org/"), description: "Discovered through Wikidata footwear manufacturer statements.", image: "", model: "", price: null, currency: "INR", countryCode: row.countryCode?.value?.toUpperCase() ?? null })).filter((row) => row.title && row.url);
 }
 function canonicalExternalUrl(raw: string, sourceUrl: string) {
   try {
