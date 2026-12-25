@@ -19,7 +19,7 @@ export async function listReturnableItems(user: SessionUser) {
     orderBy: { order: { placedAt: "desc" } },
     include: { order: { select: { id: true, orderNumber: true } }, variant: { select: { product: { select: { sellerId: true } } } }, returns: { select: { qty: true, status: true } } },
   });
-  return items.filter((item) => item.variant.product.sellerId && item.qty > item.returns.filter((r) => !["REJECTED", "CLOSED"].includes(r.status)).reduce((n, r) => n + r.qty, 0))
+  return items.filter((item) => item.variant && item.variant.product.sellerId && item.qty > item.returns.filter((r) => !["REJECTED", "CLOSED"].includes(r.status)).reduce((n, r) => n + r.qty, 0))
     .map((item) => ({ value: item.id, label: item.order.orderNumber + " · " + item.productName + " · " + item.size + " / " + item.color }));
 }
 
@@ -30,6 +30,7 @@ export async function requestReturn(user: SessionUser, input: import("zod").infe
       include: { order: { select: { id: true, orderNumber: true } }, variant: { select: { product: { select: { sellerId: true } } } }, returns: { select: { qty: true, status: true } } },
     });
     if (!item) throw new HttpError(404, "Delivered order item not found.", "RETURN_ITEM_NOT_FOUND");
+    if (!item.variant) throw new HttpError(409, "This item no longer has a product variant. Contact support.", "RETURN_VARIANT_MISSING");
     const sellerId = item.variant.product.sellerId;
     if (!sellerId) throw new HttpError(409, "This item is not linked to a seller account. Contact support to arrange a return.", "RETURN_SELLER_MISSING");
     const alreadyRequested = item.returns.filter((r) => !["REJECTED", "CLOSED"].includes(r.status)).reduce((n, r) => n + r.qty, 0);
