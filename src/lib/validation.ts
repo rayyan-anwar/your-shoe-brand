@@ -95,3 +95,9 @@ export const sellerApplicationSchema = z.object({
   state: txt(60, 2),
   pin,
 });
+
+export const sellerReviewSchema = z.object({
+  status: z.enum(["NEEDS_INFO", "APPROVED", "REJECTED"]),
+  commissionBps: z.number().int().min(0).max(5000),
+  reviewNote: opt(txt(1000)),
+});
