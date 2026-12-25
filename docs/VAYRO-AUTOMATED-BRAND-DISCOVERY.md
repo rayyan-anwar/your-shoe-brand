@@ -46,7 +46,8 @@ Additional RSS/Atom and JSON feeds can be registered from Admin → Brand discov
 A daily Vercel Cron schedule and a GitHub Actions fallback call `/api/cron/brand-discovery`. Set `CRON_SECRET` in Vercel Production for the Vercel schedule. The GitHub Actions fallback requires repository secrets `VAYRO_DISCOVERY_CRON_URL` and `BRAND_DISCOVERY_CRON_SECRET`. The worker checks at most four enabled sources per run, prioritizes sources least recently checked, uses bounded fetch timeouts and idempotent upserts, and disables a source after repeated failures. Feed URLs must use HTTPS and resolve to public IP addresses; redirects are rejected. Keep future partner credentials in server-side environment variables or a secrets manager, never in the browser or repository. The built-in Wikidata connector needs no API key.
 
 ## Admin workflow
-1. Apply the migration with `npm run db:deploy` and register the built-in source with `npm run db:seed:discovery` (this dedicated seed does not create sample products).\n2. Open Admin → Brand discovery.
+1. Apply the migration with `npm run db:deploy` and register the built-in source with `npm run db:seed:discovery` (this dedicated seed does not create sample products).
+2. Open Admin → Brand discovery.
 3. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.
 4. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.
 5. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.
