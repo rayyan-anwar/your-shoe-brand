@@ -39,3 +39,17 @@ Utilities: `.btn`, `.btn-ghost`, `.btn-sm`, `.card`, `.lift`, `.glass`, `.pill`,
 
 ## Maintenance
 Tokens and shared styles live in `src/app/globals.css`. Preserve server-rendered content and permission checks when changing presentation. Dashboards must not hide or bypass server-side authorization.
+
+
+## VAYRO brand mark and animated logo
+- The VAYRO wordmark and compact monogram are first-party brand assets; do not use a generic shoe icon or an unrelated stock logo.
+- Use a restrained champagne-metal line reveal, short wordmark fade/clip reveal and one subtle highlight pass. The logo must settle to a clean static mark; no infinite pulsing, strobing or heavy blur.
+- Provide a static SVG version for invoices, PDFs, email, print, favicons and environments that do not support motion.
+- Respect `prefers-reduced-motion: reduce` by rendering the static mark immediately. Motion must not delay page interaction or cause layout shift.
+- Use the animated lockup in the public site hero/loading transition only where it adds meaning; use the static mark in seller/customer dashboards, dense navigation and transactional documents.
+- Keep “A marketplace by R-Alpha” as a secondary attribution, not part of the logo animation on every page.
+
+## Transactional document branding
+- Seller legal name, registered address and tax identity are the invoice issuer and must remain visually unambiguous.
+- VAYRO logo/marketplace attribution appears in a separate, secondary block. Never let decorative branding obscure the issuer, GST details, tax breakdown, invoice number or legal notices.
+- Invoice PDFs use static logos, high-contrast print styles and selectable text; no animation or background-only information.
