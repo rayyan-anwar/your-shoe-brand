@@ -543,72 +543,32 @@ footer{border-top-color:rgba(209,180,119,.18)}
 }
 
 
-/* VAYRO logo loop: slow, sequential line drawing followed by letter assembly. */
-.vayro-shoe path{
-  animation-duration:16s;
-  animation-timing-function:linear;
-  animation-iteration-count:infinite;
-  animation-fill-mode:both;
-}
-.shoe-outline{animation-name:vayro-outline-sequence;animation-delay:0s}
-.shoe-sole{animation-name:vayro-sole-sequence;animation-delay:0s}
-.shoe-stitch{animation-name:vayro-stitch-sequence;animation-delay:0s}
-.shoe-collar{animation-name:vayro-collar-sequence;animation-delay:0s}
-.shoe-infinity{animation-name:vayro-infinity-sequence;animation-delay:0s}
-@keyframes vayro-outline-sequence{
-  0%,50%{stroke-dashoffset:260;opacity:.12}
-  16%,34%,66%,84%{stroke-dashoffset:0;opacity:1}
-  100%{stroke-dashoffset:260;opacity:.12}
-}
-@keyframes vayro-sole-sequence{
-  0%,12%,50%,62%{stroke-dashoffset:140;opacity:.12}
-  28%,34%,78%,84%{stroke-dashoffset:0;opacity:1}
-  100%{stroke-dashoffset:140;opacity:.12}
-}
-@keyframes vayro-stitch-sequence{
-  0%,25%,50%,75%{stroke-dashoffset:55;opacity:.12}
-  34%,42%,84%,92%{stroke-dashoffset:0;opacity:.8}
-  100%{stroke-dashoffset:55;opacity:.12}
-}
-@keyframes vayro-collar-sequence{
-  0%,31%,50%,81%{stroke-dashoffset:40;opacity:.12}
-  38%,44%,88%,94%{stroke-dashoffset:0;opacity:.8}
-  100%{stroke-dashoffset:40;opacity:.12}
-}
-@keyframes vayro-infinity-sequence{
-  0%,38%,50%,88%{stroke-dashoffset:110;opacity:.12}
-  46%,49%,96%,99%{stroke-dashoffset:0;opacity:1}
-  100%{stroke-dashoffset:110;opacity:.12}
-}
-.vayro-letter{
-  animation-name:vayro-letter-slow-assembly;
-  animation-duration:16s;
-  animation-timing-function:cubic-bezier(.2,.75,.2,1);
-  animation-iteration-count:infinite;
-  animation-delay:var(--stagger,0s);
-}
-.letter-v{--stagger:0s}
-.letter-a{--stagger:.12s}
-.letter-y{--stagger:.24s}
-.letter-r{--stagger:.36s}
-.letter-o{--stagger:.48s}
+/* VAYRO logo loop: 20-second cycle, sequential shoe strokes, then wordmark assembly. */
+.vayro-shoe path{animation-duration:20s;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:both}
+.shoe-outline{animation-name:vayro-outline-sequence}
+.shoe-sole{animation-name:vayro-sole-sequence}
+.shoe-stitch{animation-name:vayro-stitch-sequence}
+.shoe-collar{animation-name:vayro-collar-sequence}
+.shoe-infinity{animation-name:vayro-infinity-sequence}
+@keyframes vayro-outline-sequence{0%,50%{stroke-dashoffset:260;opacity:.12}15%,40%,65%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:260;opacity:.12}}
+@keyframes vayro-sole-sequence{0%,10%,50%,60%{stroke-dashoffset:140;opacity:.12}22%,40%,72%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:140;opacity:.12}}
+@keyframes vayro-stitch-sequence{0%,20%,50%,70%{stroke-dashoffset:55;opacity:.12}29%,40%,79%,90%{stroke-dashoffset:0;opacity:.8}100%{stroke-dashoffset:55;opacity:.12}}
+@keyframes vayro-collar-sequence{0%,26%,50%,76%{stroke-dashoffset:40;opacity:.12}34%,40%,84%,90%{stroke-dashoffset:0;opacity:.8}100%{stroke-dashoffset:40;opacity:.12}}
+@keyframes vayro-infinity-sequence{0%,32%,50%,82%{stroke-dashoffset:110;opacity:.12}40%,49%,90%,99%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:110;opacity:.12}}
+.vayro-letter{animation-name:vayro-letter-slow-assembly;animation-duration:20s;animation-timing-function:cubic-bezier(.2,.75,.2,1);animation-iteration-count:infinite;animation-delay:var(--stagger,0s)}
+.letter-v{--stagger:0s}.letter-a{--stagger:.12s}.letter-y{--stagger:.24s}.letter-r{--stagger:.36s}.letter-o{--stagger:.48s}
 @keyframes vayro-letter-slow-assembly{
-  0%,48%,50%,98%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
-  54%,4%{opacity:1}
-  66%,16%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
-  78%,28%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
+  0%,40%,50%,90%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
+  42%,92%{opacity:1}
+  47%,97%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
+  49%,99%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
   50%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
 }
-@media(max-width:600px){
-  @keyframes vayro-letter-slow-assembly{
-    0%,48%,50%,98%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
-    54%,4%{opacity:1}
-    66%,16%{left:var(--to-x);top:58px;opacity:1;transform:rotate(0) scale(1)}
-    78%,28%{left:var(--to-x);top:58px;opacity:1;transform:rotate(0) scale(1)}
-    50%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  .vayro-shoe path{animation:none!important;stroke-dashoffset:0;opacity:1}
-  .vayro-letter{animation:none!important;opacity:1;left:var(--to-x);top:66px;transform:none}
-}
+@media(max-width:600px){@keyframes vayro-letter-slow-assembly{
+  0%,40%,50%,90%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
+  42%,92%{opacity:1}
+  47%,97%{left:var(--to-x);top:58px;opacity:1;transform:rotate(0) scale(1)}
+  49%,99%{left:var(--to-x);top:58px;opacity:1;transform:rotate(0) scale(1)}
+  50%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
+}}
+@media(prefers-reduced-motion:reduce){.vayro-shoe path{animation:none!important;stroke-dashoffset:0;opacity:1}.vayro-letter{animation:none!important;opacity:1;left:var(--to-x);top:66px;transform:none}}
