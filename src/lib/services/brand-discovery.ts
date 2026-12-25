@@ -1,4 +1,4 @@
-import { normalizeBrandName, productFingerprint } from "@/lib/brand-discovery-utils";
+import { normalizeBrandName, nextDiscoveryOffset, productFingerprint } from "@/lib/brand-discovery-utils";
 import { lookup } from "node:dns/promises";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -50,12 +50,12 @@ async function readFeed(url: string): Promise<DiscoveryEntry[]> {
     return { title: tag(b, "title"), url: link.trim(), description: tag(b, "description").slice(0, 2000), image: b.match(/<(?:enclosure|media:content|media:thumbnail)\b[^>]*url=["']([^"']+)["']/i)?.[1] ?? "", model: tag(b, "sku") || tag(b, "product_id"), price: priceRaw ? Number(priceRaw.replace(/[^\d.]/g, "")) : null, currency: "INR" };
   }).filter((r) => r.title && r.url);
 }
-async function readWikidata(): Promise<DiscoveryEntry[]> {
+async function readWikidata(offset: number): Promise<DiscoveryEntry[]> {
   const query = `SELECT DISTINCT ?brand ?brandLabel ?countryCode WHERE {
     ?product wdt:P31/wdt:P279* wd:Q161928 ; wdt:P176 ?brand .
     ?brand rdfs:label ?brandLabel . FILTER(LANG(?brandLabel) = "en")
     OPTIONAL { ?brand (wdt:P17|wdt:P495) ?country . ?country wdt:P297 ?countryCode . }
-  } LIMIT 250`;
+  } ORDER BY LCASE(STR(?brandLabel)) ?brand LIMIT 250 OFFSET ${offset}`;
   const url = new URL("https://query-next.wikidata.org/sparql");
   url.searchParams.set("query", query);
   url.searchParams.set("timeout", "20s");
@@ -85,7 +85,7 @@ export async function runDiscovery(sourceId?: string) {
   for (const source of sources) {
     const run = await db.catalogueDiscoveryRun.create({ data: { sourceId: source.id } });
     try {
-      const entries = source.sourceType === "WIKIDATA" ? await readWikidata() : await readFeed(source.baseUrl);
+      const sourceConfig = source.config && typeof source.config === "object" && !Array.isArray(source.config) ? source.config as Record<string, unknown> : {};\n      const wikidataOffset = Number.isSafeInteger(sourceConfig.offset) && Number(sourceConfig.offset) >= 0 ? Number(sourceConfig.offset) : 0;\n      const entries = source.sourceType === "WIKIDATA" ? await readWikidata(wikidataOffset) : await readFeed(source.baseUrl);
       let brandsFound = 0, productsFound = 0;
       if (source.sourceType === "BRAND_DIRECTORY" || source.sourceType === "WIKIDATA") {
         for (const entry of entries) {
@@ -110,7 +110,7 @@ export async function runDiscovery(sourceId?: string) {
         }
       }
       await db.catalogueDiscoveryRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), brandsFound, productsFound, summary: { entries: entries.length } } });
-      await db.brandSource.update({ where: { id: source.id }, data: { lastCheckedAt: new Date(), lastSuccessAt: new Date(), failureCount: 0 } });
+      await db.brandSource.update({ where: { id: source.id }, data: { lastCheckedAt: new Date(), lastSuccessAt: new Date(), failureCount: 0, ...(source.sourceType === "WIKIDATA" ? { config: { ...sourceConfig, offset: nextDiscoveryOffset(wikidataOffset, entries.length) } } : {}) } });
       results.push({ sourceId: source.id, status: "SUCCEEDED", brandsFound, productsFound });
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 500) : "Unknown feed error";
