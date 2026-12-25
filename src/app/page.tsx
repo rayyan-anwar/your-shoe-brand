@@ -148,6 +148,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Dr. Martens 1460 smooth leather black lace-up boot, official product image",
     source: "Dr. Martens official product page",
   },
+  timberland: {
+    url: "https://assets.timberland.com/images/t_img/f_auto%2Ch_650%2Ce_sharpen%3A60%2Cw_650/dpr_2.0/v1762980714/TB0A6FD6EPV-HERO/Mens-Timberland-Premium-6Inch-Boot-TBL-HERO.png",
+    alt: "Timberland Premium 6-Inch black leather boot, official product image",
+    source: "Timberland official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
