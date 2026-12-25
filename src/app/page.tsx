@@ -10,12 +10,12 @@ export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
 
 const brandShowcase = [
-  { name: "Nike", slug: "nike", brand: "Nike", href: "/products?brand=Nike" },
-  { name: "Jordan", slug: "airjordan", brand: "Jordan", href: "/products?brand=Jordan" },
-  { name: "adidas", slug: "adidas", brand: "adidas", href: "/products?brand=adidas" },
-  { name: "PUMA", slug: "puma", brand: "PUMA", href: "/products?brand=PUMA" },
-  { name: "New Balance", slug: "newbalance", brand: "New Balance", href: "/products?brand=New%20Balance" },
-  { name: "Reebok", slug: "reebok", brand: "Reebok", href: "/products?brand=Reebok" },
+  { name: "Nike", slug: "nike", href: "/products?brand=Nike" },
+  { name: "Jordan", slug: "airjordan", href: "/products?brand=Jordan" },
+  { name: "adidas", slug: "adidas", href: "/products?brand=adidas" },
+  { name: "PUMA", slug: "puma", href: "/products?brand=PUMA" },
+  { name: "New Balance", slug: "newbalance", href: "/products?brand=New%20Balance" },
+  { name: "Reebok", slug: "reebok", href: "/products?brand=Reebok" },
 ];
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
