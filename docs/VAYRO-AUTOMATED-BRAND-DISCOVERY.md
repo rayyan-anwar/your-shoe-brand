@@ -21,8 +21,8 @@ Continuously discover footwear brands and product records from explicitly config
 7. Explicit import: a separate admin action must map a candidate to an approved brand/seller and pass existing product creation requirements. This first foundation intentionally does not auto-publish products.
 8. Monitoring: record each run, counts, timestamps and errors; disable a failing source and alert an administrator after repeated errors.
 
-## Source types
-- `OFFICIAL_SITE`: official brand metadata. Product imagery remains metadata-only unless an explicit image licence is recorded.
+## Built-in discovery connector\n\nThe seed process registers an enabled Wikidata source using the public Wikidata Query Service. It discovers manufacturer entities attached to items classified under footwear, stores the Wikidata entity URL and optional country code, and creates unverified brand candidates. These names appear in the storefront only after an administrator reviews and marks the brand candidate VERIFIED. This connector does not copy product images or create product listings. Wikidata Query Service supports structured JSON responses; respect its public query limits and use a low-frequency scheduled batch.\n\nAdditional RSS/Atom and JSON feeds can be registered from Admin → Brand discovery. Sources are disabled until the administrator verifies the source and enables it. The worker handles at most four configured sources per run, prioritizing sources least recently checked.\n\n## Source types
+- `WIKIDATA`: open structured-data discovery of footwear manufacturers; candidate names require human verification.\n- `OFFICIAL_SITE`: official brand metadata. Product imagery remains metadata-only unless an explicit image licence is recorded.
 - `OFFICIAL_FEED`: brand-owned structured feed/API.
 - `AFFILIATE_FEED`: feed under an affiliate agreement, including its image/content usage rules.
 - `DIRECTORY`: public brand directory used only for leads/discovery; it is not proof of official status.
@@ -37,7 +37,7 @@ Continuously discover footwear brands and product records from explicitly config
 ## Scheduling and operations
 The initial release adds database foundations only. No source is enabled, no scraper is activated and no external source is polled until an administrator configures a permitted source and its credentials/terms. Start with official structured feeds and partner APIs. A scheduled worker can run daily with per-source rate limits, backoff, idempotent upserts and a maximum runtime. Keep credentials in server-side environment variables or a secrets manager, never in the browser or repository.
 
-## Rollout gates
+## Admin workflow\n1. Open Admin → Brand discovery.\n2. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.\n3. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.\n4. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.\n5. Review product candidates individually. Product records, prices, stock and images are never automatically published from discovery. Licensed image status requires a rights-evidence URL.\n\n## Rollout gates
 - Apply the Prisma migration in a controlled deployment after backup.
 - Run `prisma validate`, `prisma generate`, typecheck, unit tests and a migration test against PostgreSQL.
 - Add source adapters only after source terms and image rights are documented.
