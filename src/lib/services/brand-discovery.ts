@@ -66,7 +66,7 @@ export async function registerSource(input: z.infer<typeof sourceInput>, actorId
 }
 
 export async function runDiscovery(sourceId?: string) {
-  const sources = await db.brandSource.findMany({ where: { enabled: true, ...(sourceId ? { id: sourceId } : {}) }, orderBy: { createdAt: "asc" }, take: 30 });
+  const sources = await db.brandSource.findMany({ where: { enabled: true, ...(sourceId ? { id: sourceId } : {}) }, orderBy: [{ lastCheckedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }], take: 4 });
   const results = [];
   for (const source of sources) {
     const run = await db.catalogueDiscoveryRun.create({ data: { sourceId: source.id } });
