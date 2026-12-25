@@ -168,6 +168,16 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Aqualite AG 02 white school shoe, official product image",
     source: "Aqualite official product page",
   },
+  comet: {
+    url: "https://www.wearcomet.com/cdn/shop/files/1_2_feed0adc-e21e-4676-8425-110896d435c9.jpg?v=1797233584&width=800",
+    alt: "Comet X Lows Nightcrawler black sneaker, official product image",
+    source: "Comet official product page",
+  },
+  mochi: {
+    url: "https://www.mochishoes.com/cdn/shop/files/19-2978O23_547ce5bc-160a-4559-ae10-3c14171828d2.jpg?v=1793706812&width=1200",
+    alt: "Mochi men's tan formal Oxford shoe, official product image",
+    source: "Mochi official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
@@ -203,6 +213,9 @@ const officialBrandLinks: Record<string, string> = {
   aqualite: "https://www.aqualiteindia.com/",
   liberty: "https://www.libertyshoesonline.com/",
   khadims: "https://www.khadims.com/",
+  comet: "https://www.wearcomet.com/",
+  mochi: "https://www.mochishoes.com/",
+  lakhani: "https://www.lakhanifootwear.com/",
   sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
   flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
   bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
