@@ -32,7 +32,7 @@ async function safeFeedUrl(value: string) {
 }
 async function readFeed(url: string): Promise<DiscoveryEntry[]> {
   const u = await safeFeedUrl(url);
-  const response = await fetch(u, { headers: { accept: "application/feed+json, application/json, application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000) });
+  const response = await fetch(u, { headers: { accept: "application/feed+json, application/json, application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
   const type = response.headers.get("content-type") ?? "";
   const body = await response.text();
@@ -52,14 +52,14 @@ async function readFeed(url: string): Promise<DiscoveryEntry[]> {
 }
 async function readWikidata(): Promise<DiscoveryEntry[]> {
   const query = `SELECT DISTINCT ?brand ?brandLabel ?countryCode WHERE {
-    ?product wdt:P279* wd:Q161928 ; wdt:P176 ?brand .
+    ?product wdt:P31/wdt:P279* wd:Q161928 ; wdt:P176 ?brand .
     ?brand rdfs:label ?brandLabel . FILTER(LANG(?brandLabel) = "en")
     OPTIONAL { ?brand wdt:P17 ?country . ?country wdt:P297 ?countryCode . }
   } LIMIT 250`;
   const url = new URL("https://query-next.wikidata.org/sparql");
   url.searchParams.set("query", query);
   url.searchParams.set("timeout", "20s");
-  const response = await fetch(url, { headers: { accept: "application/sparql-results+json", "user-agent": "VAYRO-Brand-Discovery/1.0" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(25000) });
+  const response = await fetch(url, { headers: { accept: "application/sparql-results+json", "user-agent": "VAYRO-Brand-Discovery/1.0" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error("Wikidata returned HTTP " + response.status);
   const data = await response.json() as { results?: { bindings?: Array<{ brand?: { value?: string }; brandLabel?: { value?: string }; countryCode?: { value?: string } }> } };
   return (data.results?.bindings ?? []).map((row) => ({ title: row.brandLabel?.value?.trim() ?? "", url: row.brand?.value ?? "", description: "Discovered through Wikidata footwear manufacturer statements.", image: "", model: "", price: null, currency: "INR", countryCode: row.countryCode?.value?.toUpperCase() ?? null })).filter((row) => row.title && row.url);
