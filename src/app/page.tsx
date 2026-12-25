@@ -118,6 +118,31 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Clarks Wallabee black suede shoe, official product image",
     source: "Clarks official product page",
   },
+  nike: {
+    url: "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto%2Cq_auto%3Aeco%2Cu_9ddf04c7-2a9a-4d76-add1-d15af8f0263d%2Cc_scale%2Cfl_relative%2Cw_1.0%2Ch_1.0%2Cfl_layer_apply/8861a585-43b0-491a-9229-14f9d1ebfb35/AIR%2BFORCE%2B1%2B%2707.png",
+    alt: "Nike Air Force 1 07 white and black men's sneaker, official product image",
+    source: "Nike official product page",
+  },
+  jordan: {
+    url: "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto%2Cq_auto%3Aeco%2Cu_126ab356-44d8-4a06-89b4-fcdcc8df0245%2Cc_scale%2Cfl_relative%2Cw_1.0%2Ch_1.0%2Cfl_layer_apply/f646c32b-b292-4bad-ab5a-0ed31acffb39/AIR%2BJORDAN%2B1%2BLOW%2BGCEL.png",
+    alt: "Air Jordan 1 Low Summit White men's shoe, official product image",
+    source: "Jordan product on Nike official store",
+  },
+  vans: {
+    url: "https://assets.vans.com/images/t_img/c_fill%2Cg_center%2Cf_auto%2Ch_573%2Ce_unsharp_mask%3A100%2Cw_458/dpr_2.0/v1797379697/VN000Z4FBKA-HERO/Old-Skool-Shoe-VANS-Black-Black-HERO.jpg",
+    alt: "Vans Old Skool black black shoe, official product image",
+    source: "Vans official product page",
+  },
+  birkenstock: {
+    url: "https://www.birkenstock.com/dw/image/v2/BLZD_PRD/on/demandware.static/-/Sites-master-catalog-amer/default/dw7c22fcee/51791/51791.jpg?q=85&sh=1200&sm=fit&sw=1200",
+    alt: "Birkenstock Arizona black Birko-Flor sandal, official product image",
+    source: "Birkenstock official product page",
+  },
+  salomon: {
+    url: "https://cdn.dam.salomon.com/b0fff940-2909-4454-a498-b2f401614dd6/L41086600/PNG-2000px-max-72dpi.png?auto=avif&bg-color=f5f5f5&canvas=116p%2C144p&fit=cover&format=pjpg&optimize=medium&width=1200",
+    alt: "Salomon XT-6 black unisex sneaker, official product image",
+    source: "Salomon official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
