@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import Link from "next/link";
 
 function InfinityMark() {
@@ -32,7 +33,7 @@ export default function SiteHeader() {
           <input id="vayro-search" type="search" name="q" placeholder="Search shoes, sneakers, brands and more" />
           <button type="submit" aria-label="Search">⌕</button>
         </form>
-        <div className="shop-header-actions">
+        <div className="shop-header-actions"><ThemeToggle/>
           <Link href="/login"><span className="header-action-icon">♙</span><span><small>Welcome</small><b>Sign in</b></span></Link>
           <Link href="/dashboard"><span className="header-action-icon">▤</span><span><small>Track & manage</small><b>Your account</b></span></Link>
         </div>
