@@ -576,6 +576,7 @@ model Shipment {
   deliveredAt    DateTime?
   notes          String?
   sellerOrderId  String?
+  sellerOrder    SellerOrder? @relation(fields: [sellerOrderId], references: [id], onDelete: SetNull)
   provider       String?
   providerOrderId String?
   providerShipmentId String?
@@ -587,6 +588,9 @@ model Shipment {
   shipmentStatus String?
   pickupGroupKey String   @default("VAYRO")
   pickupOwnerName String?
+  @@unique([orderId, pickupGroupKey])
+  @@unique([providerShipmentId])
+  @@unique([awbCode])
 }
 
 
