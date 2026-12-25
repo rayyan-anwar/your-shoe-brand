@@ -158,6 +158,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Liberty Force 10 black sports lacing shoe, official product image",
     source: "Liberty Shoes official product page",
   },
+  khadims: {
+    url: "https://www.khadims.com/cdn/shop/files/50201833660_1_e891bfc8-d010-4a0f-a08e-85696577b076.jpg?v=1744825453&width=1200",
+    alt: "Khadim black slip-on formal loafer for men, official product image",
+    source: "Khadim's official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
@@ -192,6 +197,7 @@ const officialBrandLinks: Record<string, string> = {
   neemans: "https://neemans.com/", comet: "https://comet.com/", walkaroo: "https://www.walkaroo.in/",
   aqualite: "https://www.aqualiteindia.com/",
   liberty: "https://www.libertyshoesonline.com/",
+  khadims: "https://www.khadims.com/",
   sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
   flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
   bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
