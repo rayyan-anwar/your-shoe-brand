@@ -1,6 +1,6 @@
-# YOUR SHOE BRAND – B2B wholesale platform (stages 1–6)
+# VAYRO — multi-brand footwear marketplace by R-Alpha
 Developer: Rayyan Anwar. Next.js 16 · TypeScript · Prisma 6 (client engine + `@prisma/adapter-pg`) · PostgreSQL · Zod · argon2id.
-Branding is a placeholder. Nothing here invents business details: configure them via `PUT /api/admin/settings/business`.
+VAYRO is planned as a retail + wholesale marketplace where independent footwear businesses can apply to sell. R-Alpha approves every seller, brand and product before publication. The current application is still a single-operator wholesale platform; the marketplace target architecture is documented in `docs/VAYRO-MARKETPLACE-ARCHITECTURE.md`.
 
 ## Run locally
 1. `npm install`, then copy `.env.example` to `.env` and set `DATABASE_URL` and `FIRST_ADMIN_SETUP_TOKEN`.
@@ -15,6 +15,19 @@ Branding is a placeholder. Nothing here invents business details: configure them
 ## End-to-end flow (API)
 apply `POST /api/applications` → admin `PATCH /api/admin/applications/{id} {action:"approve",pricingGroupId}` (returns a one-time `setupLink`) → distributor sets password at `/reset-password?token=…` → `POST /api/auth/login` → `GET /api/wholesale/products` → `PUT /api/cart/items` or `POST /api/cart/import` (CSV) → `POST /api/checkout/preview` → `POST /api/checkout` (header `Idempotency-Key`) → admin `POST /api/admin/orders/{id}/status {to:"CONFIRMED"}` → payment (`POST /api/orders/{id}/pay` + Razorpay, or admin `POST …/payments`) → `POST …/invoice` → `…/status {to:"PACKED"}`, then `{to:"SHIPPED",shipment:{carrier,trackingNumber}}` → `DELIVERED`. Invoice: `GET /api/orders/{id}/invoice`.
 Quotations: `POST /api/quotations` → admin `POST /api/admin/quotations/{id}/quote` → buyer `…/accept` → `…/convert`.
+
+## VAYRO marketplace direction
+
+VAYRO is the public-facing footwear marketplace brand under R-Alpha. The platform supports both retail (B2C) and wholesale (B2B) as the target business model. It is a shared marketplace, not a store builder.
+
+- **Multi-brand:** independent footwear businesses can apply to become sellers and create brand profiles.
+- **Approval-first publishing:** R-Alpha must approve seller applications, brand profiles and product submissions. New or changed submissions remain private/pending until approved; no automatic public publishing.
+- **Seller workspaces:** approved sellers will manage only their own products, variants, inventory, orders, fulfilment and reports.
+- **Buyer journeys:** retail customers browse and purchase; approved wholesale buyers access trade pricing, MOQ and bulk-order workflows.
+- **Platform operations:** R-Alpha manages seller verification, moderation, suspensions, commissions, disputes, settlements and audit.
+- **VAYRO first-party range:** VAYRO-owned products use the same seller and catalogue controls as other brands.
+
+See [VAYRO marketplace architecture](docs/VAYRO-MARKETPLACE-ARCHITECTURE.md) for roles, approval states, domain model, transaction flows, security boundaries, phased delivery and release gates. This is the approved target scope, not a claim that multi-vendor capabilities are already live.
 
 ## Buying tools added
 - **Guided footwear finder** (`/finder`): filters the published catalogue by keyword, product type, material and brand. This is deterministic catalogue search, not an AI model or an invented recommendation engine.
@@ -38,7 +51,7 @@ Sign in at `/login`; staff land on `/admin`, everyone else on `/dashboard`. Ever
 - **Not verified for the current release branch head:** the above test suite, the official Prisma migration (the original sandbox could not download Prisma's migration engine; a test-only SQL generator and `post-init.sql` were used instead), Razorpay calls, Google Analytics in a browser, Playwright (`npm run e2e`), real browser rendering or animation timing, screen-reader checks, and production deployment. The latest GitHub Actions run failed before creating any jobs, so it provides no build or test result.
 
 ## Known gaps
-Still not built: an AI/ML recommendation engine, manufacturer onboarding and supplier marketplace, cross-page/cross-device comparison lists, product-specific custom-order workflow with production feasibility and quotation, demand forecasting, multi-currency checkout, multi-language content, WhatsApp integration, an S3-compatible storage driver (uploads use local disk), virus scanning of uploaded documents, email verification, a CSP header, a database-backed redirect editor, notification and SEO settings pages, a shared rate limiter, and a LICENSE (your choice). Known limitation: missing product/category URLs return a correct 404 + noindex but render their text after JavaScript loads (`docs/TROUBLESHOOTING.md`). Notifications other than the contact-form email are sent once and not retried automatically.
+Still not built: multi-vendor seller onboarding and tenant isolation, brand and product moderation, seller workspaces, retail checkout, multi-seller cart/order splitting, commission ledger and seller settlements, returns/disputes across sellers, manufacturer onboarding and supplier marketplace, an AI/ML recommendation engine, cross-page/cross-device comparison lists, product-specific custom-order workflow with production feasibility and quotation, demand forecasting, multi-currency checkout, multi-language content, WhatsApp integration, an S3-compatible storage driver (uploads use local disk), virus scanning of uploaded documents, email verification, a CSP header, a database-backed redirect editor, notification and SEO settings pages, a shared rate limiter, and a LICENSE (your choice). Known limitation: missing product/category URLs return a correct 404 + noindex but render their text after JavaScript loads (`docs/TROUBLESHOOTING.md`). Notifications other than the contact-form email are sent once and not retried automatically.
 
 ## Review before production
 GST rates per product, intra/inter-state logic, shipping GST rate, state-code table and invoice layout are drafts that need review by your tax adviser. Invoices carry a DRAFT notice until `invoiceDraft` is set to false.
