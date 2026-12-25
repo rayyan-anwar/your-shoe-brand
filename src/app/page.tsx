@@ -4,6 +4,7 @@ import { organizationLd, pageMeta } from "@/lib/seo";
 import { getSetting } from "@/lib/services/common";
 import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
+import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
 
 export const revalidate = 900;
@@ -61,7 +62,7 @@ export default async function Home() {
         <div className="shop-hero-visual" aria-label="Footwear collection">
           <div className="shop-visual-label"><b>VAYRO</b><span>THE FOOTWEAR EDIT</span></div>
           <div className="shop-visual-disc disc-a"/><div className="shop-visual-disc disc-b"/>
-          {products[0]?.image ? <ProductPicture img={products[0].image} sizes="(min-width: 900px) 48vw, 90vw" priority/> : <div className="shop-visual-placeholder">V</div>}
+          {products[0]?.image ? <ProductPicture img={products[0].image} sizes="(min-width: 900px) 48vw, 90vw" priority/> : <ShoePlaceholder className="shop-visual-shoe" label="VAYRO footwear collection"/>}
           <span className="shop-visual-caption">FIND YOUR EVERYDAY ICON</span>
         </div>
       </section>
@@ -86,7 +87,7 @@ export default async function Home() {
         <div className="shop-section-heading"><div><span className="shop-kicker">FRESH FROM THE MARKETPLACE</span><h2>New arrivals <em>& finds</em></h2><p>Recently published footwear from the VAYRO catalogue.</p></div><Link href="/products">View all products ↗</Link></div>
         {products.length ? <div className="shop-product-grid">{products.map((item) => <article className="shop-product-card" key={item.id}>
           <Link href={"/products/" + item.slug} className="shop-product-photo" aria-label={"View " + item.name}>
-            {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1000px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <span className="shop-product-placeholder">V</span>}
+            {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1000px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={item.name + " product image unavailable"}/>}
             <span className="shop-product-tag">{item.inStock ? "IN STOCK" : "ENQUIRE"}</span><span className="shop-product-open">↗</span>
           </Link>
           <div className="shop-product-info"><span>{item.brand || "VAYRO MARKETPLACE"}</span><span>{item.category.name}</span></div>
