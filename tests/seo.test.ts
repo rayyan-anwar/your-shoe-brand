@@ -22,7 +22,7 @@ describe("site url", () => {
 describe("metadata and structured data", () => {
   it("builds canonical, Open Graph and Twitter metadata", () => {
     const m = pageMeta({ title: "Contact Sales", description: "d", path: "/contact" }); expect(m.alternates?.canonical).toBe("/contact");
-    expect(m.openGraph).toMatchObject({ title: "Contact Sales | YOUR SHOE BRAND", url: "/contact", siteName: "YOUR SHOE BRAND", type: "website" }); expect(m.twitter).toMatchObject({ card: "summary_large_image" });
+    expect(m.openGraph).toMatchObject({ title: "Contact Sales | VAYRO", url: "/contact", siteName: "VAYRO", type: "website" }); expect(m.twitter).toMatchObject({ card: "summary_large_image" });
     expect(pageMeta({ title: "Home", description: "d", path: "/", absoluteTitle: true }).title).toEqual({ absolute: "Home" });
     expect(pageMeta({ title: "x", description: "d", path: "/p", noindex: true }).robots).toMatchObject({ index: false });
   });

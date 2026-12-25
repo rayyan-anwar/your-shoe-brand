@@ -7,18 +7,20 @@ import { publicProduct, relatedProducts } from "@/lib/services/catalogue";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import ProductPicture from "@/components/ProductPicture";
+import ShoePlaceholder from "@/components/ShoePlaceholder";
 import Track from "@/components/Track";
 export const revalidate = 300;
+const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 async function load(slug: string) { try { return await publicProduct(slug); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; } }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const p = await publicProduct((await params).slug).catch(() => null); if (!p) return { title: "Product not found", robots: { index: false } }; return pageMeta({ title: p.seoTitle ?? `${p.name} Wholesale`, description: p.seoDescription ?? p.description.slice(0, 160), path: `/products/${p.slug}` }); }
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const p = await load((await params).slug); const related = await relatedProducts(p.category.slug, p.slug).catch(() => []);
   return (<main><Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name: p.category.name, path: `/categories/${p.category.slug}` }, { name: p.name, path: `/products/${p.slug}` }]} />
     <h1 style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", maxWidth: "none", marginTop: "1rem" }}>{p.name}</h1><p className="mute">SKU {p.sku} · <Link href={`/categories/${p.category.slug}`}>{p.category.name}</Link></p>
-    <p>{p.description}</p>
+    <div className="product-retail-price"><span>Retail MRP</span><strong>{money(p.srp) ?? "Price on request"}</strong></div><p>{p.description}</p>
     <dl><dt>Minimum order</dt><dd>{p.moq} pairs</dd><dt>Sizes</dt><dd>{p.sizes.join(", ")}</dd><dt>Colours</dt><dd>{p.colors.join(", ")}</dd>{p.material && <><dt>Material</dt><dd>{p.material}</dd></>}{p.soleMaterial && <><dt>Sole</dt><dd>{p.soleMaterial}</dd></>}{p.dispatchDays != null && <><dt>Dispatch</dt><dd>About {p.dispatchDays} days</dd></>}</dl>
-    {p.images.length > 0 && <div className="gallery">{p.images.map((im, n) => <ProductPicture key={im.url} img={im} priority={n === 0} sizes={n === 0 ? "(min-width: 900px) 560px, 100vw" : "(min-width: 900px) 180px, 45vw"} />)}</div>}
-    <div className="card" style={{ marginTop: "1.5rem" }}><h2 style={{ fontSize: "1.3rem" }}>Wholesale prices</h2><p className="mute">Shown to approved distributors after sign-in.</p><div className="actions"><Link className="btn" href="/login">Sign in</Link><Link className="btn btn-ghost" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href={`/contact?type=Wholesale+Pricing&subject=${encodeURIComponent(p.sku)}`}>Request Bulk Pricing</Link></div></div>
+    <div className="gallery">{p.images.length > 0 ? p.images.map((im, n) => <ProductPicture key={im.url} img={im} priority={n === 0} sizes={n === 0 ? "(min-width: 900px) 560px, 100vw" : "(min-width: 900px) 180px, 45vw"} />) : <ShoePlaceholder label={p.name + " product image unavailable"}/>}</div>
+    <div className="card" style={{ marginTop: "1.5rem" }}><h2 style={{ fontSize: "1.3rem" }}>Wholesale pricing</h2><p className="mute">Shown to approved distributors after sign-in.</p><div className="actions"><Link className="btn" href="/login">Sign in</Link><Link className="btn btn-ghost" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href={`/contact?type=Wholesale+Pricing&subject=${encodeURIComponent(p.sku)}`}>Request Bulk Pricing</Link></div></div>
     {related.length > 0 && <section className="section"><h2 style={{ fontSize: "1.5rem" }}>Related products</h2><ul className="grid">{related.map((r) => <li key={r.id} className="card lift">{r.image && <ProductPicture img={r.image} sizes="(min-width: 900px) 240px, 50vw" />}<h3><Link className="link-u" href={`/products/${r.slug}`}>{r.name}</Link></h3><p className="mute" style={{ margin: 0 }}>SKU {r.sku}</p></li>)}</ul></section>}
     <JsonLd data={productLd({ name: p.name, description: p.description, sku: p.sku, slug: p.slug, brand: p.brand, category: p.category.name, images: p.images.map((i) => i.url) })} />
     <Track event="view_item" params={{ items: [{ item_id: p.sku, item_name: p.name, item_category: p.category.name }] }} /></main>);

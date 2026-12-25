@@ -1,6 +1,7 @@
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/fraunces";
 import "./globals.css";
+import "./storefront.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Analytics from "@/components/Analytics";
@@ -13,8 +14,8 @@ import { LEGAL_LINKS, SITE_NAME, baseUrl } from "@/lib/site";
 const base = baseUrl();
 export const metadata = {
   ...(base ? { metadataBase: new URL(base) } : {}),
-  title: { default: "Wholesale Shoes in India | YOUR SHOE BRAND", template: "%s | YOUR SHOE BRAND" },
-  description: "Footwear for retailers, wholesalers and distributors. Apply to become a distributor to see wholesale prices.",
+  title: { default: "Footwear Marketplace | VAYRO", template: "%s | VAYRO" },
+  description: "Discover footwear brands, shop retail collections or access wholesale footwear from approved sellers. A marketplace by R-Alpha.",
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" }, twitter: { card: "summary_large_image" },
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
@@ -23,7 +24,7 @@ export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)",
 export default function Root({ children }: { children: ReactNode }) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID; const ga = isValidGaId(gaId) ? gaId : null;
   return (<html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('motion')" }} /></head>
-    <body><div className="scroll-progress" aria-hidden="true" /><SiteHeader />{children}
-      <footer><nav aria-label="Footer" className="foot-links">{LEGAL_LINKS.map(([l, h]) => <Link key={h} className="link-u" href={h}>{l}</Link>)}{ga && <CookiePrefsButton />}</nav><p>{SITE_NAME} is a placeholder name until your business details are configured.</p></footer>
+    <body><div className="scroll-progress" aria-hidden="true" /><SiteHeader /><div className="vayro-page-shell">{children}</div>
+      <footer className="vayro-footer"><div className="vayro-footer-top"><div className="vayro-footer-brand"><strong>VAYRO</strong><span>FOOTWEAR MARKETPLACE</span><p>Discover footwear across brands. Shop retail or source wholesale through a marketplace by R-Alpha.</p></div><div><b>SHOP</b><Link href="/products">All footwear</Link><Link href="/products">Browse categories & footwear</Link><Link href="/finder">Shoe finder</Link><Link href="/custom-orders">Custom orders</Link></div><div><b>BUSINESS</b><Link href="/become-a-distributor">Distributor application</Link><Link href="/products">Wholesale catalogue</Link><Link href="/contact">Business enquiries</Link></div><div><b>YOUR ACCOUNT</b><Link href="/login">Sign in</Link><Link href="/register">Create account</Link><Link href="/dashboard">Orders & account</Link><Link href="/contact">Help & support</Link></div></div><nav aria-label="Legal and preferences" className="foot-links">{LEGAL_LINKS.map(([l, h]) => <Link key={h} className="link-u" href={h}>{l}</Link>)}{ga && <CookiePrefsButton />}</nav><p className="vayro-footer-note">{SITE_NAME} is a footwear marketplace by R-Alpha. Seller and product listings are subject to platform approval.</p></footer>
       {ga && <><ConsentBanner /><Analytics gaId={ga} /></>}<MotionInit /></body></html>);
 }

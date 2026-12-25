@@ -2,28 +2,107 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { organizationLd, pageMeta } from "@/lib/seo";
 import { getSetting } from "@/lib/services/common";
+import { listQuery, publicProducts } from "@/lib/services/catalogue";
+import ProductPicture from "@/components/ProductPicture";
+import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
-import { stagger } from "@/components/motion/stagger";
-export const revalidate = 3600;
-export const metadata = pageMeta({ title: "Wholesale Shoes in India | YOUR SHOE BRAND", absoluteTitle: true, description: "Footwear for retailers, wholesalers and distributors in India. Apply to become a distributor to see wholesale prices and order in bulk.", path: "/" });
-const I = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", viewBox: "0 0 24 24", className: "icon", "aria-hidden": true } as const;
+
+export const revalidate = 900;
+export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
+
+const brandShowcase = [
+  { name: "Nike", slug: "nike", href: "/products?brand=Nike" },
+  { name: "Jordan", slug: "jordan", href: "/products?brand=Jordan" },
+  { name: "adidas", slug: "adidas", href: "/products?brand=adidas" },
+  { name: "PUMA", slug: "puma", href: "/products?brand=PUMA" },
+  { name: "New Balance", slug: "newbalance", href: "/products?brand=New%20Balance" },
+  { name: "Reebok", slug: "reebok", href: "/products?brand=Reebok" },
+];
+
+const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
+
+const quickLinks = [
+  ["All footwear", "/products"], ["Men", "/categories/men"], ["Women", "/categories/women"],
+  ["Sneakers", "/categories/sneakers"], ["Sports", "/categories/sports"], ["Formal", "/categories/formal"],
+  ["Casual", "/categories/casual"], ["Wholesale", "/become-a-distributor"],
+];
+
 export default async function Home() {
-  let cats: { slug: string; name: string }[] = [], biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
-  try { [cats, biz] = await Promise.all([db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 12 }), getSetting(db, "business")]); } catch { /* the page still renders without database content */ }
-  return (<main>
-    <section className="hero" aria-labelledby="hero-h"><div className="hero-bg" aria-hidden="true" />
-      <div><p className="pill rise" style={stagger(0)}>B2B footwear · India</p>
-        <h1 id="hero-h" className="rise" style={stagger(1)}>Premium Footwear. Wholesale Prices. Built for Business.</h1>
-        <p className="lead rise" style={stagger(2)}>Explore footwear collections for retailers, wholesalers, and distributors. Discover available styles, review wholesale ordering options, and request pricing for bulk purchases.</p>
-        <div className="actions rise" style={stagger(3)}><Link className="btn" href="/products">Explore Wholesale Collection</Link><Link className="btn btn-ghost" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href="/finder">Find the right footwear</Link><Link className="btn btn-ghost" href="/custom-orders">Custom order request</Link></div></div>
-      <aside className="glass rise" style={stagger(4)} aria-labelledby="how-h"><h2 id="how-h" style={{ fontSize: "1.4rem" }}>How access works</h2>
-        <ol className="steps"><li><span><strong>Apply</strong><br /><span className="mute">Share your business details. Applying does not unlock prices.</span></span></li><li><span><strong>We review</strong><br /><span className="mute">Our team approves distributors and assigns a pricing group.</span></span></li><li><span><strong>Order</strong><br /><span className="mute">See your prices and order in bulk, by quick order or CSV.</span></span></li></ol></aside></section>
-    <section className="section" aria-labelledby="why-h"><h2 id="why-h" data-reveal="">Built for wholesale buyers</h2>
-      <div className="grid"><article className="card lift" data-reveal="" style={stagger(0)}><svg {...I}><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></svg><h3>Quantity-based pricing</h3><p className="mute">Price tiers per style, with separate terms for each distributor group.</p></article>
-        <article className="card lift" data-reveal="" style={stagger(1)}><svg {...I}><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg><h3>Approval-first access</h3><p className="mute">Wholesale prices are shown only to distributors our team has approved.</p></article>
-        <article className="card lift" data-reveal="" style={stagger(2)}><svg {...I}><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 12h8M8 8h8M8 16h5" /></svg><h3>Checked on the server</h3><p className="mute">Prices, minimum quantities and stock are verified for every order.</p></article></div></section>
-    {cats.length > 0 && <section className="section" aria-labelledby="cat-h"><h2 id="cat-h" data-reveal="">Shop by category</h2><div className="actions" data-reveal="">{cats.map((c) => <Link key={c.slug} className="btn btn-ghost btn-sm" href={`/categories/${c.slug}`}>{c.name}</Link>)}</div></section>}
-    <section className="section band" data-reveal=""><h2>Ready to place a bulk order?</h2><p className="lead">Apply as a distributor, or browse the catalogue first.</p><div className="actions"><Link className="btn" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href="/products">Browse the catalogue</Link><Link className="btn btn-ghost" href="/contact">Contact sales</Link></div></section>
-    {biz?.legalName && biz.address && <JsonLd data={organizationLd(biz)} />}
-  </main>);
+  let cats: { slug: string; name: string }[] = [];
+  let products: Awaited<ReturnType<typeof publicProducts>>["items"] = [];
+  let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
+  try {
+    [cats, biz] = await Promise.all([
+      db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
+      getSetting(db, "business"),
+    ]);
+    products = (await publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" }))).items;
+  } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
+
+  const categoryNames = cats.length ? cats : [
+    { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
+    { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
+  ];
+
+  return (
+    <main className="vayro-shop">
+      <div className="shop-promo"><span>THE VAYRO MARKETPLACE</span><span>Discover footwear. Shop trusted sellers.</span><Link href="/become-a-distributor">Sell with VAYRO ↗</Link></div>
+      <nav className="shop-categories" aria-label="Shop categories">
+        {quickLinks.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
+      </nav>
+
+      <section className="shop-hero" aria-labelledby="shop-title">
+        <div className="shop-hero-copy">
+          <span className="shop-kicker">YOUR NEXT PAIR STARTS HERE</span>
+          <h1 id="shop-title">Every step.<br/><em>More choice.</em></h1>
+          <p>Explore everyday essentials, standout sneakers and footwear from brands and sellers in one marketplace.</p>
+          <div className="shop-hero-actions"><Link className="shop-primary" href="/products">Shop all footwear <span>→</span></Link><Link className="shop-secondary" href="/finder">Find your perfect pair</Link></div>
+          <div className="shop-trust"><span>Curated footwear</span><i/> <span>Retail & wholesale</span><i/> <span>Approved sellers</span></div>
+        </div>
+        <div className="shop-hero-visual" aria-label="Footwear collection">
+          <div className="shop-visual-label"><b>VAYRO</b><span>THE FOOTWEAR EDIT</span></div>
+          <div className="shop-visual-disc disc-a"/><div className="shop-visual-disc disc-b"/>
+          {products[0]?.image ? <ProductPicture img={products[0].image} sizes="(min-width: 900px) 48vw, 90vw" priority/> : <ShoePlaceholder className="shop-visual-shoe" label="VAYRO footwear collection"/>}
+          <span className="shop-visual-caption">FIND YOUR EVERYDAY ICON</span>
+        </div>
+      </section>
+
+      <section className="shop-brand-section" aria-label="Popular footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Shop by <em>brand</em></h2></div><div className="shop-brand-grid">{brandShowcase.map((brand) => <Link key={brand.slug} href={brand.href} className="shop-brand-tile" aria-label={`Shop ${brand.name} footwear`}><img src={`https://cdn.simpleicons.org/${brand.slug}/E9D7AF`} alt={`${brand.name} logo`} loading="lazy"/><span>{brand.name}</span></Link>)}</div></section>
+
+      <section className="shop-benefits" aria-label="Marketplace benefits">
+        <div><b>01</b><span><strong>More to discover</strong><small>Styles across categories</small></span></div>
+        <div><b>02</b><span><strong>Trusted marketplace</strong><small>Seller approval by R-Alpha</small></span></div>
+        <div><b>03</b><span><strong>Retail & wholesale</strong><small>Shop single pairs or source in bulk</small></span></div>
+        <div><b>04</b><span><strong>Seller support</strong><small>One place to grow your business</small></span></div>
+      </section>
+
+      <section className="shop-section">
+        <div className="shop-section-heading"><div><span className="shop-kicker">BROWSE THE EDIT</span><h2>Shop by <em>category</em></h2></div><Link href="/products">Browse all footwear ↗</Link></div>
+        <div className="shop-category-grid">
+          {categoryNames.slice(0, 8).map((cat, i) => <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>)}
+        </div>
+      </section>
+
+      <section className="shop-section shop-products">
+        <div className="shop-section-heading"><div><span className="shop-kicker">FRESH FROM THE MARKETPLACE</span><h2>New arrivals <em>& finds</em></h2><p>Recently published footwear from the VAYRO catalogue.</p></div><Link href="/products">View all products ↗</Link></div>
+        {products.length ? <div className="shop-product-grid">{products.map((item) => <article className="shop-product-card" key={item.id}>
+          <Link href={"/products/" + item.slug} className="shop-product-photo" aria-label={"View " + item.name}>
+            {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1000px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={item.name + " product image unavailable"}/>}
+            <span className="shop-product-tag">{item.inStock ? "IN STOCK" : "ENQUIRE"}</span><span className="shop-product-open">↗</span>
+          </Link>
+          <div className="shop-product-info"><span>{item.brand || "VAYRO MARKETPLACE"}</span><span>{item.category.name}</span></div>
+          <h3><Link href={"/products/" + item.slug}>{item.name}</Link></h3>
+          <div className="shop-product-price">{money(item.srp) ?? <span>Price on request</span>}</div><div className="shop-product-bottom"><span>Minimum order: {item.moq} pairs</span><Link href={"/products/" + item.slug}>View details</Link></div>
+        </article>)}</div> : <div className="shop-empty"><span>THE COLLECTION IS TAKING SHAPE</span><p>Browse the marketplace to discover available footwear.</p><Link href="/products">Explore products ↗</Link></div>}
+      </section>
+
+      <section className="shop-wholesale">
+        <div><span className="shop-kicker">FOR RETAILERS & BUSINESSES</span><h2>Buying for your<br/><em>business?</em></h2><p>Discover wholesale footwear, connect with the marketplace and apply to sell your own brand on VAYRO.</p><Link className="shop-primary" href="/become-a-distributor">Explore wholesale & selling <span>→</span></Link></div>
+        <div className="wholesale-stamp"><span>V</span><small>VAYRO BUSINESS</small></div>
+      </section>
+
+      <section className="shop-bottom-links"><div><span className="shop-kicker">YOUR VAYRO ACCOUNT</span><h2>Shopping, made <em>simple.</em></h2></div><Link href="/login">Sign in / Create account ↗</Link><Link href="/contact">Help & customer support ↗</Link><Link href="/finder">Shoe finder ↗</Link></section>
+      {biz?.legalName && biz.address && <JsonLd data={organizationLd(biz)} />}
+    </main>
+  );
 }
