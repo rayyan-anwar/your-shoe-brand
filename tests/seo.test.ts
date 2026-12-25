@@ -43,7 +43,7 @@ describe("sitemap, robots, redirects", () => {
   });
   it("every legal link and sitemap page has content", () => {
     for (const [, h] of LEGAL_LINKS) if (h !== "/contact") expect(LEGAL_SLUGS).toContain(h.slice(1));
-    for (const p of STATIC_PATHS) if (!["/", "/products", "/become-a-distributor", "/contact"].includes(p)) expect(LEGAL[p.slice(1)]).toBeTruthy();
+    for (const p of STATIC_PATHS) if (!["/", "/products", "/finder", "/custom-orders", "/become-a-distributor", "/contact"].includes(p)) expect(LEGAL[p.slice(1)]).toBeTruthy();
     expect(LEGAL["privacy-policy"].body).toMatch(/Cookies and analytics/);
   });
   it("validates redirect rules", () => {
