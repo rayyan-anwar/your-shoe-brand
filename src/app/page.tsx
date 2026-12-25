@@ -67,6 +67,16 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "PUMA Suede Classic sneaker, official product image",
     source: "PUMA India official product page",
   },
+  adidas: {
+    url: "https://assets.adidas.com/images/w_500%2Cf_auto%2Cq_auto/4c70105150234ac4b948a8bf01187e0c_9366/Samba_OG_Shoes_Black_B75807_01_standard.jpg",
+    alt: "adidas Samba OG black shoe, official product image",
+    source: "adidas India official product page",
+  },
+  converse: {
+    url: "https://converse.in/cdn/shop/files/m9160c_a_107x1-web_7a2ad499-86c8-475f-9795-210bfd542e40.jpg?v=1785503368&width=3840",
+    alt: "Converse Chuck Taylor All Star black high-top, official product image",
+    source: "Converse India official product page",
+  },
 };
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
