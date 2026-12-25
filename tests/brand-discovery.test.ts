@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeBrandName, productFingerprint } from "../src/lib/brand-discovery-utils";
+import { normalizeBrandName, nextDiscoveryOffset, productFingerprint } from "../src/lib/brand-discovery-utils";
 
 describe("brand discovery normalization", () => {
   it("normalizes case, punctuation and spacing consistently", () => {
@@ -17,5 +17,18 @@ describe("brand discovery normalization", () => {
   it("keeps different models and source URLs distinct", () => {
     expect(productFingerprint("Runner Shoe", "RS-1", "https://brand.example/rs-1"))
       .not.toBe(productFingerprint("Runner Shoe", "RS-2", "https://brand.example/rs-2"));
+  });
+});
+
+describe("Wikidata discovery paging", () => {
+  it("advances full batches and resets after the final partial batch", () => {
+    expect(nextDiscoveryOffset(0, 250)).toBe(250);
+    expect(nextDiscoveryOffset(250, 250)).toBe(500);
+    expect(nextDiscoveryOffset(500, 23)).toBe(0);
+  });
+
+  it("sanitizes invalid offsets and batch sizes", () => {
+    expect(nextDiscoveryOffset(-10, 250)).toBe(250);
+    expect(nextDiscoveryOffset(Number.NaN, 12)).toBe(0);
   });
 });
