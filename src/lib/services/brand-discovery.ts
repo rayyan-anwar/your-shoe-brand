@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 
 export const sourceInput = z.object({
   name: z.string().trim().min(2).max(120),
-  sourceType: z.enum(["BRAND_DIRECTORY", "WIKIDATA", "PRODUCT_FEED", "OFFICIAL_FEED", "AFFILIATE_FEED", "PARTNER_API"]),
+  sourceType: z.enum(["BRAND_DIRECTORY", "PRODUCT_FEED", "OFFICIAL_FEED", "AFFILIATE_FEED", "PARTNER_API"]),
   baseUrl: z.string().url().max(2048),
   countryCode: z.string().trim().length(2).optional().or(z.literal("")),
   termsUrl: z.string().url().max(2048).optional().or(z.literal("")),
