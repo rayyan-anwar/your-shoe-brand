@@ -541,3 +541,54 @@ footer{border-top-color:rgba(209,180,119,.18)}
  .vayro-page-shell>main:not(.vayro-shop) form:not(.shop-search){padding:1rem}
  .vayro-footer{padding:2.5rem 1rem 1.5rem}
 }
+
+
+/* VAYRO logo loop: shoe draws, letters assemble, shoe redraws, letters assemble again. */
+.vayro-shoe path{
+  animation-name:vayro-shoe-two-pass;
+  animation-duration:8.5s;
+  animation-timing-function:cubic-bezier(.22,.7,.2,1);
+  animation-iteration-count:infinite;
+}
+.shoe-outline{--shoe-dash:260;animation-delay:0s}
+.shoe-sole{--shoe-dash:140;animation-delay:0s}
+.shoe-stitch{--shoe-dash:55;animation-delay:0s}
+.shoe-collar{--shoe-dash:40;animation-delay:0s}
+.shoe-infinity{--shoe-dash:110;animation-delay:0s}
+@keyframes vayro-shoe-two-pass{
+  0%,2%,51%,53%{stroke-dashoffset:var(--shoe-dash);opacity:.12}
+  17%,48%,68%,100%{stroke-dashoffset:0;opacity:1}
+  50%,52%{stroke-dashoffset:var(--shoe-dash);opacity:.12}
+}
+.vayro-letter{
+  animation-name:vayro-letter-two-pass;
+  animation-duration:8.5s;
+  animation-timing-function:cubic-bezier(.2,.75,.2,1);
+  animation-iteration-count:infinite;
+  animation-delay:var(--stagger,0s);
+}
+.letter-v{--stagger:0s}
+.letter-a{--stagger:.07s}
+.letter-y{--stagger:.14s}
+.letter-r{--stagger:.21s}
+.letter-o{--stagger:.28s}
+@keyframes vayro-letter-two-pass{
+  0%,16%,52%,67%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
+  20%,70%{opacity:1}
+  38%,88%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
+  49%,99%{left:var(--to-x);top:66px;opacity:1;transform:rotate(0) scale(1)}
+  52%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
+}
+@media(max-width:600px){
+  @keyframes vayro-letter-two-pass{
+    0%,16%,52%,67%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(-28deg) scale(.65)}
+    20%,70%{opacity:1}
+    38%,88%{left:var(--to-x);top:58px;opacity:1;transform:rotate(0) scale(1)}
+    49%,99%{left:var(--to-x);top:58px;opacity:1;transform:rotate(0) scale(1)}
+    52%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .vayro-shoe path{animation:none!important;stroke-dashoffset:0;opacity:1}
+  .vayro-letter{animation:none!important;opacity:1;left:var(--to-x);top:66px;transform:none}
+}
