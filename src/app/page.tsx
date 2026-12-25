@@ -2,28 +2,54 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { organizationLd, pageMeta } from "@/lib/seo";
 import { getSetting } from "@/lib/services/common";
+import { listQuery, publicProducts } from "@/lib/services/catalogue";
+import ProductPicture from "@/components/ProductPicture";
 import JsonLd from "@/components/JsonLd";
 import { stagger } from "@/components/motion/stagger";
-export const revalidate = 3600;
-export const metadata = pageMeta({ title: "Wholesale Shoes in India | YOUR SHOE BRAND", absoluteTitle: true, description: "Footwear for retailers, wholesalers and distributors in India. Apply to become a distributor to see wholesale prices and order in bulk.", path: "/" });
-const I = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", viewBox: "0 0 24 24", className: "icon", "aria-hidden": true } as const;
+
+export const revalidate = 900;
+export const metadata = pageMeta({ title: "VAYRO | Footwear, Chosen Well", absoluteTitle: true, description: "Discover considered footwear collections and wholesale sourcing through VAYRO, a footwear marketplace by R-Alpha.", path: "/" });
+
 export default async function Home() {
-  let cats: { slug: string; name: string }[] = [], biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
-  try { [cats, biz] = await Promise.all([db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 12 }), getSetting(db, "business")]); } catch { /* the page still renders without database content */ }
-  return (<main>
-    <section className="hero" aria-labelledby="hero-h"><div className="hero-bg" aria-hidden="true" />
-      <div><p className="pill rise" style={stagger(0)}>B2B footwear · India</p>
-        <h1 id="hero-h" className="rise" style={stagger(1)}>Premium Footwear. Wholesale Prices. Built for Business.</h1>
-        <p className="lead rise" style={stagger(2)}>Explore footwear collections for retailers, wholesalers, and distributors. Discover available styles, review wholesale ordering options, and request pricing for bulk purchases.</p>
-        <div className="actions rise" style={stagger(3)}><Link className="btn" href="/products">Explore Wholesale Collection</Link><Link className="btn btn-ghost" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href="/finder">Find the right footwear</Link><Link className="btn btn-ghost" href="/custom-orders">Custom order request</Link></div></div>
-      <aside className="glass rise" style={stagger(4)} aria-labelledby="how-h"><h2 id="how-h" style={{ fontSize: "1.4rem" }}>How access works</h2>
-        <ol className="steps"><li><span><strong>Apply</strong><br /><span className="mute">Share your business details. Applying does not unlock prices.</span></span></li><li><span><strong>We review</strong><br /><span className="mute">Our team approves distributors and assigns a pricing group.</span></span></li><li><span><strong>Order</strong><br /><span className="mute">See your prices and order in bulk, by quick order or CSV.</span></span></li></ol></aside></section>
-    <section className="section" aria-labelledby="why-h"><h2 id="why-h" data-reveal="">Built for wholesale buyers</h2>
-      <div className="grid"><article className="card lift" data-reveal="" style={stagger(0)}><svg {...I}><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></svg><h3>Quantity-based pricing</h3><p className="mute">Price tiers per style, with separate terms for each distributor group.</p></article>
-        <article className="card lift" data-reveal="" style={stagger(1)}><svg {...I}><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg><h3>Approval-first access</h3><p className="mute">Wholesale prices are shown only to distributors our team has approved.</p></article>
-        <article className="card lift" data-reveal="" style={stagger(2)}><svg {...I}><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 12h8M8 8h8M8 16h5" /></svg><h3>Checked on the server</h3><p className="mute">Prices, minimum quantities and stock are verified for every order.</p></article></div></section>
-    {cats.length > 0 && <section className="section" aria-labelledby="cat-h"><h2 id="cat-h" data-reveal="">Shop by category</h2><div className="actions" data-reveal="">{cats.map((c) => <Link key={c.slug} className="btn btn-ghost btn-sm" href={`/categories/${c.slug}`}>{c.name}</Link>)}</div></section>}
-    <section className="section band" data-reveal=""><h2>Ready to place a bulk order?</h2><p className="lead">Apply as a distributor, or browse the catalogue first.</p><div className="actions"><Link className="btn" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href="/products">Browse the catalogue</Link><Link className="btn btn-ghost" href="/contact">Contact sales</Link></div></section>
-    {biz?.legalName && biz.address && <JsonLd data={organizationLd(biz)} />}
-  </main>);
+  let cats: { slug: string; name: string }[] = [];
+  let products: Awaited<ReturnType<typeof publicProducts>>["items"] = [];
+  let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
+  try {
+    [cats, biz] = await Promise.all([
+      db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
+      getSetting(db, "business"),
+    ]);
+    products = (await publicProducts(listQuery.parse({ pageSize: 4, sort: "newest" }))).items;
+  } catch { /* Keep the editorial storefront available if catalogue data is unavailable. */ }
+  const images = products.flatMap((item) => item.image ? [item.image] : []);
+  return (
+    <main className="vayro-home">
+      <section className="v-hero" aria-labelledby="hero-h">
+        <div className="v-hero-copy">
+          <p className="v-eyebrow rise" style={stagger(0)}><span className="v-eyebrow-line" /> FOOTWEAR, CHOSEN WELL</p>
+          <h1 id="hero-h" className="rise" style={stagger(1)}>Find your<br /><em>next favourite.</em></h1>
+          <p className="v-hero-lead rise" style={stagger(2)}>A more considered way to discover footwear. Explore standout styles, source for your business, and find the pair that moves you forward.</p>
+          <div className="v-hero-actions rise" style={stagger(3)}><Link className="v-button" href="/products">Explore collection <span>↗</span></Link><Link className="v-text-link" href="/become-a-distributor">Source for your business <span>→</span></Link></div>
+          <div className="v-hero-footnote rise" style={stagger(4)}><span>01 / DISCOVER</span><span>CURATED FOR EVERY STEP</span></div>
+        </div>
+        <div className="v-hero-art rise" style={stagger(2)} aria-label="Featured footwear collection">
+          <div className="v-art-orbit v-orbit-one" /><div className="v-art-orbit v-orbit-two" />
+          {images[0] ? <div className="v-art-main"><ProductPicture img={images[0]} sizes="(min-width: 900px) 42vw, 90vw" priority /><span className="v-art-index">V / 001</span></div> : <div className="v-art-main v-art-placeholder"><div className="v-shoe-silhouette">V</div><span className="v-art-index">V / 001</span></div>}
+          {images[1] && <div className="v-art-small v-art-small-one"><ProductPicture img={images[1]} sizes="180px" /><span>FORM / FUNCTION</span></div>}
+          {images[2] && <div className="v-art-small v-art-small-two"><ProductPicture img={images[2]} sizes="180px" /><span>BUILT TO MOVE</span></div>}
+          <div className="v-art-stamp"><span>VAYRO</span><small>MOVE WITH INTENT</small></div><span className="v-art-vertical">R-ALPHA PRESENTS / FOOTWEAR</span>
+        </div>
+        <div className="v-scroll-cue"><span /> SCROLL TO EXPLORE</div>
+      </section>
+      <section className="v-marquee" aria-label="VAYRO values"><div className="v-marquee-track"><span>MOVE WITH INTENT</span><i>✳</i><span>FIND YOUR FORM</span><i>✳</i><span>BUILT FOR EVERY DAY</span><i>✳</i><span>MOVE WITH INTENT</span><i>✳</i><span>FIND YOUR FORM</span></div></section>
+      <section className="v-intro section" aria-labelledby="intro-h"><div className="v-section-kicker"><span>01</span><span>THE VAYRO APPROACH</span></div><div className="v-intro-grid"><h2 id="intro-h">Good footwear<br />changes the <em>way forward.</em></h2><div><p>From everyday essentials to statement-making styles, VAYRO brings discovery and sourcing into one clear experience.</p><Link className="v-under-link" href="/finder">Find the right fit <span>↗</span></Link></div></div></section>
+      {products.length > 0 && <section className="v-collection section" aria-labelledby="collection-h"><div className="v-section-head"><div><div className="v-section-kicker"><span>02</span><span>THE COLLECTION</span></div><h2 id="collection-h">In the <em>spotlight.</em></h2></div><Link className="v-under-link" href="/products">View all styles <span>↗</span></Link></div>
+        <div className="v-product-grid">{products.map((item, n) => <article className="v-product-card" key={item.id} data-reveal="" style={stagger(n % 4)}><Link href={"/products/" + item.slug} className="v-product-image" aria-label={"View " + item.name}>{item.image ? <ProductPicture img={item.image} sizes="(min-width: 900px) 25vw, 50vw" /> : <span className="v-product-no-image">V</span>}<span className="v-product-number">0{n + 1}</span><span className="v-product-arrow">↗</span></Link><div className="v-product-meta"><span>{item.category.name}</span><span>{item.inStock ? "AVAILABLE" : "ENQUIRE"}</span></div><h3><Link href={"/products/" + item.slug}>{item.name}</Link></h3><p>{item.brand || "VAYRO COLLECTION"} · MOQ {item.moq} PAIRS</p></article>)}</div>
+      </section>}
+      <section className="v-pathways section" aria-label="Explore VAYRO"><Link href="/products" className="v-pathway v-pathway-dark"><span className="v-pathway-no">01 / DISCOVER</span><span className="v-pathway-symbol">↗</span><h2>Explore<br /><em>the collection.</em></h2><span className="v-pathway-cta">BROWSE FOOTWEAR <b>↗</b></span></Link><Link href="/become-a-distributor" className="v-pathway v-pathway-gold"><span className="v-pathway-no">02 / PARTNER</span><span className="v-pathway-symbol">↗</span><h2>Build your<br /><em>business.</em></h2><span className="v-pathway-cta">BECOME A DISTRIBUTOR <b>↗</b></span></Link></section>
+      {cats.length > 0 && <section className="v-categories section" aria-labelledby="cat-h"><div className="v-section-kicker"><span>03</span><span>EXPLORE BY CATEGORY</span></div><div className="v-category-list"><h2 id="cat-h">Find your <em>kind.</em></h2><div>{cats.map((c, n) => <Link key={c.slug} href={"/categories/" + c.slug}><span>0{n + 1}</span>{c.name}<b>↗</b></Link>)}</div></div></section>}
+      <section className="v-last-call section" data-reveal=""><span className="v-last-orbit" /><p className="v-eyebrow">THE NEXT STEP STARTS HERE</p><h2>Make every step<br /><em>count.</em></h2><div className="v-hero-actions"><Link className="v-button" href="/products">Discover VAYRO <span>↗</span></Link><Link className="v-text-link" href="/contact">Talk to our team <span>→</span></Link></div><small>VAYRO / A FOOTWEAR MARKETPLACE BY R-ALPHA</small></section>
+      {biz?.legalName && biz.address && <JsonLd data={organizationLd(biz)} />}
+    </main>
+  );
 }
