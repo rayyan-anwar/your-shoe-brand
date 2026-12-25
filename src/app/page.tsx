@@ -11,7 +11,7 @@ export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle
 
 const brandShowcase = [
   { name: "Nike", slug: "nike", href: "/products?brand=Nike" },
-  { name: "Jordan", slug: "airjordan", href: "/products?brand=Jordan" },
+  { name: "Jordan", slug: "jordan", href: "/products?brand=Jordan" },
   { name: "adidas", slug: "adidas", href: "/products?brand=adidas" },
   { name: "PUMA", slug: "puma", href: "/products?brand=PUMA" },
   { name: "New Balance", slug: "newbalance", href: "/products?brand=New%20Balance" },
