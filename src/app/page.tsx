@@ -10,12 +10,12 @@ export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
 
 const brandShowcase = [
-  { name: "Nike", slug: "nike", href: "https://www.nike.com/" },
-  { name: "Jordan", slug: "airjordan", href: "https://www.nike.com/jordan" },
-  { name: "adidas", slug: "adidas", href: "https://www.adidas.co.in/" },
-  { name: "PUMA", slug: "puma", href: "https://in.puma.com/" },
-  { name: "New Balance", slug: "newbalance", href: "https://www.newbalance.com/" },
-  { name: "Reebok", slug: "reebok", href: "https://www.reebok.com/" },
+  { name: "Nike", slug: "nike", brand: "Nike", href: "/products?brand=Nike" },
+  { name: "Jordan", slug: "airjordan", brand: "Jordan", href: "/products?brand=Jordan" },
+  { name: "adidas", slug: "adidas", brand: "adidas", href: "/products?brand=adidas" },
+  { name: "PUMA", slug: "puma", brand: "PUMA", href: "/products?brand=PUMA" },
+  { name: "New Balance", slug: "newbalance", brand: "New Balance", href: "/products?brand=New%20Balance" },
+  { name: "Reebok", slug: "reebok", brand: "Reebok", href: "/products?brand=Reebok" },
 ];
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
@@ -66,7 +66,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="shop-brand-section" aria-label="Popular footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Shop by <em>brand</em></h2></div><div className="shop-brand-grid">{brandShowcase.map((brand) => <a key={brand.slug} href={brand.href} target="_blank" rel="noreferrer" className="shop-brand-tile" aria-label={`Visit official ${brand.name} website`}><img src={`https://cdn.simpleicons.org/${brand.slug}/E9D7AF`} alt={`${brand.name} logo`} loading="lazy"/><span>{brand.name}</span></a>)}</div></section>
+      <section className="shop-brand-section" aria-label="Popular footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Shop by <em>brand</em></h2></div><div className="shop-brand-grid">{brandShowcase.map((brand) => <Link key={brand.slug} href={brand.href} className="shop-brand-tile" aria-label={`Shop ${brand.name} footwear`}><img src={`https://cdn.simpleicons.org/${brand.slug}/E9D7AF`} alt={`${brand.name} logo`} loading="lazy"/><span>{brand.name}</span></Link>)}</div></section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
         <div><b>01</b><span><strong>More to discover</strong><small>Styles across categories</small></span></div>
