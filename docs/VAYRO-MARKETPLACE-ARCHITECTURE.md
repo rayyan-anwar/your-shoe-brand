@@ -175,4 +175,173 @@ Do not describe VAYRO as a live multi-vendor marketplace until all of the follow
 - Automated tests cover authorization, moderation transitions, tenant isolation and marketplace order flows.
 - Production payment, payout, tax, privacy and legal configuration is reviewed and tested.
 
+
+## 12. Brand identity and animated VAYRO logo
+
+- Create an original VAYRO wordmark and compact monogram, with a restrained midnight/black and champagne-gold visual system consistent with R-Alpha.
+- Provide a lightweight SVG/CSS animation for the initial logo reveal: a precise line/monogram draw, subtle metallic highlight sweep and short wordmark reveal. Animation must finish quickly and settle into a static mark; no perpetual flashing, excessive glow or layout shift.
+- Provide static SVG/PNG fallbacks for invoices, emails, print, low-power devices and users who prefer reduced motion.
+- Respect `prefers-reduced-motion`, keyboard/accessibility needs and performance budgets. Never make the animation block navigation or page content.
+- Keep the R-Alpha parent-company attribution in footer, About and legal pages; use VAYRO as the marketplace's primary customer-facing brand.
+
+## 13. Seller business profile, invoice builder and billing
+
+Each approved seller must have a business profile separate from the VAYRO platform profile. Seller-owned invoice identity must be configurable and validated before invoice issuance.
+
+### Seller invoice profile
+- Legal business name and trade/brand name.
+- Registered/business address and contact details.
+- GSTIN and state/place-of-supply details where applicable.
+- Invoice prefix, numbering series, financial-year settings and authorised signatory details where legally applicable.
+- Seller logo and optional seller-colour/branding settings, subject to document layout rules.
+- Bank/payment instructions and terms, with sensitive details protected.
+- Tax registration and invoice configuration status, with review/verification workflow.
+
+### Invoice generation and presentation
+- Generate seller-issued invoices under the seller's own legal name and tax identity, not under VAYRO's legal identity.
+- Show a distinct **“Marketplace: VAYRO”** attribution with the VAYRO logo in a separate header/footer block. Never visually imply that VAYRO is the seller, manufacturer, shipper or tax supplier unless the actual transaction structure establishes that role.
+- Support tax invoice, bill of supply where applicable, quotation/pro-forma, credit note and debit note workflows only after tax/legal review.
+- Generate PDF and printable invoices; email/download from seller and customer dashboards.
+- Snapshot issuer identity, buyer identity, line descriptions, HSN/SAC where relevant, quantities, taxable values, discounts, shipping, tax rates/amounts, currency and totals at issuance so later profile edits do not rewrite historical invoices.
+- Use immutable invoice numbers; void/cancel with reason and issue the legally appropriate adjustment document instead of silently editing an issued invoice.
+- Maintain invoice status, payment status, due dates, partial payments, credit terms, refunds and reconciliation.
+- Keep draft invoices visibly marked as drafts; do not present drafts as valid tax invoices.
+- Invoice layout can carry both seller's own name/logo and VAYRO's marketplace mark, with seller identity prominent as issuer and marketplace attribution clearly secondary.
+
+### Customer billing access
+- Customers see their own orders, invoices, receipts, refunds, credit notes and payment history only.
+- Customers can download documents, request corrections, submit billing queries and maintain billing addresses/tax details.
+- Customer-entered billing name/address/GSTIN is buyer information only; it must never let a customer impersonate a seller or issue an invoice on behalf of another business.
+
+**Tax boundary:** GST applicability, invoice fields, e-invoicing/e-way bill thresholds, place-of-supply, marketplace operator/TCS obligations, seller-of-record and payment settlement treatment must be validated by a qualified Indian tax adviser and payment/legal partners before live invoicing. The platform must not infer legal roles from UI labels.
+
+## 14. Role-specific dashboards
+
+### Seller business dashboard
+- Business profile, KYC/verification and payout readiness.
+- Brand/store profile and approval status.
+- Product catalogue, variants, images, stock and low-stock alerts.
+- Retail and wholesale price lists, MOQ and quantity breaks.
+- Orders, packing slips, shipments, delivery exceptions, cancellations and returns.
+- Invoice builder, invoice series, customer billing records and outstanding balances.
+- Payments received, refunds, platform commission, fees, settlements and payout reconciliation.
+- Promotions, coupon eligibility, campaign performance and sponsored placement status.
+- Sales analytics, product performance, conversion, repeat customers and downloadable reports.
+- Customer enquiries, reviews, support tickets, staff accounts and role permissions.
+- Notifications and audit trail.
+
+Seller dashboards must be scoped to the authenticated seller organisation. Staff access is permission-based and seller owners can invite/revoke team members.
+
+### Customer dashboard
+- Profile, saved addresses and optional business billing profile.
+- Retail and wholesale eligibility/application status.
+- Cart, saved products, wishlists and recently viewed products.
+- Orders grouped by seller with shipment tracking and delivery updates.
+- Downloadable invoices, receipts, credit notes and payment history.
+- Returns, cancellations, refunds, disputes and support requests.
+- Reviews, product questions, notifications and privacy/security settings.
+- Wholesale quotations, bulk order history and reorder tools for approved trade buyers.
+
+A customer must only access their own personal data and documents, including when an order contains products from multiple sellers.
+
+### R-Alpha marketplace administration
+- Seller onboarding, KYC review, brand/product moderation and suspension.
+- Customer and wholesale-buyer verification, abuse prevention and dispute escalation.
+- Global order, payment, refund, fee, settlement and payout operations.
+- Promotion approvals, campaign placement and advertising disclosure.
+- Marketplace analytics, seller performance, fraud/risk queues and audit logs.
+- Role-based access, admin MFA, sensitive-action confirmation and immutable audit records.
+
+## 15. Payment gateway and money movement architecture
+
+Implement a payment-provider abstraction rather than coupling checkout to a single gateway.
+
+- Evaluate India-supported providers such as Razorpay, Cashfree and PayU, subject to current marketplace/platform product eligibility, underwriting and commercial approval.
+- Support payment methods only when enabled by the selected provider and approved account: UPI, cards, net banking, wallets and other supported methods.
+- Separate buyer payment collection from seller settlement/payout. A standard merchant checkout account must not be assumed to support marketplace split settlements.
+- Select a provider product that explicitly supports the intended marketplace/partner settlement model. Verify onboarding/KYC, seller sub-accounts, split transfers, refunds, chargebacks, reserves, settlement timing and reconciliation.
+- Use signed webhooks, idempotency keys, replay protection, event ledgers and reconciliation jobs. Never trust browser redirects as proof of payment.
+- Support payment states, partial/full refunds, failed/pending payments, COD/bank transfer/manual reconciliation only where operationally supported.
+- Store provider tokens/references, not raw card data. Never store CVV or sensitive payment credentials.
+- Keep gateway secrets server-side, rotate keys and audit administrative changes.
+- Do not enable live seller payouts until provider approval, settlement reconciliation and legal/tax review are complete.
+
+## 16. Promotions, campaigns and growth tools
+
+- Platform-wide and seller-funded coupon codes with eligibility, usage limits, dates, minimum basket, product/category/brand scope and budget caps.
+- Percentage/fixed discounts, quantity/volume discounts, wholesale tier pricing, bundles and seasonal campaigns.
+- Seller-specific promotions and R-Alpha-funded promotions with clear funding responsibility.
+- Campaign landing pages, banners and curated collections, each subject to content approval.
+- Sponsored product/brand placement with explicit advertising labels and ranking transparency.
+- Referral/affiliate campaigns only after fraud controls and attribution rules exist.
+- Promotion stacking rules, exclusions, tax treatment and discount allocation across multi-seller baskets must be deterministic and visible before checkout.
+- Analytics for impressions, clicks, conversion, coupon redemption, revenue and campaign cost.
+
+## 17. Sales, customer management and business intelligence
+
+- Seller-level and marketplace-level dashboards for gross merchandise value, net sales, orders, average order value, refunds, cancellations, commission, contribution and payout status.
+- Filters by date, seller, brand, product, category, channel, region, retail/wholesale and payment method.
+- Product sales, stock ageing, sell-through, repeat purchase, customer cohorts and demand trends.
+- Export CSV/XLSX/PDF with permission checks and audit trail; exports must never bypass tenant boundaries.
+- Customer relationship tools: customer directory, consent-aware notes, enquiry history, support history and seller-specific communication.
+- Notifications for new orders, low stock, payment updates, invoice due dates, returns, campaign results and settlement status.
+- Metrics must define gross vs net sales, taxes, shipping, discounts and refunds consistently. Do not label GMV as seller revenue or platform income.
+
+## 18. Additional platform capabilities
+
+- Unified search, brand/category pages, product discovery, comparison and wishlists.
+- Inventory reservations, stock movement ledger, returns-to-stock and warehouse/location support.
+- Shipping rules, serviceability checks, labels, tracking, delivery exceptions and seller-specific fulfilment.
+- Support centre, ticket ownership, escalation, FAQs and grievance workflow.
+- Email/SMS/WhatsApp notification adapters with consent, templates, delivery status and retry queue.
+- Reviews and Q&A with verified-purchase checks, moderation and abuse reporting.
+- CMS for home page, banners, help pages, legal policies and SEO metadata.
+- Internationalisation, multiple currencies and country-specific tax/shipping only after local compliance and payment readiness.
+- Accessibility, responsive web app, installable PWA where appropriate, observability, backups, disaster recovery and incident response.
+
+## 19. Expanded delivery phases
+
+### Phase A — Marketplace identity and secure foundation
+- VAYRO logo/wordmark system, animated reveal and static/reduced-motion fallbacks.
+- R-Alpha attribution and marketplace public navigation.
+- Seller organisations, seller applications, role/permission model and tenant isolation.
+- R-Alpha seller, brand and product approval queues with audit history.
+
+### Phase B — Multi-brand storefront and dashboards
+- Seller workspace and customer dashboard.
+- Brand pages, product submission/moderation and seller-scoped catalogue/inventory.
+- Retail and wholesale buyer journeys, buyer verification and pricing visibility.
+- Customer order history, seller-specific fulfilment and support.
+
+### Phase C — Billing and payments
+- Seller business profiles and invoice identity configuration.
+- Seller-issued invoices carrying VAYRO marketplace attribution.
+- Customer invoice/document centre and billing correction requests.
+- Payment provider abstraction, gateway integration, webhook ledger, refunds and reconciliation.
+- Seller settlement and payout workflow after provider approval.
+
+### Phase D — Promotions and sales operations
+- Seller/platform coupons, campaigns, sponsored placement disclosure.
+- Seller and platform sales analytics, exports and customer management.
+- Shipping, returns, disputes, notifications and operational tooling.
+
+### Phase E — Scale and international readiness
+- Multi-currency, localisation, country-specific payment/tax/shipping adapters.
+- Verified manufacturer/private-label sourcing, partner integrations and advanced analytics.
+- Reliability, security, compliance and disaster-recovery maturity.
+
+## 20. Additional release gates
+
+In addition to the release gates above:
+- Seller can configure their legal invoice identity and logo; customer sees the seller as issuer and VAYRO only as marketplace attribution.
+- Issued invoice snapshots and numbering remain immutable and auditable.
+- Customer A cannot access Customer B's dashboard, order or invoice.
+- Seller A cannot access Seller B's invoices, customer records, payments or reports.
+- Payment webhooks are signature-verified and idempotent; refunds and settlements reconcile against provider statements.
+- Seller payout cannot be initiated without verified seller KYC and an approved marketplace-capable payment provider.
+- Promotions have explicit funding, eligibility, stacking, expiry and tax allocation rules.
+- Analytics distinguish GMV, seller sales, platform commission, taxes, refunds and net settlement.
+- Animated logo has static and reduced-motion fallbacks and passes performance/accessibility review.
+
+
 **Current implementation note:** the repository presently contains a single-operator wholesale/distributor workflow. The marketplace described here is the approved target architecture and feature scope, not a claim that multi-vendor functionality has already been implemented.
