@@ -83,6 +83,16 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Walkaroo WGR53512 olive daily-wear sandal, official product image",
     source: "Walkaroo official product page",
   },
+  woodland: {
+    url: "https://assets.woodland.social/product/images/FGC0510T7762A/BEIGE/FGC0510T7762A_003_0.webp",
+    alt: "Woodland Woodsport beige casual shoe for men, official product image",
+    source: "Woodland official product page",
+  },
+  metro: {
+    url: "https://www.metroshoes.com/cdn/shop/files/71-457-20-3.jpg?v=1793348729&width=800",
+    alt: "Metro Men beige casual sneakers, official product image",
+    source: "Metro Shoes official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
