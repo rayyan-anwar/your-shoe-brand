@@ -23,7 +23,7 @@ Continuously discover footwear brands and product records from explicitly config
 
 ## Built-in discovery connector
 
-The seed process registers an enabled Wikidata source using the public Wikidata Query Service. It discovers manufacturer entities attached to items classified under footwear, stores the Wikidata entity URL and optional country code, and creates unverified brand candidates. These names appear in the storefront only after an administrator reviews and marks the brand candidate VERIFIED. This connector does not copy product images or create product listings. Wikidata Query Service supports structured JSON responses; respect its public query limits and use a low-frequency scheduled batch.
+The seed process registers an enabled Wikidata source using the public Wikidata Query Service. Results are sorted and paginated in batches of 250; the worker stores an offset cursor in the source configuration, advances after each full batch, and resets after the final partial batch so later daily runs continue through the index. It discovers manufacturer entities attached to items classified under footwear, stores the Wikidata entity URL and optional country code, and creates unverified brand candidates. These names appear in the storefront only after an administrator reviews and marks the brand candidate VERIFIED. This connector does not copy product images or create product listings. Wikidata Query Service supports structured JSON responses; respect its public query limits and use a low-frequency scheduled batch.
 
 Additional RSS/Atom and JSON feeds can be registered from Admin → Brand discovery. Sources are disabled until the administrator verifies the source and enables it. The worker handles at most four configured sources per run, prioritizing sources least recently checked.
 
@@ -46,7 +46,7 @@ Additional RSS/Atom and JSON feeds can be registered from Admin → Brand discov
 A Vercel Cron schedule calls `/api/cron/brand-discovery` daily at 02:17 UTC (07:47 IST). The production `CRON_SECRET` environment variable is configured in Vercel; Vercel sends it as `Authorization: Bearer ...`. The route also accepts `BRAND_DISCOVERY_CRON_SECRET` for a separately configured runner, but no GitHub Actions secrets are required by this release. The worker checks at most four enabled sources per run, prioritizes sources least recently checked, uses bounded fetch timeouts and idempotent upserts, and disables a source after repeated failures. Feed URLs must use HTTPS and resolve to public IP addresses; redirects are rejected. Keep future partner credentials in server-side environment variables or a secrets manager, never in the browser or repository. The built-in Wikidata connector needs no API key.
 
 ## Admin workflow
-1. Apply the migration with `npm run db:deploy` and register the built-in source with `npm run db:seed:discovery` (this dedicated seed does not create sample products).
+1. Apply the additive migration using the database's existing Prisma migration history (the PostgreSQL `migration_lock.toml` is included) and register the built-in source with `npm run db:seed:discovery` (this dedicated seed does not create sample products).
 2. Open Admin → Brand discovery.
 3. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily Vercel Cron after the PR is merged and deployed to production.
 4. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.
