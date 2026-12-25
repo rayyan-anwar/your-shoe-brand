@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 test("home page shows the hero and a working primary action", async ({ page }) => {
   await page.goto("/"); await expect(page.getByRole("heading", { level: 1 })).toContainText("Every step.");
+  await expect(page.locator(".shop-hero-visual [role=img], .shop-hero-visual picture img").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Shop all footwear" })).toBeVisible();
   await page.getByRole("link", { name: "Shop all footwear" }).click(); await expect(page).toHaveURL(/\/products/);
 });
