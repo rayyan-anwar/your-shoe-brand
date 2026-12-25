@@ -103,6 +103,16 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "New Balance 574 black with linen sneaker, official product image",
     source: "New Balance official product page",
   },
+  paragon: {
+    url: "https://paragonfootwear.com/cdn/shop/files/SOLEA-700042-BLACK_9f31b26c-d272-48c0-8d6e-66f6d2f6fa69.jpg?v=1776242556&width=1000",
+    alt: "Paragon 700042 black women's sandals, official product image",
+    source: "Paragon official product page",
+  },
+  baccabucci: {
+    url: "https://baccabucci.com/cdn/shop/files/IMG_6177copy-min_0716af1a-49b7-4a5c-8747-f2aa4e94ae3e.jpg?v=1775729019&width=1200",
+    alt: "Bacca Bucci Essential blue men's sports shoes, official product image",
+    source: "Bacca Bucci official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
@@ -139,6 +149,8 @@ const officialBrandLinks: Record<string, string> = {
   sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
   flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
   bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
+  paragon: "https://paragonfootwear.com/products/paragon-700042-women-black-sandals-700042-black",
+  baccabucci: "https://baccabucci.com/products/bacca-bucci-essential-all-purpose-walking-running-sports-shoes-for-men",
 };
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
