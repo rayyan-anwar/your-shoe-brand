@@ -572,3 +572,13 @@ footer{border-top-color:rgba(209,180,119,.18)}
   50%,100%{left:var(--from-x);top:var(--from-y);opacity:0;transform:rotate(20deg) scale(.75)}
 }}
 @media(prefers-reduced-motion:reduce){.vayro-shoe path{animation:none!important;stroke-dashoffset:0;opacity:1}.vayro-letter{animation:none!important;opacity:1;left:var(--to-x);top:66px;transform:none}}
+
+/* VAYRO branded fallback while a seller photo has not been uploaded. */
+.shoe-image-placeholder{position:relative;display:grid;place-items:center;min-height:190px;width:100%;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at 50% 55%,rgba(209,180,119,.16),transparent 62%),linear-gradient(145deg,#202733,#0c1119);isolation:isolate}
+.shoe-image-placeholder svg{display:block;width:100%;max-width:640px;height:auto;filter:drop-shadow(0 16px 20px rgba(0,0,0,.3))}
+.shoe-image-placeholder>span{position:absolute;right:1rem;bottom:.7rem;color:rgba(231,213,173,.65);font-size:.58rem;font-weight:750;letter-spacing:.3em}
+.shop-visual-shoe{width:100%;height:100%;min-height:300px;border-radius:50%}
+.shop-visual-shoe svg{width:115%;max-width:720px}
+.shop-product-photo>.shoe-image-placeholder,.catalogue-product-photo>.shoe-image-placeholder{position:absolute;inset:0;min-height:0;height:100%;border-radius:inherit}
+.gallery>.shoe-image-placeholder{min-height:300px}
+@media(max-width:600px){.shop-visual-shoe{min-height:230px}.gallery>.shoe-image-placeholder{min-height:220px}}
