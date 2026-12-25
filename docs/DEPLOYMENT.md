@@ -18,7 +18,7 @@ Written from what was run in a Linux sandbox. Anything marked **not verified** w
 - Domain and HTTPS: point DNS at the host and enable its managed certificate. Set `NEXT_PUBLIC_SITE_URL` to the final `https://` origin **before building** (it is inlined into the build). Without it the sitemap is empty and canonical URLs are relative.
 - Database: use a managed PostgreSQL with backups and a connection pooler if the host is serverless. Use a least-privilege database user (no superuser).
 - Rate limiting is in memory per server instance: on serverless or multiple instances it is weak. Put a shared limiter (for example Redis) in front before real traffic. **Not built.**
-- **Uploads** (product photos, application documents) are written to `STORAGE_DIR` on local disk. Use a persistent disk or volume (a VPS, or a container with a mounted volume) and back it up: serverless file systems are wiped between runs. An S3-compatible storage driver is **not built** (the code is behind `src/lib/storage.ts`, so one can be added). Public images are served from `/media/...` with year-long caching; originals and documents are private.
+- **Uploads** use Cloudflare R2 when all four `R2_*` variables are set. Create an R2 bucket and an S3 API token scoped to that bucket, then add the account ID, access key ID, secret access key and bucket name to Vercel Preview and Production environment variables. The app signs S3-compatible GET/PUT/DELETE requests directly, so no SDK dependency is required. Public images are served from `/media/...` with year-long caching; originals and documents remain private. On Vercel, uploads fail with a clear configuration error until R2 is connected; they are never written to ephemeral local disk. For local development, `STORAGE_DIR` continues to use local disk.
 - Photos are converted to AVIF + WebP + a JPEG fallback with `sharp`; documents get no virus scanning.
 - Logs: errors are logged without request bodies. Watch your host's log stream for `api error` and `notification failed`.
 
@@ -30,7 +30,8 @@ Written from what was run in a Linux sandbox. Anything marked **not verified** w
 | `FIRST_ADMIN_SETUP_TOKEN` | first admin | 16+ random characters; remove after use |
 | `EMAIL_SERVER_HOST/PORT/USER/PASSWORD`, `EMAIL_FROM`, `CONTACT_EMAIL` | email | any SMTP service (needs an account; some charge). `CONTACT_EMAIL` receives staff notifications |
 | `IP_HASH_SALT` | contact form | random string |
-| `STORAGE_DIR` | uploads | persistent directory, default `./storage` |
+| `STORAGE_DIR` | local uploads | development only, default `./storage` |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | persistent uploads on Vercel | Cloudflare R2 bucket and S3 API credentials; configure in both Preview and Production |
 | `RAZORPAY_KEY_ID/KEY_SECRET/WEBHOOK_SECRET` | online payment | needs a Razorpay account. Use `rzp_test_` keys first; test or live is detected from the prefix |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | analytics | see docs/ANALYTICS.md |
 | `GOOGLE_SITE_VERIFICATION` | Search Console | see docs/SEARCH-CONSOLE.md |
