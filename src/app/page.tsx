@@ -77,6 +77,29 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Converse Chuck Taylor All Star black high-top, official product image",
     source: "Converse India official product page",
   },
+  walkaroo: {
+    url: "https://www.walkaroo.in/cdn/shop/files/WGR53512-OLIVE-GENTS.jpg?v=1787896021&width=1600",
+    alt: "Walkaroo WGR53512 olive daily-wear sandal, official product image",
+    source: "Walkaroo official product page",
+  },
+  neemans: {
+    url: "https://neemans.com/cdn/shop/files/crossfade_black_01.png?crop=center&height=800&v=1797589619&width=800",
+    alt: "Neeman’s Crossfade Brogues black shoe, official product image",
+    source: "Neeman’s official product page",
+  },
+};
+
+const officialBrandLinks: Record<string, string> = {
+  nike: "https://www.nike.com/in/", jordan: "https://www.nike.com/jordan", adidas: "https://www.adidas.co.in/",
+  puma: "https://in.puma.com/", newbalance: "https://www.newbalance.com/", reebok: "https://www.reebok.com/",
+  asics: "https://www.asics.com/in/en-in/", skechers: "https://www.skechers.in/", converse: "https://converse.in/",
+  vans: "https://www.vans.com/", underarmour: "https://www.underarmour.com/en-in/", fila: "https://www.fila.com/",
+  crocs: "https://www.crocs.in/", clarks: "https://www.clarks.in/", drmartens: "https://www.drmartens.com/",
+  hoka: "https://www.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
+  birkenstock: "https://www.birkenstock.com/", campus: "https://www.campusshoes.com/", relaxo: "https://relaxofootwear.com/",
+  redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", metro: "https://www.metroshoes.com/",
+  neemans: "https://neemans.com/", comet: "https://comet.com/", walkaroo: "https://www.walkaroo.in/",
+  aqualite: "https://www.aqualiteindia.com/",
 };
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
@@ -93,10 +116,12 @@ export default async function Home() {
   let brandProducts: { brand: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
+  let discoveredBrands: { name: string; slug: string; region: string; models: string[] }[] = [];
   try {
-    [cats, biz] = await Promise.all([
+    [cats, biz, discoveredBrands] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
+      db.brandDiscoveryCandidate.findMany({ where: { status: "VERIFIED", countryCode: { not: null } }, select: { name: true, countryCode: true }, orderBy: { name: "asc" }, take: 100 }).then((rows) => rows.map((b) => ({ name: b.name, slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), region: b.countryCode === "IN" ? "India" : "International", models: [] }))),
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
@@ -105,6 +130,7 @@ export default async function Home() {
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
+  const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];
   const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
@@ -143,12 +169,13 @@ export default async function Home() {
       <section className="shop-brand-section" aria-label="International and Indian footwear brands">
         <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
         {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
-          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{brandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
-          <BrandCarousel label={region + " footwear brands"}>{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
-            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO LIVE COLLECTION" : "POPULAR MODELS GUIDE"}</span></div>
+          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{allBrandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
+          <BrandCarousel label={region + " footwear brands"}>{allBrandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <div key={brand.slug} className="shop-brand-tile" role="listitem">
+            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO SELLER PRODUCT PHOTO" : "PRODUCT PHOTO AWAITING VERIFIED SOURCE"}</span></div>
             <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
-            <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>
-          </Link>; })}</BrandCarousel>
+            <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>{officialBrandLinks[brand.slug] && <a className="shop-brand-official-link" href={officialBrandLinks[brand.slug]} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>Visit official collection ↗</a>}
+          <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Shop on VAYRO ↗</Link>
+          </div>; })}</BrandCarousel>
           <p className="shop-brand-note">Model names are discovery guides. Live product availability and images appear when sellers publish verified listings on VAYRO.</p>
         </div>)}
         <div className="shop-brand-discovery"><strong>Not limited to these labels.</strong><span>VAYRO is an open footwear marketplace. Explore all listed brands, new sellers and independent footwear collections.</span><Link href="/products">Explore the complete marketplace ↗</Link></div>
