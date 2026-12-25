@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { normalizeBrandName, productFingerprint } from "@/lib/brand-discovery-utils";
 import { lookup } from "node:dns/promises";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -70,7 +70,6 @@ function canonicalExternalUrl(raw: string, sourceUrl: string) {
     return u.toString().slice(0, 2048);
   } catch { return ""; }
 }
-const fingerprint = (name: string, model: string, url: string) => createHash("sha256").update([name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), model.toLowerCase(), url].join("|")).digest("hex");
 
 export async function registerSource(input: z.infer<typeof sourceInput>, actorId: string) {
   const u = await safeFeedUrl(input.baseUrl);
@@ -89,20 +88,20 @@ export async function runDiscovery(sourceId?: string) {
       let brandsFound = 0, productsFound = 0;
       if (source.sourceType === "BRAND_DIRECTORY" || source.sourceType === "WIKIDATA") {
         for (const entry of entries) {
-          const normalizedName = entry.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+          const normalizedName = normalizeBrandName(entry.title);
           if (!normalizedName) continue;
           await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, externalKey: entry.url, name: entry.title.slice(0, 120), normalizedName, countryCode: "countryCode" in entry ? entry.countryCode ?? source.countryCode : source.countryCode, officialUrl: source.sourceType === "WIKIDATA" ? null : canonicalExternalUrl(entry.url, source.baseUrl) || null, confidence: source.sourceType === "WIKIDATA" ? 35 : 20, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url } }, update: { officialUrl: source.sourceType === "WIKIDATA" ? undefined : canonicalExternalUrl(entry.url, source.baseUrl) || undefined, countryCode: "countryCode" in entry ? entry.countryCode ?? source.countryCode : source.countryCode, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url }, discoveredAt: new Date() } });
           brandsFound++;
         }
       } else {
         const brandName = source.name.trim();
-        const normalizedName = brandName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+        const normalizedName = normalizeBrandName(brandName);
         const brand = await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, name: brandName, normalizedName, countryCode: source.countryCode, officialUrl: null, confidence: source.trustLevel === "VERIFIED" || source.trustLevel === "PARTNER" ? 70 : 30, evidence: { feedUrl: source.baseUrl, sourceTrust: source.trustLevel } }, update: {} });
         brandsFound = 1;
         for (const entry of entries) {
           const productUrl = canonicalExternalUrl(entry.url, source.baseUrl);
           if (!productUrl) continue;
-          const fp = fingerprint(entry.title, entry.model, productUrl);
+          const fp = productFingerprint(entry.title, entry.model, productUrl);
           const imageUrl = entry.image ? canonicalExternalUrl(entry.image, source.baseUrl) : "";
           const numericPrice = typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price >= 0 ? entry.price : null;
           await db.productDiscoveryCandidate.upsert({ where: { brandCandidateId_fingerprint: { brandCandidateId: brand.id, fingerprint: fp } }, create: { brandCandidateId: brand.id, externalKey: entry.model || null, sourceUrl: productUrl, name: entry.title.slice(0, 180), modelNumber: entry.model.slice(0, 80) || null, description: entry.description || null, currency: entry.currency || "INR", listedPrice: numericPrice, imageUrl: imageUrl || null, imageLicense: source.permittedUse === "LICENSED_IMAGES" ? "LICENSED" : source.permittedUse === "FEED_IMPORT" && source.trustLevel === "PARTNER" ? "PARTNER_FEED" : "UNKNOWN", imageRightsUrl: source.termsUrl, fingerprint: fp, evidence: { feedUrl: source.baseUrl, sourceTrust: source.trustLevel, permittedUse: source.permittedUse } }, update: { sourceUrl: productUrl, name: entry.title.slice(0, 180), description: entry.description || undefined, listedPrice: numericPrice, currency: entry.currency || "INR", discoveredAt: new Date() } });
