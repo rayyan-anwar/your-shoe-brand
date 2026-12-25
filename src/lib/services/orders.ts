@@ -122,7 +122,8 @@ async function transition(tx: Tx, orderId: string, to: OrderStatus, actorId: str
   const o = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!o) throw new HttpError(404, "Order not found.", "NOT_FOUND");
   if (!canTransition(o.status, to)) throw new HttpError(409, `An order that is ${o.status.toLowerCase()} cannot be marked ${to.toLowerCase()}.`, "INVALID_TRANSITION");
-  if (to === "SHIPPED" && !p.shipment) throw new HttpError(422, "Add shipment details (carrier, tracking) to mark an order as shipped.", "SHIPMENT_REQUIRED");
+  const alreadyBooked = to === "SHIPPED" ? await tx.shipment.count({ where: { orderId } }) : 0;
+  if (to === "SHIPPED" && !p.shipment && alreadyBooked === 0) throw new HttpError(422, "Book a courier pickup or add manual shipment details before marking the order as shipped.", "SHIPMENT_REQUIRED");
   const cas = await tx.order.updateMany({ where: { id: o.id, status: o.status }, data: { status: to } }); // compare-and-swap: concurrent changes lose
   if (cas.count !== 1) throw new HttpError(409, "The order changed while you were updating it. Reload and try again.", "STALE");
   const qty = new Map<string, number>();
