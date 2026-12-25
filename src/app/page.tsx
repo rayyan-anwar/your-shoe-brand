@@ -11,12 +11,48 @@ export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
 
 const brandShowcase = [
-  { name: "Nike", slug: "nike", href: "/products?brand=Nike" },
-  { name: "Jordan", slug: "jordan", href: "/products?brand=Jordan" },
-  { name: "adidas", slug: "adidas", href: "/products?brand=adidas" },
-  { name: "PUMA", slug: "puma", href: "/products?brand=PUMA" },
-  { name: "New Balance", slug: "newbalance", href: "/products?brand=New%20Balance" },
-  { name: "Reebok", slug: "reebok", href: "/products?brand=Reebok" },
+  { name: "Nike", slug: "nike", region: "International" },
+  { name: "Jordan", slug: "jordan", region: "International" },
+  { name: "adidas", slug: "adidas", region: "International" },
+  { name: "PUMA", slug: "puma", region: "International" },
+  { name: "New Balance", slug: "newbalance", region: "International" },
+  { name: "Reebok", slug: "reebok", region: "International" },
+  { name: "ASICS", slug: "asics", region: "International" },
+  { name: "Skechers", slug: "skechers", region: "International" },
+  { name: "Converse", slug: "converse", region: "International" },
+  { name: "Vans", slug: "vans", region: "International" },
+  { name: "Under Armour", slug: "underarmour", region: "International" },
+  { name: "Fila", slug: "fila", region: "International" },
+  { name: "Crocs", slug: "crocs", region: "International" },
+  { name: "Clarks", slug: "clarks", region: "International" },
+  { name: "Timberland", slug: "timberland", region: "International" },
+  { name: "Dr. Martens", slug: "drmartens", region: "International" },
+  { name: "HOKA", slug: "hoka", region: "International" },
+  { name: "Salomon", slug: "salomon", region: "International" },
+  { name: "Mizuno", slug: "mizuno", region: "International" },
+  { name: "Birkenstock", slug: "birkenstock", region: "International" },
+  { name: "Campus", slug: "campus", region: "India" },
+  { name: "Relaxo", slug: "relaxo", region: "India" },
+  { name: "Sparx", slug: "sparx", region: "India" },
+  { name: "Flite", slug: "flite", region: "India" },
+  { name: "Liberty", slug: "liberty", region: "India" },
+  { name: "Red Tape", slug: "redtape", region: "India" },
+  { name: "Woodland", slug: "woodland", region: "India" },
+  { name: "Action", slug: "action", region: "India" },
+  { name: "Paragon", slug: "paragon", region: "India" },
+  { name: "VKC", slug: "vkc", region: "India" },
+  { name: "Khadim's", slug: "khadims", region: "India" },
+  { name: "Lakhani", slug: "lakhani", region: "India" },
+  { name: "Aqualite", slug: "aqualite", region: "India" },
+  { name: "Walkaroo", slug: "walkaroo", region: "India" },
+  { name: "Metro", slug: "metro", region: "India" },
+  { name: "Mochi", slug: "mochi", region: "India" },
+  { name: "Neeman's", slug: "neemans", region: "India" },
+  { name: "Comet", slug: "comet", region: "India" },
+  { name: "Yoho", slug: "yoho", region: "India" },
+  { name: "Plaeto", slug: "plaeto", region: "India" },
+  { name: "Solethreads", slug: "solethreads", region: "India" },
+  { name: "Bacca Bucci", slug: "baccabucci", region: "India" },
 ];
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
@@ -67,7 +103,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="shop-brand-section" aria-label="Popular footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Shop by <em>brand</em></h2></div><div className="shop-brand-grid">{brandShowcase.map((brand) => <Link key={brand.slug} href={brand.href} className="shop-brand-tile" aria-label={`Shop ${brand.name} footwear`}><img src={`https://cdn.simpleicons.org/${brand.slug}/E9D7AF`} alt={`${brand.name} logo`} loading="lazy"/><span>{brand.name}</span></Link>)}</div></section>
+      <section className="shop-brand-section" aria-label="International and Indian footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Shop by <em>brand</em></h2><p>Explore international labels and footwear brands from India. Product results appear when approved catalogue listings are available.</p></div>{(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3><div className="shop-brand-grid">{brandShowcase.filter((brand) => brand.region === region).map((brand) => <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Shop " + brand.name + " footwear"}><span>{brand.name}</span></Link>)}</div></div>)}</section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
         <div><b>01</b><span><strong>More to discover</strong><small>Styles across categories</small></span></div>

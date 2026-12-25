@@ -3,7 +3,7 @@ import { categories } from "@/lib/services/catalogue";
 import JsonForm from "@/components/JsonForm";
 export default async function Page() {
   await requirePerm("admin:catalogue", "/admin/products/new"); const cats = await categories();
-  return (<><h1>New product</h1><p className="mute">Image upload and alt-text editing arrive with the storage setup (not built yet). A product can be published only once it has a default price tier.</p>
+  return (<><h1>New product</h1><p className="mute">Create the product first, then open its edit page to upload product photos and manage image alt text. A product can be published only once it has a default price tier.</p>
     <JsonForm action="/api/admin/products" submit="Create product" success="Product created." fields={[
       { name: "sku", label: "SKU", required: true }, { name: "name", label: "Name", required: true }, { name: "description", label: "Description", type: "textarea", required: true },
       { name: "categoryId", label: "Category", type: "select", required: true, options: cats.map((c) => ({ value: c.id, label: c.name })) },

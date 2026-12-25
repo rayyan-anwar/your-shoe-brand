@@ -32,6 +32,6 @@ export default function Checkout({ quotationId, methods, gstin }: { quotationId?
     <p className="err" role="alert">{msg}</p><button type="button" disabled={busy} onClick={doPreview}>Review totals</button>
     {preview && <section aria-live="polite"><h2>Order summary</h2>{preview.issues.length > 0 && <ul className="err">{preview.issues.map((x) => <li key={x.message}>{x.message}</li>)}</ul>}
       <p>Subtotal {inr(preview.subtotal)} · Discount {inr(preview.discountTotal)} · Shipping {inr(preview.shippingTotal)} · GST {inr(preview.taxTotal)}</p><p><strong>Total {inr(preview.grandTotal)}</strong></p>
-      <p className="mute">Final prices, stock and tax are re-checked by the server when you place the order.</p>
+      <p className="mute">Delivery charge is paid by you at checkout. VAYRO books the courier and arranges pickup from the seller or VAYRO warehouse. Final prices, stock and tax are re-checked by the server when you place the order.</p>
       <button type="button" disabled={busy || preview.issues.length > 0} onClick={place}>Place order</button></section>}</div>);
 }

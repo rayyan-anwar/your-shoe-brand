@@ -21,12 +21,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const p = listQuery.safeParse(sp);
   const q = p.success ? p.data : listQuery.parse({});
-  const [r, cats, brands, sizes, colors] = await Promise.all([
+  const [r, cats, brands, sizes, colors, materials, productTypes] = await Promise.all([
     publicProducts(q),
     categories().catch(() => []),
     db.product.findMany({ where: { status: "PUBLISHED", brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
     db.size.findMany({ orderBy: { sortOrder: "asc" }, select: { label: true } }),
     db.color.findMany({ orderBy: { name: "asc" }, select: { name: true } }),
+    db.product.findMany({ where: { status: "PUBLISHED", material: { not: null } }, select: { material: true }, distinct: ["material"], orderBy: { material: "asc" } }),
+    db.product.findMany({ where: { status: "PUBLISHED", productType: { not: null } }, select: { productType: true }, distinct: ["productType"], orderBy: { productType: "asc" } }),
   ]);
   return (
     <main className="vayro-catalogue">
@@ -37,6 +39,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <div><label htmlFor="category">Category</label><select id="category" name="category" defaultValue={q.category ?? ""}><option value="">All categories</option>{cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</select></div>
         <div><label htmlFor="size">Size</label><select id="size" name="size" defaultValue={q.size ?? ""}><option value="">Any size</option>{sizes.map((s) => <option key={s.label} value={s.label}>{s.label}</option>)}</select></div>
         <div><label htmlFor="color">Colour</label><select id="color" name="color" defaultValue={q.color ?? ""}><option value="">Any colour</option>{colors.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}</select></div>
+        <div><label htmlFor="material">Material</label><select id="material" name="material" defaultValue={q.material ?? ""}><option value="">Any material</option>{materials.map((m) => m.material && <option key={m.material} value={m.material}>{m.material}</option>)}</select></div>
+        <div><label htmlFor="productType">Shoe type</label><select id="productType" name="productType" defaultValue={q.productType ?? ""}><option value="">All shoe types</option>{productTypes.map((t) => t.productType && <option key={t.productType} value={t.productType}>{t.productType}</option>)}</select></div>
         <div><label htmlFor="priceMin">Min price (₹)</label><input id="priceMin" name="priceMin" type="number" min="0" placeholder="0" defaultValue={q.priceMin ?? ""}/></div>
         <div><label htmlFor="priceMax">Max price (₹)</label><input id="priceMax" name="priceMax" type="number" min="0" placeholder="Any" defaultValue={q.priceMax ?? ""}/></div>
         <div><label htmlFor="sort">Sort by</label><select id="sort" name="sort" defaultValue={q.sort}><option value="newest">Newest first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option></select></div>

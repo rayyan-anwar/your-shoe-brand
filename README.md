@@ -48,6 +48,20 @@ Sign in at `/login`; staff land on `/admin`, everyone else on `/dashboard`. Ever
 - **Admin** (`/admin/...`): overview (live totals, best sellers, low stock, recent activity), applications (review/approve/reject/request info), distributors (pricing group, discount, credit, suspend, purchase history), products (create, edit, publish/archive, tier editor, CSV export), inventory (audited stock adjustments), orders (status changes with shipment details, offline payments, invoices), quotations (price and send), sales report by day, settings (business profile, shipping, payment methods, coupons), audit log. Sales managers see only applications, orders, quotations and reports; approvals, payments, invoices, stock, settings and distributor terms are administrator-only.
 - **Distributor** (`/dashboard/...`): overview with approval status and credit usage, wholesale catalogue with their own tier prices and availability, quick-order table with CSV import, checkout (Razorpay / bank transfer / COD / credit terms as enabled), orders with tracking and invoice links, quotations (request, accept, decline, convert), payment history, saved products, support centre and password change.
 
+## Shipping and seller pickup workflow
+
+The selected VAYRO policy is **seller packs; VAYRO books the courier; customer pays the configured delivery charge at checkout**. The current checkout shipping charge is the flat amount configured under Admin → Settings → Shipping (or zero above the configured free-shipping threshold). It is not a live courier quote. Actual Shiprocket freight is stored separately on each pickup shipment so the platform can reconcile the difference.
+
+- Admin confirms payment (except COD), marks the order PACKED, then books a pickup for each pickup group from the order page.
+- For VAYRO-owned/legacy products, configure `SHIPROCKET_PICKUP_LOCATION` and the `VAYRO_PICKUP_*` warehouse fields. The location name must already exist in the connected Shiprocket account.
+- For third-party products, the seller must be APPROVED and its `Seller.address` JSON must include `pickupLocationName`, `name`, `line1`, `city`, `state`, `pin`, `phone`, and `email`. That pickup location must also be registered in the same Shiprocket account.
+- Booking checks pickup/delivery PIN serviceability, chooses the lowest quoted available courier, creates the Shiprocket order, assigns an AWB, schedules pickup and attempts to generate a label. Booking is retry-safe and stores provider IDs before subsequent steps.
+- The order is not marked SHIPPED merely because a label or pickup request exists. Staff must confirm the courier handover and update the order status; DELIVERED is recorded separately.
+- Customer order details show pickup group, courier, AWB/tracking and shipment status. Admin order details show courier freight and the label link.
+- Required server-only environment variables are listed in `.env.example`: `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_LOCATION`, and `VAYRO_PICKUP_*`. Never expose these in browser code or commit real credentials.
+
+**Launch dependency:** Shiprocket API user credentials, registered pickup locations, VAYRO warehouse address, and live provider testing are required before real courier bookings can be made. Seller pickup locations must be onboarded in Shiprocket before booking seller orders.
+
 ## Docs
 `docs/DEPLOYMENT.md` (setup, production, launch checklist), `docs/API.md` (generated), `docs/ANALYTICS.md`, `docs/SEARCH-CONSOLE.md`, `docs/REDIRECTS.md`, `docs/TROUBLESHOOTING.md`, `docs/DESIGN-SYSTEM.md`. Regenerate the API list with `python3 scripts/gen-api-doc.py`.
 

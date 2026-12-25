@@ -21,7 +21,36 @@ import { notifyOrderPlaced, notifyOrderStatus } from "./notify-events";
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type OrderSource = { kind: "cart" } | { kind: "quotation"; quotationId: string };
-export const ORDER_INCLUDE = { items: true, history: { orderBy: { createdAt: "asc" } }, payments: { select: { id: true, method: true, mode: true, status: true, amount: true, reference: true, paidAt: true } }, shipments: true, invoice: { select: { id: true, invoiceNumber: true, issuedAt: true } } } satisfies Prisma.OrderInclude;
+export const ORDER_INCLUDE = {
+  items: {
+    include: {
+      variant: {
+        include: {
+          product: {
+            select: {
+              sellerId: true,
+              seller: { select: { displayName: true } },
+            },
+          },
+        },
+      },
+    },
+  },
+  history: { orderBy: { createdAt: "asc" } },
+  payments: {
+    select: {
+      id: true,
+      method: true,
+      mode: true,
+      status: true,
+      amount: true,
+      reference: true,
+      paidAt: true,
+    },
+  },
+  shipments: true,
+  invoice: { select: { id: true, invoiceNumber: true, issuedAt: true } },
+} satisfies Prisma.OrderInclude;
 
 async function loadLines(tx: Tx, user: SessionUser, src: OrderSource) {
   if (src.kind === "cart") {
@@ -122,20 +151,23 @@ async function transition(tx: Tx, orderId: string, to: OrderStatus, actorId: str
   const o = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!o) throw new HttpError(404, "Order not found.", "NOT_FOUND");
   if (!canTransition(o.status, to)) throw new HttpError(409, `An order that is ${o.status.toLowerCase()} cannot be marked ${to.toLowerCase()}.`, "INVALID_TRANSITION");
-  if (to === "SHIPPED" && !p.shipment) throw new HttpError(422, "Add shipment details (carrier, tracking) to mark an order as shipped.", "SHIPMENT_REQUIRED");
+  const alreadyBooked = to === "SHIPPED" ? await tx.shipment.count({ where: { orderId } }) : 0;
+  if (to === "SHIPPED" && !p.shipment && alreadyBooked === 0) throw new HttpError(422, "Book a courier pickup or add manual shipment details before marking the order as shipped.", "SHIPMENT_REQUIRED");
   const cas = await tx.order.updateMany({ where: { id: o.id, status: o.status }, data: { status: to } }); // compare-and-swap: concurrent changes lose
   if (cas.count !== 1) throw new HttpError(409, "The order changed while you were updating it. Reload and try again.", "STALE");
   const qty = new Map<string, number>();
   for (const it of o.items) if (it.variantId) qty.set(it.variantId, (qty.get(it.variantId) ?? 0) + it.qty);
   const ids = [...qty].sort((a, b) => a[0].localeCompare(b[0]));
   if (to === "SHIPPED") {
-    await tx.shipment.create({ data: { orderId, carrier: p.shipment!.carrier, trackingNumber: p.shipment!.trackingNumber, trackingUrl: p.shipment!.trackingUrl, shippedAt: new Date() } });
+    const bookedShipments = await tx.shipment.findMany({ where: { orderId } });
+    if (bookedShipments.length) await tx.shipment.updateMany({ where: { orderId }, data: { shippedAt: new Date(), shipmentStatus: "IN_TRANSIT" } });
+    else await tx.shipment.create({ data: { orderId, pickupGroupKey: "VAYRO", carrier: p.shipment!.carrier, trackingNumber: p.shipment!.trackingNumber, trackingUrl: p.shipment!.trackingUrl, shippedAt: new Date(), shipmentStatus: "IN_TRANSIT" } });
     for (const [id, q] of ids) {
       const n = await tx.$executeRaw`UPDATE "ProductVariant" SET "onHand" = "onHand" - ${q}, "reserved" = "reserved" - ${q} WHERE "id" = ${id} AND "reserved" >= ${q} AND "onHand" >= ${q}`;
       if (n !== 1) throw new HttpError(409, "Stock records do not match this order. Check inventory before shipping.", "INVENTORY_MISMATCH");
       await tx.inventoryMovement.create({ data: { variantId: id, delta: -q, reason: "SALE", orderId, actorId } });
     }
-  } else if (to === "DELIVERED") await tx.shipment.updateMany({ where: { orderId, deliveredAt: null }, data: { deliveredAt: new Date() } });
+  } else if (to === "DELIVERED") await tx.shipment.updateMany({ where: { orderId, deliveredAt: null }, data: { deliveredAt: new Date(), shipmentStatus: "DELIVERED" } });
   else if (to === "CANCELLED") {
     for (const [id, q] of ids) {
       await tx.$executeRaw`UPDATE "ProductVariant" SET "reserved" = "reserved" - ${q} WHERE "id" = ${id} AND "reserved" >= ${q}`;
