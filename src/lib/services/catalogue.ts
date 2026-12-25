@@ -21,7 +21,7 @@ const where = (p: Q): Prisma.ProductWhereInput => ({
   status: "PUBLISHED",
   ...(p.q ? { OR: [{ name: contains(p.q) }, { sku: contains(p.q) }, { description: contains(p.q) }] } : {}),
   ...(p.brand ? { brand: contains(p.brand) } : {}),
-  ...(p.sellerId ? { sellerId: p.sellerId, seller: { is: { status: "ACTIVE" } } } : {}),
+  ...(p.sellerId ? { sellerId: p.sellerId, seller: { is: { status: "APPROVED" } } } : {}),
   ...(p.material ? { material: contains(p.material) } : {}),
   ...(p.productType ? { productType: contains(p.productType) } : {}),
   ...(p.category ? { category: { slug: p.category } } : {}),
