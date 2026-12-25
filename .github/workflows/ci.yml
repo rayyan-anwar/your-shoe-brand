@@ -53,6 +53,11 @@ jobs:
       - run: npm ci
       - name: Install PDF inspection utility
         run: sudo apt-get install -y poppler-utils
+      - name: Validate discovery migration on a clean PostgreSQL database
+        run: |
+          createdb -h localhost -U postgres shoe_migration_test
+          psql -h localhost -U postgres -d shoe_migration_test -v ON_ERROR_STOP=1 -f prisma/migrations/20261225210000_vayro_brand_discovery/migration.sql
+          test "$(psql -h localhost -U postgres -d shoe_migration_test -Atc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('BrandSource','BrandDiscoveryCandidate','ProductDiscoveryCandidate','CatalogueDiscoveryRun')")" -eq 4
       - name: Validate Prisma schema
         run: npx prisma validate
       - name: Generate Prisma client
