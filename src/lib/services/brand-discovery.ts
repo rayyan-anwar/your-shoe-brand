@@ -21,6 +21,12 @@ async function safeFeedUrl(value: string) {
   if (u.protocol !== "https:" || u.username || u.password || u.port && u.port !== "443") throw new Error("Only public HTTPS feeds on the default port are allowed.");
   const host = u.hostname.toLowerCase();
   if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || /^\d+(\.\d+){3}$/.test(host) || host.includes(":")) throw new Error("Private or literal-IP feed hosts are not allowed.");
+  const addresses = await lookup(host, { all: true, verbatim: true });
+  const isPrivate = (address: string, family: number) => {
+    if (family === 4) { const p = address.split(".").map(Number); return p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || (p[0] === 198 && (p[1] === 18 || p[1] === 19)); }
+    const a = address.toLowerCase(); return !(a.startsWith("2") || a.startsWith("3")) || a === "::1" || a.startsWith("fc") || a.startsWith("fd") || a.startsWith("fe8") || a.startsWith("fe9") || a.startsWith("fea") || a.startsWith("feb") || a.startsWith("::ffff:");
+  };
+  if (!addresses.length || addresses.some(({ address, family }) => isPrivate(address, family))) throw new Error("Feed host resolves to a private or non-public IP address.");
   return u;
 }
 async function readFeed(url: string) {
