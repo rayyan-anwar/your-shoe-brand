@@ -18,15 +18,23 @@ Continuously discover footwear brands and product records from explicitly config
 4. Deduplication: enforce source + normalized brand uniqueness and brand + product fingerprint uniqueness. Cross-source fuzzy matches remain review candidates; do not auto-merge uncertain matches.
 5. Validation: check source trust, footwear relevance, canonical official URL, model data, image rights and freshness.
 6. Review queue: candidates move to VERIFIED/NEEDS_REVIEW/REJECTED. VERIFIED means identity/source evidence passed, not commercial authorization.
-7. Explicit import: a separate admin action must map a candidate to an approved brand/seller and pass existing product creation requirements. This first foundation intentionally does not auto-publish products.
+7. Catalogue import: not enabled in this release. A future explicit admin import action must map a candidate to an approved seller, category, price, variants and inventory before creating a draft product; no discovery candidate can auto-publish.
 8. Monitoring: record each run, counts, timestamps and errors; disable a failing source and alert an administrator after repeated errors.
 
-## Built-in discovery connector\n\nThe seed process registers an enabled Wikidata source using the public Wikidata Query Service. It discovers manufacturer entities attached to items classified under footwear, stores the Wikidata entity URL and optional country code, and creates unverified brand candidates. These names appear in the storefront only after an administrator reviews and marks the brand candidate VERIFIED. This connector does not copy product images or create product listings. Wikidata Query Service supports structured JSON responses; respect its public query limits and use a low-frequency scheduled batch.\n\nAdditional RSS/Atom and JSON feeds can be registered from Admin → Brand discovery. Sources are disabled until the administrator verifies the source and enables it. The worker handles at most four configured sources per run, prioritizing sources least recently checked.\n\n## Source types
-- `WIKIDATA`: open structured-data discovery of footwear manufacturers; candidate names require human verification.\n
+## Built-in discovery connector
+
+The seed process registers an enabled Wikidata source using the public Wikidata Query Service. It discovers manufacturer entities attached to items classified under footwear, stores the Wikidata entity URL and optional country code, and creates unverified brand candidates. These names appear in the storefront only after an administrator reviews and marks the brand candidate VERIFIED. This connector does not copy product images or create product listings. Wikidata Query Service supports structured JSON responses; respect its public query limits and use a low-frequency scheduled batch.
+
+Additional RSS/Atom and JSON feeds can be registered from Admin → Brand discovery. Sources are disabled until the administrator verifies the source and enables it. The worker handles at most four configured sources per run, prioritizing sources least recently checked.
+
+## Source types
+- `WIKIDATA`: open structured-data discovery of footwear manufacturers; candidate names require human verification.
+
+- `BRAND_DIRECTORY`: RSS/Atom or JSON brand directory used only for leads/discovery; it is not proof of official status.
+- `PRODUCT_FEED`: product metadata feed tied to a configured brand source.
 - `OFFICIAL_FEED`: brand-owned structured feed/API.
 - `AFFILIATE_FEED`: feed under an affiliate agreement, including its image/content usage rules.
-- `DIRECTORY`: public brand directory used only for leads/discovery; it is not proof of official status.
-- `PARTNER_API`: contracted partner API with documented usage rights.
+- `PARTNER_API`: contracted partner feed/API with documented usage rights.
 
 ## Persistence
 - `BrandSource`: source configuration, trust and permitted-use policy.
@@ -37,9 +45,16 @@ Continuously discover footwear brands and product records from explicitly config
 ## Scheduling and operations
 A daily GitHub Actions schedule calls `/api/cron/brand-discovery`. Configure repository secrets `VAYRO_DISCOVERY_CRON_URL` and `BRAND_DISCOVERY_CRON_SECRET`; the route also accepts `CRON_SECRET` if a Vercel Cron schedule is configured separately. The worker checks at most four enabled sources per run, prioritizes sources least recently checked, uses bounded fetch timeouts and idempotent upserts, and disables a source after repeated failures. Feed URLs must use HTTPS and resolve to public IP addresses; redirects are rejected. Keep future partner credentials in server-side environment variables or a secrets manager, never in the browser or repository. The built-in Wikidata connector needs no API key.
 
-## Admin workflow\n1. Open Admin → Brand discovery.\n2. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.\n3. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.\n4. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.\n5. Review product candidates individually. Product records, prices, stock and images are never automatically published from discovery. Licensed image status requires a rights-evidence URL.\n\n## Rollout gates
+## Admin workflow
+1. Open Admin → Brand discovery.
+2. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.
+3. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.
+4. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.
+5. Review product candidates individually. Product records, prices, stock and images are never automatically published from discovery. Licensed image status requires a rights-evidence URL.
+
+## Rollout gates
 - Apply the Prisma migration in a controlled deployment after backup.
 - Run `prisma validate`, `prisma generate`, typecheck, unit tests and a migration test against PostgreSQL.
-- Add source adapters only after source terms and image rights are documented.
-- Add admin review screens and an explicit import workflow before any candidate can enter the live catalogue.
+- Add further source adapters only after source terms and image rights are documented.
+- Build and test the explicit candidate-to-draft-product import workflow before any discovered product can enter the catalogue.
 - Add automated publishing only for data classes whose source contract explicitly grants that right, while retaining VAYRO product, seller, pricing, inventory and legal approval gates.
