@@ -163,6 +163,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Khadim black slip-on formal loafer for men, official product image",
     source: "Khadim's official product page",
   },
+  aqualite: {
+    url: "https://www.aqualiteindia.com/wp-content/uploads/2024/07/AG-02-WHWH-600x600.jpg",
+    alt: "Aqualite AG 02 white school shoe, official product image",
+    source: "Aqualite official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
