@@ -158,6 +158,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Hoka Clifton 11 white women's road running shoe, official product image",
     source: "Hoka India official product page",
   },
+  asics: {
+    url: "https://www.asics.co.in/media/catalog/product/1/0/1011b867_800_sl_lt_glb.jpg?optimize=high&bg-color=255,255,255&fit=bounds&height=&width=",
+    alt: "ASICS GEL-KAYANO 31 Mojave Pure Silver men's running shoe, official product image",
+    source: "ASICS India official product page",
+  },
   liberty: {
     url: "https://www.libertyshoesonline.com/cdn/shop/files/5824015100_1.jpg?v=1721759627&width=1090",
     alt: "Liberty Force 10 black sports lacing shoe, official product image",
@@ -238,7 +243,7 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
 const officialBrandLinks: Record<string, string> = {
   nike: "https://www.nike.com/in/", jordan: "https://www.nike.com/jordan", adidas: "https://www.adidas.co.in/",
   puma: "https://in.puma.com/", newbalance: "https://www.newbalance.com/", reebok: "https://www.reebok.com/",
-  asics: "https://www.asics.com/in/en-in/", skechers: "https://www.skechers.in/", converse: "https://converse.in/",
+  asics: "https://www.asics.co.in/", skechers: "https://www.skechers.in/", converse: "https://converse.in/",
   vans: "https://www.vans.com/", underarmour: "https://www.underarmour.com/en-in/", fila: "https://www.fila.com/",
   crocs: "https://www.crocs.in/", clarks: "https://www.clarks.in/", drmartens: "https://www.drmartens.com/",
   hoka: "https://in.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
