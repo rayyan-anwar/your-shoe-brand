@@ -64,7 +64,7 @@ export const statusChangeSchema = z.object({ to: z.enum(["CONFIRMED", "PROCESSIN
 export const offlinePaymentSchema = z.object({ method: z.enum(["BANK_TRANSFER", "MANUAL", "COD"]), amount: z.string().regex(/^\d{1,10}(\.\d{1,2})?$/), reference: opt(txt(100)) });
 export const razorpayVerifySchema = z.object({ razorpay_order_id: z.string().min(5).max(64), razorpay_payment_id: z.string().min(5).max(64), razorpay_signature: z.string().length(64) });
 
-export const ENQUIRY_TYPES = ["Distributor Registration", "Wholesale Pricing", "Bulk Order", "Product Availability", "Existing Order", "General Business Enquiry"] as const;
+export const ENQUIRY_TYPES = ["Distributor Registration", "Wholesale Pricing", "Bulk Order", "Product Availability", "Existing Order", "Custom Shoe Order", "Customer Support", "General Business Enquiry"] as const;
 export const contactSchema = z.object({
   fullName: txt(120, 2), businessName: opt(txt(160)), email, phone: mobile, state: opt(txt(60)), city: opt(txt(80)),
   type: z.enum(ENQUIRY_TYPES), estQuantity: opt(z.coerce.number().int().min(1).max(10000000)), subject: txt(160, 3), message: txt(3000, 10),

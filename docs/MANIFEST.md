@@ -109,6 +109,8 @@ src/app/api/wholesale/products/route.ts
 src/app/become-a-distributor/page.tsx
 src/app/categories/[slug]/page.tsx
 src/app/contact/page.tsx
+src/app/custom-orders/page.tsx
+src/app/finder/page.tsx
 src/app/dashboard/account/page.tsx
 src/app/dashboard/catalogue/page.tsx
 src/app/dashboard/checkout/page.tsx
@@ -121,6 +123,7 @@ src/app/dashboard/quick-order/page.tsx
 src/app/dashboard/quotations/[id]/page.tsx
 src/app/dashboard/quotations/page.tsx
 src/app/dashboard/saved/page.tsx
+src/app/dashboard/support/page.tsx
 src/app/globals.css
 src/app/layout.tsx
 src/app/login/page.tsx
@@ -135,6 +138,7 @@ src/app/reset-password/page.tsx
 src/app/robots.ts
 src/app/sitemap.ts
 src/components/Analytics.tsx
+src/components/CatalogueCompare.tsx
 src/components/ApplicationForm.tsx
 src/components/Breadcrumbs.tsx
 src/components/Checkout.tsx

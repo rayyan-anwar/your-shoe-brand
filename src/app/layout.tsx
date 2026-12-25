@@ -18,7 +18,7 @@ export const metadata = {
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" }, twitter: { card: "summary_large_image" },
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
-export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f7f6f3" }, { media: "(prefers-color-scheme: dark)", color: "#0a0a0c" }] };
+export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#080a0f" }, { media: "(prefers-color-scheme: dark)", color: "#080a0f" }] };
 // The tiny inline script marks the page as "motion-capable" before first paint, so reveal-on-scroll never flashes. Without JS everything simply shows.
 export default function Root({ children }: { children: ReactNode }) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID; const ga = isValidGaId(gaId) ? gaId : null;
