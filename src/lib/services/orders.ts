@@ -21,7 +21,36 @@ import { notifyOrderPlaced, notifyOrderStatus } from "./notify-events";
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type OrderSource = { kind: "cart" } | { kind: "quotation"; quotationId: string };
-export const ORDER_INCLUDE = { items: { include: { variant: { include: { product: { select: { sellerId: true, seller: { select: { displayName: true } } } } } } }, history: { orderBy: { createdAt: "asc" } }, payments: { select: { id: true, method: true, mode: true, status: true, amount: true, reference: true, paidAt: true } }, shipments: true, invoice: { select: { id: true, invoiceNumber: true, issuedAt: true } } } satisfies Prisma.OrderInclude;
+export const ORDER_INCLUDE = {
+  items: {
+    include: {
+      variant: {
+        include: {
+          product: {
+            select: {
+              sellerId: true,
+              seller: { select: { displayName: true } },
+            },
+          },
+        },
+      },
+    },
+  },
+  history: { orderBy: { createdAt: "asc" } },
+  payments: {
+    select: {
+      id: true,
+      method: true,
+      mode: true,
+      status: true,
+      amount: true,
+      reference: true,
+      paidAt: true,
+    },
+  },
+  shipments: true,
+  invoice: { select: { id: true, invoiceNumber: true, issuedAt: true } },
+} satisfies Prisma.OrderInclude;
 
 async function loadLines(tx: Tx, user: SessionUser, src: OrderSource) {
   if (src.kind === "cart") {
