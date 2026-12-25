@@ -8,7 +8,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import ProductPicture from "@/components/ProductPicture";
 import Track from "@/components/Track";
-export const revalidate = 300;\nconst money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
+export const revalidate = 300;
+const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 async function load(slug: string) { try { return await publicProduct(slug); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; } }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const p = await publicProduct((await params).slug).catch(() => null); if (!p) return { title: "Product not found", robots: { index: false } }; return pageMeta({ title: p.seoTitle ?? `${p.name} Wholesale`, description: p.seoDescription ?? p.description.slice(0, 160), path: `/products/${p.slug}` }); }
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
