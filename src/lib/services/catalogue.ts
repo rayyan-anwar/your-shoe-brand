@@ -23,16 +23,17 @@ const where = (p: Q): Prisma.ProductWhereInput => ({
   ...(p.brand ? { brand: contains(p.brand) } : {}),
   ...(p.material ? { material: contains(p.material) } : {}),
   ...(p.productType ? { productType: contains(p.productType) } : {}),
-  ...(p.category ? { category: { slug: p.category } } : {}),\n  ...(p.priceMin !== undefined || p.priceMax !== undefined ? { srp: { ...(p.priceMin !== undefined ? { gte: p.priceMin } : {}), ...(p.priceMax !== undefined ? { lte: p.priceMax } : {}) } } : {}),
+  ...(p.category ? { category: { slug: p.category } } : {}),
+  ...(p.priceMin !== undefined || p.priceMax !== undefined ? { srp: { ...(p.priceMin !== undefined ? { gte: p.priceMin } : {}), ...(p.priceMax !== undefined ? { lte: p.priceMax } : {}) } } : {}),
   ...(p.size || p.color || p.inStock ? { variants: { some: { ...(p.size ? { size: { label: p.size } } : {}), ...(p.color ? { color: { name: p.color } } : {}), ...(p.inStock ? { onHand: { gt: 0 } } : {}) } } } : {}),
 });
 const card = { id: true, slug: true, name: true, sku: true, brand: true, srp: true, material: true, productType: true, moq: true, category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } }, variants: { select: { onHand: true, reserved: true } } } satisfies Prisma.ProductSelect;
 
-/** Public listing: NO prices and no stock counts, only an in-stock flag. */
+/** Public retail listing: exposes the seller-entered SRP, never private wholesale tiers or stock counts. */
 export async function publicProducts(p: Q) {
   const w = where(p);
   const [total, rows] = await db.$transaction([db.product.count({ where: w }), db.product.findMany({ where: w, select: card, orderBy: p.sort === "name" ? { name: "asc" } : p.sort === "price-asc" ? { srp: "asc" } : p.sort === "price-desc" ? { srp: "desc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize })]);
-  return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
+  return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, srp: r.srp?.toString() ?? null, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
 }
 export async function publicProduct(slug: string) {
   const r = await db.product.findFirst({ where: { slug, status: "PUBLISHED" }, include: { category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" } }, variants: { include: { size: true, color: true } } } });
