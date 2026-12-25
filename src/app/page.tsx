@@ -98,6 +98,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Red Tape men's grey casual sneaker, official product image",
     source: "Red Tape official product page",
   },
+  newbalance: {
+    url: "https://nb.scene7.com/is/image/NB/w574ph_nb_02_i?%24pdpflexf2%24=&hei=800&wid=800",
+    alt: "New Balance 574 black with linen sneaker, official product image",
+    source: "New Balance official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
