@@ -178,6 +178,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Mochi men's tan formal Oxford shoe, official product image",
     source: "Mochi official product page",
   },
+  relaxo: {
+    url: "https://relaxofootwear.com/cdn/shop/files/PUGN42G-BKTN-1.jpg?v=1744184758&width=800",
+    alt: "Relaxo PUG 42 black tan men's slipper, official product image",
+    source: "Relaxo official product page",
+  },
   fila: {
     url: "https://fila.co.in/cdn/shop/files/11011174_1.jpg?v=1738149601&width=1080",
     alt: "Fila TERATECH 600 black men's sneaker, official product image",
