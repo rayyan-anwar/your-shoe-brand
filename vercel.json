@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/brand-discovery",
-      "schedule": "17 2 * * *"
-    }
-  ]
-}
