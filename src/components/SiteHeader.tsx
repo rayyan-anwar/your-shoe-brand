@@ -2,12 +2,18 @@ import Link from "next/link";
 
 function InfinityMark() {
   return (
-    <span className="vayro-mark" role="img" aria-label="VAYRO infinity mark; letters orbit the symbol and assemble into the VAYRO wordmark">
-      <svg className="vayro-infinity" viewBox="0 0 64 34" aria-hidden="true">
-        <defs><linearGradient id="vayro-infinity-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2dfb2"/><stop offset=".52" stopColor="#d1b477"/><stop offset="1" stopColor="#987342"/></linearGradient></defs>
-        <path className="infinity-trail" d="M32 17C23 5 15 2 8 8c-8 7-3 20 6 20 7 0 11-7 18-11 9-7 15-13 23-7 8 7 3 20-6 20-7 0-11-7-17-13Z" />
-        <path className="infinity-core" d="M32 17C23 5 15 2 8 8c-8 7-3 20 6 20 7 0 11-7 18-11 9-7 15-13 23-7 8 7 3 20-6 20-7 0-11-7-17-13Z" />
-        <circle className="infinity-orbit" cx="32" cy="17" r="2.1"/>
+    <span className="vayro-mark" role="img" aria-label="VAYRO footwear logo with infinity symbol inside a shoe">
+      <svg className="vayro-shoe" viewBox="0 0 150 66" aria-hidden="true">
+        <defs>
+          <linearGradient id="vayro-shoe-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f4e4bf"/><stop offset=".55" stopColor="#d1b477"/><stop offset="1" stopColor="#987342"/>
+          </linearGradient>
+        </defs>
+        <path className="shoe-outline" d="M12 39c8-1 16-5 23-12l13-13c3-3 8-3 11 0l12 12c8 7 18 10 29 11l23 2c7 1 12 6 12 12 0 5-4 8-10 8H27C15 59 7 54 7 47c0-4 2-7 5-8Z"/>
+        <path className="shoe-sole" d="M9 48c19 5 41 4 62 4h56c5 0 8-2 9-5"/>
+        <path className="shoe-stitch" d="m47 20 12 11m-5-15 12 12m-2-16 12 12"/>
+        <path className="shoe-collar" d="m22 37 13 1 9-8"/>
+        <path className="shoe-infinity" d="M76 35c-6-8-12-10-17-6-6 5-3 13 3 13 5 0 8-5 14-8 6-4 11-9 17-5 6 5 3 13-3 13-5 0-8-5-14-7Z"/>
       </svg>
       <span className="vayro-letters" aria-hidden="true">
         <span className="vayro-letter letter-v">V</span><span className="vayro-letter letter-a">A</span><span className="vayro-letter letter-y">Y</span><span className="vayro-letter letter-r">R</span><span className="vayro-letter letter-o">O</span>
@@ -34,11 +40,7 @@ export default function SiteHeader() {
       <div className="shop-header-sub">
         <span className="shop-delivery"><b>⌖</b><span><small>Marketplace by R-Alpha</small><strong>Shop footwear across brands</strong></span></span>
         <nav aria-label="Main navigation">
-          <Link href="/products">Shop all</Link>
-          <Link href="/finder">Shoe finder</Link>
-          <Link href="/custom-orders">Custom orders</Link>
-          <Link href="/become-a-distributor">Sell on VAYRO</Link>
-          <Link href="/contact">Help</Link>
+          <Link href="/products">Shop all</Link><Link href="/finder">Shoe finder</Link><Link href="/custom-orders">Custom orders</Link><Link href="/become-a-distributor">Sell on VAYRO</Link><Link href="/contact">Help</Link>
         </nav>
       </div>
     </header>
