@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 test("home page shows the hero and a working primary action", async ({ page }) => {
-  await page.goto("/"); await expect(page.getByRole("heading", { level: 1 })).toContainText("Wholesale Prices");
-  await page.getByRole("link", { name: "Explore Wholesale Collection" }).click(); await expect(page).toHaveURL(/\/products/);
+  await page.goto("/"); await expect(page.getByRole("heading", { level: 1 })).toContainText("Every step.");
+  await expect(page.getByRole("link", { name: "Shop all footwear" })).toBeVisible();
+  await page.getByRole("link", { name: "Shop all footwear" }).click(); await expect(page).toHaveURL(/\/products/);
 });
 test("signed-out visitors are sent to sign in for private areas", async ({ page }) => {
   await page.goto("/admin"); await expect(page).toHaveURL(/\/login\?next=%2Fadmin/); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
@@ -15,5 +16,6 @@ test("analytics asks first and loads nothing before consent", async ({ page }) =
   await page.getByRole("button", { name: "Reject analytics" }).click(); await expect(page.getByRole("dialog")).toBeHidden(); await page.reload(); await expect(page.getByRole("dialog")).toBeHidden(); expect(gtag).toHaveLength(0);
 });
 test("reduced motion keeps content visible", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await expect(page.getByText("Quantity-based pricing")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await expect(page.getByText("Curated footwear")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
