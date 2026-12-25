@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     db.color.findMany({ orderBy: { name: "asc" }, select: { name: true } }),
     db.product.findMany({ where: { status: "PUBLISHED", material: { not: null } }, select: { material: true }, distinct: ["material"], orderBy: { material: "asc" } }),
     db.product.findMany({ where: { status: "PUBLISHED", productType: { not: null } }, select: { productType: true }, distinct: ["productType"], orderBy: { productType: "asc" } }),
-    db.seller.findMany({ where: { status: "ACTIVE", products: { some: { status: "PUBLISHED" } } }, select: { id: true, displayName: true }, orderBy: { displayName: "asc" } }),
+    db.seller.findMany({ where: { status: "APPROVED", products: { some: { status: "PUBLISHED" } } }, select: { id: true, displayName: true }, orderBy: { displayName: "asc" } }),
   ]);
   return (
     <main className="vayro-catalogue">
