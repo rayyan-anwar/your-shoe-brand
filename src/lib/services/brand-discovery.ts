@@ -54,7 +54,7 @@ async function readWikidata(): Promise<DiscoveryEntry[]> {
   const query = `SELECT DISTINCT ?brand ?brandLabel ?countryCode WHERE {
     ?product wdt:P31/wdt:P279* wd:Q161928 ; wdt:P176 ?brand .
     ?brand rdfs:label ?brandLabel . FILTER(LANG(?brandLabel) = "en")
-    OPTIONAL { ?brand wdt:P17 ?country . ?country wdt:P297 ?countryCode . }
+    OPTIONAL { ?brand (wdt:P17|wdt:P495) ?country . ?country wdt:P297 ?countryCode . }
   } LIMIT 250`;
   const url = new URL("https://query-next.wikidata.org/sparql");
   url.searchParams.set("query", query);
