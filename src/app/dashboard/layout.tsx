@@ -11,5 +11,5 @@ const NAV: [string, string, Perm | null][] = [["Overview", "/dashboard", null], 
 export default async function Layout({ children }: { children: ReactNode }) {
   const u = await requireUser("/dashboard"); if (isStaff(u.role)) redirect("/admin");
   const sellerProfile = await db.seller.findUnique({ where: { ownerUserId: u.id }, select: { id: true } });
-  return (<div className="shell"><nav aria-label="Account" className="side">{NAV.filter(([, , p]) => !p || can(u.role, p)).map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}{sellerProfile && <Link href="/seller">Seller portal</Link>}<SignOut /></nav><main>{children}</main></div>);
+  return (<div className="shell"><nav aria-label="Account" className="side">{NAV.filter(([, , p]) => !p || can(u.role, p)).map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}{sellerProfile ? <Link href="/seller">Seller portal</Link> : <Link href="/seller/apply">Become a seller</Link>}<SignOut /></nav><main>{children}</main></div>);
 }
