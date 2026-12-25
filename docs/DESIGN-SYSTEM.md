@@ -53,3 +53,10 @@ Tokens and shared styles live in `src/app/globals.css`. Preserve server-rendered
 - Seller legal name, registered address and tax identity are the invoice issuer and must remain visually unambiguous.
 - VAYRO logo/marketplace attribution appears in a separate, secondary block. Never let decorative branding obscure the issuer, GST details, tax breakdown, invoice number or legal notices.
 - Invoice PDFs use static logos, high-contrast print styles and selectable text; no animation or background-only information.
+
+
+## Locked VAYRO commerce homepage identity
+
+The commerce-first VAYRO homepage is an approved, locked visual baseline. Preserve its Amazon/Flipkart-style shopping information architecture: marketplace header with search and account access, category navigation, campaign/hero area, category discovery, product discovery, wholesale entry and customer support/footer links. Preserve the midnight-black and champagne-gold R-Alpha visual identity, responsive layouts, spacing, typography, product-card treatment and navigation hierarchy. Do not replace it with a corporate/brand-only landing page or redesign these elements unless the user explicitly requests it.
+
+The VAYRO infinity mark is part of the approved header identity. It uses a champagne-gold SVG infinity path with a one-time draw-on reveal, restrained breathing highlight and a subtle orbiting point. Keep the animation lightweight, avoid aggressive glow or continuous flashing, and preserve a fully static mark under `prefers-reduced-motion`. Transactional documents and print assets must use a static mark.
