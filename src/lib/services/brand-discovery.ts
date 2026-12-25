@@ -11,7 +11,8 @@ export const sourceInput = z.object({
   termsUrl: z.string().url().max(2048).optional().or(z.literal("")),
   permittedUse: z.enum(["METADATA_ONLY", "LICENSED_IMAGES", "FEED_IMPORT"]).default("METADATA_ONLY"),
 });
-type DiscoveryEntry = { title: string; url: string; description: string; image: string; model: string; price: unknown; currency: string; countryCode?: string | null };\nconst clean = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+type DiscoveryEntry = { title: string; url: string; description: string; image: string; model: string; price: unknown; currency: string; countryCode?: string | null };
+const clean = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
 const tag = (s: string, name: string) => {
   const m = s.match(new RegExp("<(?:[\\w.-]+:)?"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?"+name+">", "i"));
   return m ? clean(m[1]) : "";
