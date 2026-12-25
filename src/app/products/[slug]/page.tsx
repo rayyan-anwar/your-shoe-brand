@@ -7,6 +7,7 @@ import { publicProduct, relatedProducts } from "@/lib/services/catalogue";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import ProductLivePreview from "@/components/ProductLivePreview";
+import ProductPicture from "@/components/ProductPicture";
 import Track from "@/components/Track";
 export const revalidate = 300;
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
