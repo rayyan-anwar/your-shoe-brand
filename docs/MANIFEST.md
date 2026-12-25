@@ -14,6 +14,7 @@ docs/REDIRECTS.md
 docs/SEARCH-CONSOLE.md
 docs/STAGES.md
 docs/TROUBLESHOOTING.md
+docs/VAYRO-MARKETPLACE-ARCHITECTURE.md
 e2e/smoke.spec.ts
 next.config.mjs
 package.json
