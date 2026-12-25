@@ -1,0 +1,45 @@
+# VAYRO Automated Brand Discovery & Catalogue Ingestion
+
+## Purpose
+Continuously discover footwear brands and product records from explicitly configured sources, normalize and deduplicate them, retain provenance and image-rights evidence, and send candidates through review. This is a discovery pipeline, not permission to represent a brand as an authorized VAYRO seller.
+
+## Safety and publishing boundary
+- Discovery records are candidates only. They do not create or publish `Product`, `ProductImage`, seller, brand storefront or inventory rows.
+- Public catalogue publication continues to require the existing VAYRO/R-Alpha approval and product validation flow.
+- A brand being discoverable does not mean VAYRO is an authorized retailer, distributor or partner.
+- Images default to `UNKNOWN` rights. Only explicitly licensed, partner-feed or otherwise documented permitted assets may be considered for display. Metadata-only sources must never cause image copying.
+- Respect source terms, robots policies, API limits, copyright, trademarks and attribution requirements. No bypassing access controls or scraping behind logins/paywalls.
+- Prices and availability from discovery feeds are indicative and must not become VAYRO selling prices or stock counts without a seller/authorized feed and a separate validation step.
+
+## Data flow
+1. Source registry: administrators configure official sites, public directories, affiliate feeds and partner APIs. Sources are disabled by default.
+2. Discovery adapter: source-specific adapters return a normalized feed record with source URL, external key, country, timestamps and evidence.
+3. Normalization: canonicalize brand names, URLs, country codes, product model identifiers and currency.
+4. Deduplication: enforce source + normalized brand uniqueness and brand + product fingerprint uniqueness. Cross-source fuzzy matches remain review candidates; do not auto-merge uncertain matches.
+5. Validation: check source trust, footwear relevance, canonical official URL, model data, image rights and freshness.
+6. Review queue: candidates move to VERIFIED/NEEDS_REVIEW/REJECTED. VERIFIED means identity/source evidence passed, not commercial authorization.
+7. Explicit import: a separate admin action must map a candidate to an approved brand/seller and pass existing product creation requirements. This first foundation intentionally does not auto-publish products.
+8. Monitoring: record each run, counts, timestamps and errors; disable a failing source and alert an administrator after repeated errors.
+
+## Source types
+- `OFFICIAL_SITE`: official brand metadata. Product imagery remains metadata-only unless an explicit image licence is recorded.
+- `OFFICIAL_FEED`: brand-owned structured feed/API.
+- `AFFILIATE_FEED`: feed under an affiliate agreement, including its image/content usage rules.
+- `DIRECTORY`: public brand directory used only for leads/discovery; it is not proof of official status.
+- `PARTNER_API`: contracted partner API with documented usage rights.
+
+## Persistence
+- `BrandSource`: source configuration, trust and permitted-use policy.
+- `BrandDiscoveryCandidate`: normalized brand candidate and evidence.
+- `ProductDiscoveryCandidate`: product metadata, fingerprint and image-rights state.
+- `CatalogueDiscoveryRun`: auditable run summary and failures.
+
+## Scheduling and operations
+The initial release adds database foundations only. No source is enabled, no scraper is activated and no external source is polled until an administrator configures a permitted source and its credentials/terms. Start with official structured feeds and partner APIs. A scheduled worker can run daily with per-source rate limits, backoff, idempotent upserts and a maximum runtime. Keep credentials in server-side environment variables or a secrets manager, never in the browser or repository.
+
+## Rollout gates
+- Apply the Prisma migration in a controlled deployment after backup.
+- Run `prisma validate`, `prisma generate`, typecheck, unit tests and a migration test against PostgreSQL.
+- Add source adapters only after source terms and image rights are documented.
+- Add admin review screens and an explicit import workflow before any candidate can enter the live catalogue.
+- Add automated publishing only for data classes whose source contract explicitly grants that right, while retaining VAYRO product, seller, pricing, inventory and legal approval gates.
