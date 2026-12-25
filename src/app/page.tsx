@@ -183,6 +183,21 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Relaxo PUG 42 black tan men's slipper, official product image",
     source: "Relaxo official product page",
   },
+  plaeto: {
+    url: "https://plaeto.in/cdn/shop/files/1_8f1ee5fa-0963-4e58-bc8e-b2c478e09e62.jpg?v=1754980133&width=1200",
+    alt: "Plaeto Classic Trainer white women's sneaker, official product image",
+    source: "Plaeto official product page",
+  },
+  yoho: {
+    url: "https://yoholife.in/cdn/shop/files/Moodshot_e189a01c-9de2-4384-b656-1983ebb688d7.webp?v=1784018126&width=1200",
+    alt: "Yoho Blinc Hunks beige hands-free sneaker, official product image",
+    source: "Yoho official product page",
+  },
+  vkc: {
+    url: "https://vkcparivar.com/uploads/catlog/product/VKC%20Pride-GP4719-Blue-Gents_1.jpg",
+    alt: "VKC Pride GP4719 navy blue men's sandal, official product image",
+    source: "VKC Pride official product catalogue",
+  },
   fila: {
     url: "https://fila.co.in/cdn/shop/files/11011174_1.jpg?v=1738149601&width=1080",
     alt: "Fila TERATECH 600 black men's sneaker, official product image",
@@ -231,6 +246,11 @@ const officialBrandLinks: Record<string, string> = {
   comet: "https://www.wearcomet.com/",
   mochi: "https://www.mochishoes.com/",
   lakhani: "https://www.lakhanifootwear.com/",
+  action: "https://www.actionlifestyle.com/",
+  vkc: "https://vkcpride.com/",
+  plaeto: "https://plaeto.in/",
+  yoho: "https://yoholife.in/",
+  solethreads: "https://solethreads.com/",
   sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
   flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
   bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
