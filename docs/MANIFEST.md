@@ -123,6 +123,7 @@ src/app/dashboard/quick-order/page.tsx
 src/app/dashboard/quotations/[id]/page.tsx
 src/app/dashboard/quotations/page.tsx
 src/app/dashboard/saved/page.tsx
+src/app/dashboard/support/page.tsx
 src/app/globals.css
 src/app/layout.tsx
 src/app/login/page.tsx
