@@ -506,6 +506,7 @@ model OrderItem {
   igst        Decimal @db.Decimal(12, 2) @default(0)
   lineTotal   Decimal @db.Decimal(12, 2)
   sellerOrderId String?
+  sellerOrder SellerOrder? @relation(fields: [sellerOrderId], references: [id], onDelete: SetNull)
   returns     ReturnRequest[]
 }
 
@@ -575,6 +576,15 @@ model Shipment {
   deliveredAt    DateTime?
   notes          String?
   sellerOrderId  String?
+  provider       String?
+  providerOrderId String?
+  providerShipmentId String?
+  awbCode        String?
+  courierId      Int?
+  pickupLocation String?
+  labelUrl       String?
+  shippingCharge Decimal? @db.Decimal(12, 2)
+  shipmentStatus String?
 }
 
 
