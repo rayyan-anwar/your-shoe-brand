@@ -667,7 +667,12 @@ html[data-theme="light"] .vayro-shop{color:#202127}
 html[data-theme="light"] .shop-promo{background:#e9e4d9;color:#4a4438;border-color:rgba(110,87,48,.16)}
 html[data-theme="light"] .shop-categories a{color:#47443e}
 html[data-theme="light"] .shop-hero{background:linear-gradient(125deg,#fffefa,#eeece5);border-color:rgba(110,87,48,.16)}
-html[data-theme="light"] .shop-hero h1,html[data-theme="light"] .shop-section-heading h2,html[data-theme="light"] .shop-brand-heading h2,html[data-theme="light"] .shop-wholesale h2,html[data-theme="light"] .shop-bottom-links h2{color:#202127}
+html[data-theme="light"] .shop-hero h1,html[data-theme="light"] .shop-section-heading h2,html[data-theme="light"] .shop-brand-name{color:#202127}
+html[data-theme="light"] .shop-brand-official-link{color:#5a451f;border-color:rgba(90,69,31,.3);background:#fffdf8}
+html[data-theme="light"] .shop-brand-market-link{color:#211a0d;background:linear-gradient(135deg,#e1c88d,#b99558);border-color:rgba(90,69,31,.35)}
+html[data-theme="light"] .shop-brand-photo-source{background:rgba(255,255,255,.94);color:#3b321f;border:1px solid rgba(90,69,31,.2)}
+html[data-theme="light"] .shop-brand-photo-count{background:rgba(255,255,255,.94);color:#4b3b1e;border-color:rgba(90,69,31,.24)}
+html[data-theme="light"] .shop-brand-heading h2,html[data-theme="light"] .shop-wholesale h2,html[data-theme="light"] .shop-bottom-links h2{color:#202127}
 html[data-theme="light"] .shop-hero-copy p,html[data-theme="light"] .shop-brand-heading p,html[data-theme="light"] .shop-section-heading p{color:#62636a}
 html[data-theme="light"] .shop-hero-visual{background:radial-gradient(ellipse at 50% 50%,#e6d9bb,#d8d2c6 65%,#c8c4bb)}
 html[data-theme="light"] .shop-visual-label,html[data-theme="light"] .shop-visual-caption{color:#48443b}
