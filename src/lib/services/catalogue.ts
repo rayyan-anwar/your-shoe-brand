@@ -12,7 +12,7 @@ import { audit, safeRevalidate } from "./common";
 export const listQuery = z.object({
   q: z.string().trim().max(80).optional(), category: z.string().max(80).optional(), size: z.string().max(10).optional(), color: z.string().max(40).optional(),
   brand: z.string().trim().max(80).optional(), material: z.string().trim().max(80).optional(), productType: z.string().trim().max(80).optional(),
-  inStock: z.enum(["1"]).optional(), priceMin: z.coerce.number().min(0).optional(), priceMax: z.coerce.number().min(0).optional(), sort: z.enum(["newest", "name", "price-asc", "price-desc"]).default("newest"),
+  inStock: z.enum(["1"]).optional(), priceMin: z.preprocess((v) => v === "" || v === undefined ? undefined : Number(v), z.number().min(0).optional()), priceMax: z.preprocess((v) => v === "" || v === undefined ? undefined : Number(v), z.number().min(0).optional()), sort: z.enum(["newest", "name", "price-asc", "price-desc"]).default("newest"),
   page: z.coerce.number().int().min(1).max(500).default(1), pageSize: z.coerce.number().int().min(1).max(48).default(24),
 });
 type Q = z.infer<typeof listQuery>;
