@@ -324,6 +324,7 @@ model Product {
   @@index([status, categoryId])
   sellerId      String?
   @@index([sellerId, status])
+  seller        Seller? @relation(fields: [sellerId], references: [id], onDelete: Restrict)
 }
 
 model ProductImage {
