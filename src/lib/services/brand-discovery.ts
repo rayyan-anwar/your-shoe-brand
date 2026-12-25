@@ -112,7 +112,7 @@ export async function runDiscovery(sourceId?: string) {
         }
       }
       await db.catalogueDiscoveryRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), brandsFound, productsFound, summary: { entries: entries.length } } });
-      await db.brandSource.update({ where: { id: source.id }, data: { lastCheckedAt: new Date(), lastSuccessAt: new Date(), failureCount: 0, ...(source.sourceType === "WIKIDATA" ? { config: { ...sourceConfig, offset: nextDiscoveryOffset(wikidataOffset, entries.length) } } : {}) } });
+      await db.brandSource.update({ where: { id: source.id }, data: { lastCheckedAt: new Date(), lastSuccessAt: new Date(), failureCount: 0, ...(source.sourceType === "WIKIDATA" ? { config: { offset: nextDiscoveryOffset(wikidataOffset, entries.length) } } : {}) } });
       results.push({ sourceId: source.id, status: "SUCCEEDED", brandsFound, productsFound });
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 500) : "Unknown feed error";
