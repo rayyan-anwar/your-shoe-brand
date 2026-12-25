@@ -56,7 +56,7 @@ async function readWikidata(offset: number): Promise<DiscoveryEntry[]> {
     ?brand rdfs:label ?brandLabel . FILTER(LANG(?brandLabel) = "en")
     OPTIONAL { ?brand (wdt:P17|wdt:P495) ?country . ?country wdt:P297 ?countryCode . }
   } ORDER BY LCASE(STR(?brandLabel)) ?brand LIMIT 250 OFFSET ${offset}`;
-  const url = new URL("https://query-next.wikidata.org/sparql");
+  const url = new URL("https://query.wikidata.org/sparql");
   url.searchParams.set("query", query);
   url.searchParams.set("timeout", "20s");
   const response = await fetch(url, { headers: { accept: "application/sparql-results+json", "user-agent": "VAYRO-Brand-Discovery/1.0" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
@@ -93,7 +93,7 @@ export async function runDiscovery(sourceId?: string) {
         for (const entry of entries) {
           const normalizedName = normalizeBrandName(entry.title);
           if (!normalizedName) continue;
-          await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, externalKey: canonicalExternalUrl(entry.url, source.baseUrl) || null, name: entry.title.slice(0, 120), normalizedName, countryCode: entry.countryCode ?? source.countryCode, officialUrl: source.sourceType === "WIKIDATA" ? null : canonicalExternalUrl(entry.url, source.baseUrl) || null, confidence: source.sourceType === "WIKIDATA" ? 35 : 20, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url } }, update: { externalKey: canonicalExternalUrl(entry.url, source.baseUrl) || undefined, officialUrl: source.sourceType === "WIKIDATA" ? undefined : canonicalExternalUrl(entry.url, source.baseUrl) || undefined, countryCode: "countryCode" in entry ? entry.countryCode ?? source.countryCode : source.countryCode, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url }, discoveredAt: new Date() } });
+          await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, externalKey: canonicalExternalUrl(entry.url, source.baseUrl) || null, name: entry.title.slice(0, 120), normalizedName, countryCode: entry.countryCode ?? source.countryCode, officialUrl: null, confidence: source.sourceType === "WIKIDATA" ? 35 : 20, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url } }, update: { externalKey: canonicalExternalUrl(entry.url, source.baseUrl) || undefined, officialUrl: undefined, countryCode: "countryCode" in entry ? entry.countryCode ?? source.countryCode : source.countryCode, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url }, discoveredAt: new Date() } });
           brandsFound++;
         }
       } else {
