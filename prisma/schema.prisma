@@ -585,6 +585,8 @@ model Shipment {
   labelUrl       String?
   shippingCharge Decimal? @db.Decimal(12, 2)
   shipmentStatus String?
+  pickupGroupKey String   @default("VAYRO")
+  pickupOwnerName String?
 }
 
 
