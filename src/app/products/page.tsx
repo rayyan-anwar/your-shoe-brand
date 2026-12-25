@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { stagger } from "@/components/motion/stagger";
 import ProductPicture from "@/components/ProductPicture";
+import ShoePlaceholder from "@/components/ShoePlaceholder";
 import Track from "@/components/Track";
 import CatalogueCompare from "@/components/CatalogueCompare";
 import { pageMeta } from "@/lib/seo";
@@ -44,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </form>
       <div className="catalogue-results-bar"><span>{r.total} matching products</span><span>Prices shown where seller has provided an MRP.</span></div>
       {r.items.length === 0 ? <div className="shop-empty"><span>NO MATCHES FOUND</span><p>Try changing your brand, size or price filters.</p><Link href="/products">Clear filters ↗</Link></div> : <ul className="catalogue-product-grid">{r.items.map((i, n) => (<li key={i.id} className="catalogue-product-card" data-reveal="" style={stagger(n % 6)}>
-        <Link href={`/products/${i.slug}`} className="catalogue-product-photo" aria-label={`View ${i.name}`}>{i.image ? <ProductPicture img={i.image} sizes="(min-width: 1100px) 22vw, (min-width: 650px) 33vw, 50vw"/> : <span>V</span>}<small>{i.inStock ? "IN STOCK" : "OUT OF STOCK"}</small></Link>
+        <Link href={`/products/${i.slug}`} className="catalogue-product-photo" aria-label={`View ${i.name}`}>{i.image ? <ProductPicture img={i.image} sizes="(min-width: 1100px) 22vw, (min-width: 650px) 33vw, 50vw"/> : <ShoePlaceholder label={i.name + " product image unavailable"}/>}<small>{i.inStock ? "IN STOCK" : "OUT OF STOCK"}</small></Link>
         <div className="catalogue-product-meta"><span>{i.brand || "VAYRO MARKETPLACE"}</span><span>{i.category.name}</span></div>
         <h2><Link href={`/products/${i.slug}`}>{i.name}</Link></h2>
         <div className="catalogue-product-price">{money(i.srp) ?? <span>Price on request</span>}</div>
