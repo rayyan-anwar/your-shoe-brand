@@ -4,7 +4,7 @@ import path from "node:path";
 
 // Local storage is intended for development or hosts with a persistent volume.
 // Vercel production/preview requires the optional Cloudflare R2 credentials below.
-export const KEY_RE = /^[a-z0-9][a-z0-9_\\-./]{0,200}$/;
+export const KEY_RE = /^[a-z0-9][a-z0-9_\-./]{0,200}$/;
 export function safeKey(k: string) { if (!KEY_RE.test(k) || k.includes("..") || k.includes("//") || k.endsWith("/")) throw new Error("Invalid storage key"); return k; }
 const root = () => path.resolve(process.env.STORAGE_DIR ?? "./storage");
 const file = (k: string) => { const p = path.join(root(), safeKey(k)); if (!p.startsWith(root() + path.sep)) throw new Error("Invalid storage key"); return p; };
