@@ -11,17 +11,22 @@ import { audit, safeRevalidate } from "./common";
 
 export const listQuery = z.object({
   q: z.string().trim().max(80).optional(), category: z.string().max(80).optional(), size: z.string().max(10).optional(), color: z.string().max(40).optional(),
+  brand: z.string().trim().max(80).optional(), material: z.string().trim().max(80).optional(), productType: z.string().trim().max(80).optional(),
   inStock: z.enum(["1"]).optional(), sort: z.enum(["newest", "name"]).default("newest"),
   page: z.coerce.number().int().min(1).max(500).default(1), pageSize: z.coerce.number().int().min(1).max(48).default(24),
 });
 type Q = z.infer<typeof listQuery>;
+const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
 const where = (p: Q): Prisma.ProductWhereInput => ({
   status: "PUBLISHED",
-  ...(p.q ? { OR: [{ name: { contains: p.q, mode: "insensitive" } }, { sku: { contains: p.q, mode: "insensitive" } }, { description: { contains: p.q, mode: "insensitive" } }] } : {}),
+  ...(p.q ? { OR: [{ name: contains(p.q) }, { sku: contains(p.q) }, { description: contains(p.q) }] } : {}),
+  ...(p.brand ? { brand: contains(p.brand) } : {}),
+  ...(p.material ? { material: contains(p.material) } : {}),
+  ...(p.productType ? { productType: contains(p.productType) } : {}),
   ...(p.category ? { category: { slug: p.category } } : {}),
   ...(p.size || p.color || p.inStock ? { variants: { some: { ...(p.size ? { size: { label: p.size } } : {}), ...(p.color ? { color: { name: p.color } } : {}), ...(p.inStock ? { onHand: { gt: 0 } } : {}) } } } : {}),
 });
-const card = { id: true, slug: true, name: true, sku: true, brand: true, moq: true, category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } }, variants: { select: { onHand: true, reserved: true } } } satisfies Prisma.ProductSelect;
+const card = { id: true, slug: true, name: true, sku: true, brand: true, material: true, productType: true, moq: true, category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } }, variants: { select: { onHand: true, reserved: true } } } satisfies Prisma.ProductSelect;
 
 /** Public listing: NO prices and no stock counts, only an in-stock flag. */
 export async function publicProducts(p: Q) {
