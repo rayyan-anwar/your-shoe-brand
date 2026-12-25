@@ -43,12 +43,12 @@ Additional RSS/Atom and JSON feeds can be registered from Admin → Brand discov
 - `CatalogueDiscoveryRun`: auditable run summary and failures.
 
 ## Scheduling and operations
-A daily GitHub Actions schedule calls `/api/cron/brand-discovery` after this workflow is merged to the default branch. Configure repository secrets `VAYRO_DISCOVERY_CRON_URL` and `BRAND_DISCOVERY_CRON_SECRET`. The route also accepts `CRON_SECRET` if a Vercel Cron schedule is configured separately, but no Vercel Cron schedule is included in this release. The worker checks at most four enabled sources per run, prioritizes sources least recently checked, uses bounded fetch timeouts and idempotent upserts, and disables a source after repeated failures. Feed URLs must use HTTPS and resolve to public IP addresses; redirects are rejected. Keep future partner credentials in server-side environment variables or a secrets manager, never in the browser or repository. The built-in Wikidata connector needs no API key.
+A Vercel Cron schedule calls `/api/cron/brand-discovery` daily at 02:17 UTC (07:47 IST). The production `CRON_SECRET` environment variable is configured in Vercel; Vercel sends it as `Authorization: Bearer ...`. The route also accepts `BRAND_DISCOVERY_CRON_SECRET` for a separately configured runner, but no GitHub Actions secrets are required by this release. The worker checks at most four enabled sources per run, prioritizes sources least recently checked, uses bounded fetch timeouts and idempotent upserts, and disables a source after repeated failures. Feed URLs must use HTTPS and resolve to public IP addresses; redirects are rejected. Keep future partner credentials in server-side environment variables or a secrets manager, never in the browser or repository. The built-in Wikidata connector needs no API key.
 
 ## Admin workflow
 1. Apply the migration with `npm run db:deploy` and register the built-in source with `npm run db:seed:discovery` (this dedicated seed does not create sample products).
 2. Open Admin → Brand discovery.
-3. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily cron after production configuration.
+3. Review the seeded Wikidata source and run enabled sources manually, or wait for the daily Vercel Cron after the PR is merged and deployed to production.
 4. Review candidate brand identity and country. Mark VERIFIED only when the brand is genuinely a footwear label; VERIFIED brand candidates are then added to the public brand showcase.
 5. Register additional RSS/Atom or JSON sources. Keep them disabled until source trust and terms have been checked.
 6. Review product candidates individually. Product records, prices, stock and images are never automatically published from discovery. Licensed image status requires a rights-evidence URL.
