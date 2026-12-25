@@ -9,15 +9,18 @@ import JsonLd from "@/components/JsonLd";
 import ProductLivePreview from "@/components/ProductLivePreview";
 import ProductPicture from "@/components/ProductPicture";
 import Track from "@/components/Track";
+import SaveButton from "@/components/SaveButton";
+import { getCurrentUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 export const revalidate = 300;
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 async function load(slug: string) { try { return await publicProduct(slug); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; } }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const p = await publicProduct((await params).slug).catch(() => null); if (!p) return { title: "Product not found", robots: { index: false } }; return pageMeta({ title: p.seoTitle ?? `${p.name} Wholesale`, description: p.seoDescription ?? p.description.slice(0, 160), path: `/products/${p.slug}` }); }
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
-  const p = await load((await params).slug); const related = await relatedProducts(p.category.slug, p.slug).catch(() => []);
+  const p = await load((await params).slug); const [related, user] = await Promise.all([relatedProducts(p.category.slug, p.slug).catch(() => []), getCurrentUser()]); const saved = user ? !!(await db.savedProduct.findUnique({ where: { userId_productId: { userId: user.id, productId: p.id } }, select: { productId: true } })) : false;
   return (<main><Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name: p.category.name, path: `/categories/${p.category.slug}` }, { name: p.name, path: `/products/${p.slug}` }]} />
     <h1 style={{ fontSize: "clamp(2rem,4.5vw,3.2rem)", maxWidth: "none", marginTop: "1rem" }}>{p.name}</h1><p className="mute">SKU {p.sku} · <Link href={`/categories/${p.category.slug}`}>{p.category.name}</Link></p>
-    <div className="product-retail-price"><span>Retail MRP</span><strong>{money(p.srp) ?? "Price on request"}</strong></div><p>{p.description}</p>
+    <div className="product-retail-price"><span>Retail MRP</span><strong>{money(p.srp) ?? "Price on request"}</strong></div><div className="actions">{user ? <SaveButton productId={p.id} initial={saved} /> : <Link className="btn btn-ghost" href="/login">Sign in to save this style</Link>}</div><p>{p.description}</p>
     <dl><dt>Minimum order</dt><dd>{p.moq} pairs</dd><dt>Sizes</dt><dd>{p.sizes.join(", ")}</dd><dt>Colours</dt><dd>{p.colors.join(", ")}</dd>{p.material && <><dt>Material</dt><dd>{p.material}</dd></>}{p.soleMaterial && <><dt>Sole</dt><dd>{p.soleMaterial}</dd></>}{p.dispatchDays != null && <><dt>Dispatch</dt><dd>About {p.dispatchDays} days</dd></>}</dl>
     <ProductLivePreview images={p.images} name={p.name} />
     <div className="card" style={{ marginTop: "1.5rem" }}><h2 style={{ fontSize: "1.3rem" }}>Wholesale pricing</h2><p className="mute">Shown to approved distributors after sign-in.</p><div className="actions"><Link className="btn" href="/login">Sign in</Link><Link className="btn btn-ghost" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href={`/contact?type=Wholesale+Pricing&subject=${encodeURIComponent(p.sku)}`}>Request Bulk Pricing</Link></div></div>
