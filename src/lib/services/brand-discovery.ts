@@ -1,0 +1,102 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import { db } from "@/lib/db";
+
+export const sourceInput = z.object({
+  name: z.string().trim().min(2).max(120),
+  sourceType: z.enum(["BRAND_DIRECTORY", "PRODUCT_FEED", "OFFICIAL_FEED", "AFFILIATE_FEED", "PARTNER_API"]),
+  baseUrl: z.string().url().max(2048),
+  countryCode: z.string().trim().length(2).optional().or(z.literal("")),
+  termsUrl: z.string().url().max(2048).optional().or(z.literal("")),
+  permittedUse: z.enum(["METADATA_ONLY", "LICENSED_IMAGES", "FEED_IMPORT"]).default("METADATA_ONLY"),
+});
+const clean = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+const tag = (s: string, name: string) => {
+  const m = s.match(new RegExp("<(?:[\\w.-]+:)?"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?"+name+">", "i"));
+  return m ? clean(m[1]) : "";
+};
+function safeFeedUrl(value: string) {
+  const u = new URL(value);
+  if (u.protocol !== "https:" || u.username || u.password || u.port && u.port !== "443") throw new Error("Only public HTTPS feeds on the default port are allowed.");
+  const host = u.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || /^\d+(\.\d+){3}$/.test(host) || host.includes(":")) throw new Error("Private or literal-IP feed hosts are not allowed.");
+  return u;
+}
+async function readFeed(url: string) {
+  const u = safeFeedUrl(url);
+  const response = await fetch(u, { headers: { accept: "application/feed+json, application/json, application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
+  const type = response.headers.get("content-type") ?? "";
+  const body = await response.text();
+  if (body.length > 2_000_000) throw new Error("Feed exceeds the 2 MB safety limit.");
+  if (type.includes("json") || body.trimStart().startsWith("{")) {
+    const json = JSON.parse(body) as { items?: Array<Record<string, unknown>>; products?: Array<Record<string, unknown>>; brands?: Array<Record<string, unknown>> };
+    const rows = json.items ?? json.products ?? json.brands ?? [];
+    return rows.slice(0, 200).map((r) => ({ title: String(r.title ?? r.name ?? "").trim(), url: String(r.url ?? r.external_url ?? r.link ?? "").trim(), description: String(r.description ?? r.summary ?? "").slice(0, 2000), image: String(r.image ?? r.image_url ?? "").trim(), model: String(r.sku ?? r.model ?? r.product_id ?? "").trim(), price: r.price ?? r.offerPrice ?? null, currency: String(r.currency ?? "INR").slice(0, 3) })).filter((r) => r.title && r.url);
+  }
+  if (!/<(?:rss|feed|rdf:RDF)/i.test(body)) throw new Error("Unsupported feed format. Use RSS, Atom or JSON with items/products/brands.");
+  const blocks = [...body.matchAll(/<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi)].slice(0, 200);
+  return blocks.map((m) => {
+    const b = m[1], link = b.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i)?.[1] ?? tag(b, "link") ?? tag(b, "guid");
+    const priceRaw = tag(b, "price");
+    return { title: tag(b, "title"), url: link.trim(), description: tag(b, "description").slice(0, 2000), image: b.match(/<(?:enclosure|media:content|media:thumbnail)\b[^>]*url=["']([^"']+)["']/i)?.[1] ?? "", model: tag(b, "sku") || tag(b, "product_id"), price: priceRaw ? Number(priceRaw.replace(/[^\d.]/g, "")) : null, currency: "INR" };
+  }).filter((r) => r.title && r.url);
+}
+function canonicalExternalUrl(raw: string, sourceUrl: string) {
+  try {
+    const u = new URL(raw, sourceUrl);
+    if (u.protocol !== "https:" || u.username || u.password) return "";
+    return u.toString().slice(0, 2048);
+  } catch { return ""; }
+}
+const fingerprint = (name: string, model: string, url: string) => createHash("sha256").update([name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), model.toLowerCase(), url].join("|")).digest("hex");
+
+export async function registerSource(input: z.infer<typeof sourceInput>, actorId: string) {
+  const u = safeFeedUrl(input.baseUrl);
+  const source = await db.brandSource.create({ data: { name: input.name, sourceType: input.sourceType, baseUrl: u.toString(), countryCode: input.countryCode?.toUpperCase() || null, termsUrl: input.termsUrl || null, permittedUse: input.permittedUse, trustLevel: input.sourceType === "PARTNER_API" ? "PARTNER_PENDING" : "UNVERIFIED", enabled: false } });
+  await db.auditLog.create({ data: { actorId, action: "brand_discovery.source.create", entityType: "BrandSource", entityId: source.id, metadata: { sourceType: source.sourceType, host: u.host } } });
+  return source;
+}
+
+export async function runDiscovery(sourceId?: string) {
+  const sources = await db.brandSource.findMany({ where: { enabled: true, ...(sourceId ? { id: sourceId } : {}) }, orderBy: { createdAt: "asc" }, take: 30 });
+  const results = [];
+  for (const source of sources) {
+    const run = await db.catalogueDiscoveryRun.create({ data: { sourceId: source.id } });
+    try {
+      const entries = await readFeed(source.baseUrl);
+      let brandsFound = 0, productsFound = 0;
+      if (source.sourceType === "BRAND_DIRECTORY") {
+        for (const entry of entries) {
+          const normalizedName = entry.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+          if (!normalizedName) continue;
+          await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, externalKey: entry.url, name: entry.title.slice(0, 120), normalizedName, countryCode: source.countryCode, officialUrl: canonicalExternalUrl(entry.url, source.baseUrl) || null, confidence: 20, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: "feed" } }, update: { officialUrl: canonicalExternalUrl(entry.url, source.baseUrl) || undefined, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: "feed" }, discoveredAt: new Date() } });
+          brandsFound++;
+        }
+      } else {
+        const brandName = source.name.trim();
+        const normalizedName = brandName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+        const brand = await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, name: brandName, normalizedName, countryCode: source.countryCode, officialUrl: new URL(source.baseUrl).origin, confidence: source.trustLevel === "VERIFIED" || source.trustLevel === "PARTNER" ? 70 : 30, evidence: { feedUrl: source.baseUrl, sourceTrust: source.trustLevel } }, update: {} });
+        brandsFound = 1;
+        for (const entry of entries) {
+          const productUrl = canonicalExternalUrl(entry.url, source.baseUrl);
+          if (!productUrl) continue;
+          const fp = fingerprint(entry.title, entry.model, productUrl);
+          const imageUrl = entry.image ? canonicalExternalUrl(entry.image, source.baseUrl) : "";
+          const numericPrice = typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price >= 0 ? entry.price : null;
+          await db.productDiscoveryCandidate.upsert({ where: { brandCandidateId_fingerprint: { brandCandidateId: brand.id, fingerprint: fp } }, create: { brandCandidateId: brand.id, externalKey: entry.model || null, sourceUrl: productUrl, name: entry.title.slice(0, 180), modelNumber: entry.model.slice(0, 80) || null, description: entry.description || null, currency: entry.currency || "INR", listedPrice: numericPrice, imageUrl: imageUrl || null, imageLicense: source.permittedUse === "LICENSED_IMAGES" || source.permittedUse === "FEED_IMPORT" ? "PARTNER_FEED" : "UNKNOWN", imageRightsUrl: source.termsUrl, fingerprint: fp, evidence: { feedUrl: source.baseUrl, sourceTrust: source.trustLevel, permittedUse: source.permittedUse } }, update: { sourceUrl: productUrl, name: entry.title.slice(0, 180), description: entry.description || undefined, listedPrice: numericPrice, currency: entry.currency || "INR", discoveredAt: new Date() } });
+          productsFound++;
+        }
+      }
+      await db.catalogueDiscoveryRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), brandsFound, productsFound, summary: { entries: entries.length } } });
+      await db.brandSource.update({ where: { id: source.id }, data: { lastCheckedAt: new Date(), lastSuccessAt: new Date(), failureCount: 0 } });
+      results.push({ sourceId: source.id, status: "SUCCEEDED", brandsFound, productsFound });
+    } catch (error) {
+      const message = error instanceof Error ? error.message.slice(0, 500) : "Unknown feed error";
+      await db.catalogueDiscoveryRun.update({ where: { id: run.id }, data: { status: "FAILED", finishedAt: new Date(), errorCount: 1, errorMessage: message } });
+      await db.brandSource.update({ where: { id: source.id }, data: { lastCheckedAt: new Date(), failureCount: { increment: 1 }, enabled: source.failureCount >= 4 ? false : source.enabled } });
+      results.push({ sourceId: source.id, status: "FAILED", error: message });
+    }
+  }
+  return { sourcesChecked: sources.length, results };
+}
