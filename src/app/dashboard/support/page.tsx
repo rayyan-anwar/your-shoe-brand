@@ -14,11 +14,10 @@ export default async function SupportPage() {
     <p className="mute">Raise a request and follow its status. Your account only displays enquiries submitted using {user.email}.</p>
     <section className="card" style={{ margin: "1.5rem 0" }}>
       <h2 style={{ fontSize: "1.35rem" }}>Create a support request</h2>
-      <JsonForm action="/api/contact" hidden={{ type: "Customer Support" }} columns={2} submit="Send support request" success="Request received. Reference: {reference}. Our team will review it.">
+      <JsonForm action="/api/contact" hidden={{ type: "Customer Support", email: user.email }} defaults={{ fullName: user.name }} columns={2} submit="Send support request" success="Request received. Reference: {reference}. Our team will review it.">
         fields={[
           { name: "fullName", label: "Your name", required: true, autoComplete: "name" },
           { name: "businessName", label: "Business name", autoComplete: "organization" },
-          { name: "email", label: "Account email", type: "email", required: true, autoComplete: "email" },
           { name: "phone", label: "Phone", type: "tel", required: true, autoComplete: "tel" },
           { name: "subject", label: "Subject", required: true, wide: true },
           { name: "message", label: "How can we help?", type: "textarea", required: true, rows: 5, wide: true },
