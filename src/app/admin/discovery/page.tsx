@@ -15,7 +15,7 @@ export default async function BrandDiscoveryPage() {
     <section className="section"><h2>Register a source</h2><p className="mute">Use an official RSS/Atom or JSON feed URL. A source starts disabled. Confirm its terms and image permissions before enabling it.</p>
       <JsonForm action="/api/admin/discovery/sources" refresh submit="Register source" success="Source registered disabled." fields={[
         {name:"name",label:"Brand or directory name",required:true},
-        {name:"sourceType",label:"Feed type",type:"select",required:true,options:["BRAND_DIRECTORY","PRODUCT_FEED","OFFICIAL_FEED","AFFILIATE_FEED","PARTNER_API"]},
+        {name:"sourceType",label:"Feed type",type:"select",required:true,options:["WIKIDATA","BRAND_DIRECTORY","PRODUCT_FEED","OFFICIAL_FEED","AFFILIATE_FEED","PARTNER_API"]},
         {name:"baseUrl",label:"Public HTTPS feed URL",required:true},
         {name:"countryCode",label:"Country code (optional)"},
         {name:"termsUrl",label:"Terms / licence URL (optional)"},
