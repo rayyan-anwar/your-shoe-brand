@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { lookup } from "node:dns/promises";
 import { z } from "zod";
 import { db } from "@/lib/db";
 
@@ -15,7 +16,7 @@ const tag = (s: string, name: string) => {
   const m = s.match(new RegExp("<(?:[\\w.-]+:)?"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?"+name+">", "i"));
   return m ? clean(m[1]) : "";
 };
-function safeFeedUrl(value: string) {
+async function safeFeedUrl(value: string) {
   const u = new URL(value);
   if (u.protocol !== "https:" || u.username || u.password || u.port && u.port !== "443") throw new Error("Only public HTTPS feeds on the default port are allowed.");
   const host = u.hostname.toLowerCase();
@@ -23,7 +24,7 @@ function safeFeedUrl(value: string) {
   return u;
 }
 async function readFeed(url: string) {
-  const u = safeFeedUrl(url);
+  const u = await safeFeedUrl(url);
   const response = await fetch(u, { headers: { accept: "application/feed+json, application/json, application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status);
   const type = response.headers.get("content-type") ?? "";
@@ -52,7 +53,7 @@ function canonicalExternalUrl(raw: string, sourceUrl: string) {
 const fingerprint = (name: string, model: string, url: string) => createHash("sha256").update([name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), model.toLowerCase(), url].join("|")).digest("hex");
 
 export async function registerSource(input: z.infer<typeof sourceInput>, actorId: string) {
-  const u = safeFeedUrl(input.baseUrl);
+  const u = await safeFeedUrl(input.baseUrl);
   const source = await db.brandSource.create({ data: { name: input.name, sourceType: input.sourceType, baseUrl: u.toString(), countryCode: input.countryCode?.toUpperCase() || null, termsUrl: input.termsUrl || null, permittedUse: input.permittedUse, trustLevel: input.sourceType === "PARTNER_API" ? "PARTNER_PENDING" : "UNVERIFIED", enabled: false } });
   await db.auditLog.create({ data: { actorId, action: "brand_discovery.source.create", entityType: "BrandSource", entityId: source.id, metadata: { sourceType: source.sourceType, host: u.host } } });
   return source;
@@ -84,7 +85,7 @@ export async function runDiscovery(sourceId?: string) {
           const fp = fingerprint(entry.title, entry.model, productUrl);
           const imageUrl = entry.image ? canonicalExternalUrl(entry.image, source.baseUrl) : "";
           const numericPrice = typeof entry.price === "number" && Number.isFinite(entry.price) && entry.price >= 0 ? entry.price : null;
-          await db.productDiscoveryCandidate.upsert({ where: { brandCandidateId_fingerprint: { brandCandidateId: brand.id, fingerprint: fp } }, create: { brandCandidateId: brand.id, externalKey: entry.model || null, sourceUrl: productUrl, name: entry.title.slice(0, 180), modelNumber: entry.model.slice(0, 80) || null, description: entry.description || null, currency: entry.currency || "INR", listedPrice: numericPrice, imageUrl: imageUrl || null, imageLicense: source.permittedUse === "LICENSED_IMAGES" || source.permittedUse === "FEED_IMPORT" ? "PARTNER_FEED" : "UNKNOWN", imageRightsUrl: source.termsUrl, fingerprint: fp, evidence: { feedUrl: source.baseUrl, sourceTrust: source.trustLevel, permittedUse: source.permittedUse } }, update: { sourceUrl: productUrl, name: entry.title.slice(0, 180), description: entry.description || undefined, listedPrice: numericPrice, currency: entry.currency || "INR", discoveredAt: new Date() } });
+          await db.productDiscoveryCandidate.upsert({ where: { brandCandidateId_fingerprint: { brandCandidateId: brand.id, fingerprint: fp } }, create: { brandCandidateId: brand.id, externalKey: entry.model || null, sourceUrl: productUrl, name: entry.title.slice(0, 180), modelNumber: entry.model.slice(0, 80) || null, description: entry.description || null, currency: entry.currency || "INR", listedPrice: numericPrice, imageUrl: imageUrl || null, imageLicense: source.permittedUse === "LICENSED_IMAGES" ? "LICENSED" : source.permittedUse === "FEED_IMPORT" && source.trustLevel === "PARTNER" ? "PARTNER_FEED" : "UNKNOWN", imageRightsUrl: source.termsUrl, fingerprint: fp, evidence: { feedUrl: source.baseUrl, sourceTrust: source.trustLevel, permittedUse: source.permittedUse } }, update: { sourceUrl: productUrl, name: entry.title.slice(0, 180), description: entry.description || undefined, listedPrice: numericPrice, currency: entry.currency || "INR", discoveredAt: new Date() } });
           productsFound++;
         }
       }
