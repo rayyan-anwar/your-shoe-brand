@@ -69,21 +69,18 @@ export default async function Home() {
   let brandProducts: { brand: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
-  let discoveredBrands: { name: string; slug: string; region: string; models: string[] }[] = [];
   try {
-    [cats, biz, discoveredBrands] = await Promise.all([
+    [cats, biz] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
-      db.brandDiscoveryCandidate.findMany({ where: { status: "VERIFIED" }, select: { name: true, countryCode: true }, orderBy: { name: "asc" }, take: 100 }).then((rows) => rows.map((b) => ({ name: b.name, slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), region: b.countryCode === "IN" ? "India" : "International", models: [] }))),
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
-      db.product.findMany({ where: { status: "PUBLISHED", brand: { not: null } }, select: { brand: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ brand: r.brand, image: r.images[0] ?? null }))),
+      db.product.findMany({ where: { status: "PUBLISHED", brand: { in: brandShowcase.map((b) => b.name) } }, select: { brand: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ brand: r.brand, image: r.images[0] ?? null }))),
       db.product.findMany({ where: { status: "PUBLISHED", category: { slug: { in: ["sneakers", "casual", "formal", "sports"] } } }, select: { category: { select: { slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ categorySlug: r.category.slug, image: r.images[0] ?? null }))),
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
-  const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];
   const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
@@ -122,9 +119,9 @@ export default async function Home() {
       <section className="shop-brand-section" aria-label="International and Indian footwear brands">
         <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
         {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
-          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{allBrandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
-          <div className="shop-brand-grid" role="list" aria-label={region + " brand slider"}>{allBrandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
-            <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{match ? "SHOP LIVE COLLECTION" : brand.models.length ? "POPULAR MODELS GUIDE" : "BRAND DISCOVERED"}</span></div>
+          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{brandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
+          <div className="shop-brand-grid" role="list" aria-label={region + " brand slider"}>{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
+            <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{match ? "SHOP LIVE COLLECTION" : "POPULAR MODELS GUIDE"}</span></div>
             <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
             <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>
           </Link>; })}</div>
