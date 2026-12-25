@@ -34,6 +34,7 @@ const brandShowcase = [
   { name: "Birkenstock", slug: "birkenstock", region: "International", models: ["Arizona","Boston","Gizeh"] },
   { name: "Campus", slug: "campus", region: "India", models: ["OXYFIT","Nitro","Camp-Force"] },
   { name: "Relaxo", slug: "relaxo", region: "India", models: ["Bahamas","Hawaii","Casual Sandals"] },
+  { name: "Bahamas", slug: "bahamas", region: "India", models: ["BHG 246","BHG 339","Flip-Flops"] },
   { name: "Sparx", slug: "sparx", region: "India", models: ["SM-661","SM-680","Sports Sandals"] },
   { name: "Flite", slug: "flite", region: "India", models: ["Flip-Flops","Everyday Slides","Casual Sandals"] },
   { name: "Liberty", slug: "liberty", region: "India", models: ["Force 10","Prefect","Leap"] },
@@ -82,6 +83,21 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Walkaroo WGR53512 olive daily-wear sandal, official product image",
     source: "Walkaroo official product page",
   },
+  sparx: {
+    url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
+    alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
+    source: "Sparx product on Relaxo official store",
+  },
+  flite: {
+    url: "https://relaxofootwear.com/cdn/shop/files/PUG199G-TNTN-9.jpg?v=1781612574&width=533",
+    alt: "Flite PUG-199 tan men's slipper, official product image",
+    source: "Flite product on Relaxo official store",
+  },
+  bahamas: {
+    url: "https://relaxofootwear.com/cdn/shop/files/BHG-246OLSA_1.jpg?v=1730872516&width=1500",
+    alt: "Bahamas BHG 246 green flip-flop, official product image",
+    source: "Bahamas product on Relaxo official store",
+  },
   neemans: {
     url: "https://neemans.com/cdn/shop/files/crossfade_black_01.png?crop=center&height=800&v=1797589619&width=800",
     alt: "Neeman’s Crossfade Brogues black shoe, official product image",
@@ -100,6 +116,9 @@ const officialBrandLinks: Record<string, string> = {
   redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", metro: "https://www.metroshoes.com/",
   neemans: "https://neemans.com/", comet: "https://comet.com/", walkaroo: "https://www.walkaroo.in/",
   aqualite: "https://www.aqualiteindia.com/",
+  sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
+  flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
+  bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
 };
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
