@@ -74,3 +74,11 @@ export const enquiryStatusSchema = z.object({ status: z.enum(["NEW", "IN_PROGRES
 
 export const docUploadSchema = z.object({ reference: txt(30), email });
 
+
+export const returnRequestSchema = z.object({
+  orderId: z.string().min(1),
+  orderItemId: z.string().min(1),
+  qty: z.number().int().min(1).max(1000),
+  reason: txt(80, 3),
+  details: opt(txt(1000)),
+});
