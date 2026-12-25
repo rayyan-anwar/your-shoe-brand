@@ -13,10 +13,20 @@ export async function listOwnReturns(user: SessionUser) {
   });
 }
 
+export async function listReturnableItems(user: SessionUser) {
+  const items = await db.orderItem.findMany({
+    where: { order: { userId: user.id, status: "DELIVERED" } },
+    orderBy: { order: { placedAt: "desc" } },
+    include: { order: { select: { id: true, orderNumber: true } }, variant: { select: { product: { select: { sellerId: true } } } }, returns: { select: { qty: true, status: true } } },
+  });
+  return items.filter((item) => item.variant.product.sellerId && item.qty > item.returns.filter((r) => !["REJECTED", "CLOSED"].includes(r.status)).reduce((n, r) => n + r.qty, 0))
+    .map((item) => ({ value: item.id, label: item.order.orderNumber + " · " + item.productName + " · " + item.size + " / " + item.color }));
+}
+
 export async function requestReturn(user: SessionUser, input: import("zod").infer<typeof returnRequestSchema>) {
   return db.$transaction(async (tx) => {
     const item = await tx.orderItem.findFirst({
-      where: { id: input.orderItemId, orderId: input.orderId, order: { userId: user.id, status: "DELIVERED" } },
+      where: { id: input.orderItemId, order: { userId: user.id, status: "DELIVERED" } },
       include: { order: { select: { id: true, orderNumber: true } }, variant: { select: { product: { select: { sellerId: true } } } }, returns: { select: { qty: true, status: true } } },
     });
     if (!item) throw new HttpError(404, "Delivered order item not found.", "RETURN_ITEM_NOT_FOUND");
