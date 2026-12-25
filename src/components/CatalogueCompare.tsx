@@ -11,14 +11,15 @@ type Product = {
 
 export default function CatalogueCompare({ products }: { products: Product[] }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const available = useMemo(() => new Set(products.map((p) => p.id)), [products]);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem("shoe-compare-v1") ?? "[]");
-      if (Array.isArray(saved)) setSelected(saved.filter((id): id is string => typeof id === "string").slice(0, 3));
+      if (Array.isArray(saved)) setSelected(saved.filter((id): id is string => typeof id === "string" && available.has(id)).slice(0, 3));
     } catch { /* ignore invalid or unavailable browser storage */ }
     setHydrated(true);
-  }, []);
+  }, [available]);
   useEffect(() => {
     if (hydrated) window.localStorage.setItem("shoe-compare-v1", JSON.stringify(selected));
   }, [hydrated, selected]);
