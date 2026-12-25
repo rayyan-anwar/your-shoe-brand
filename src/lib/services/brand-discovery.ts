@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 
 export const sourceInput = z.object({
   name: z.string().trim().min(2).max(120),
-  sourceType: z.enum(["BRAND_DIRECTORY", "PRODUCT_FEED", "OFFICIAL_FEED", "AFFILIATE_FEED", "PARTNER_API"]),
+  sourceType: z.enum(["BRAND_DIRECTORY", "WIKIDATA", "PRODUCT_FEED", "OFFICIAL_FEED", "AFFILIATE_FEED", "PARTNER_API"]),
   baseUrl: z.string().url().max(2048),
   countryCode: z.string().trim().length(2).optional().or(z.literal("")),
   termsUrl: z.string().url().max(2048).optional().or(z.literal("")),
@@ -49,6 +49,20 @@ async function readFeed(url: string) {
     return { title: tag(b, "title"), url: link.trim(), description: tag(b, "description").slice(0, 2000), image: b.match(/<(?:enclosure|media:content|media:thumbnail)\b[^>]*url=["']([^"']+)["']/i)?.[1] ?? "", model: tag(b, "sku") || tag(b, "product_id"), price: priceRaw ? Number(priceRaw.replace(/[^\d.]/g, "")) : null, currency: "INR" };
   }).filter((r) => r.title && r.url);
 }
+async function readWikidata() {
+  const query = `SELECT DISTINCT ?brand ?brandLabel ?countryCode WHERE {
+    ?product wdt:P279* wd:Q161928 ; wdt:P176 ?brand .
+    ?brand rdfs:label ?brandLabel . FILTER(LANG(?brandLabel) = "en")
+    OPTIONAL { ?brand wdt:P17 ?country . ?country wdt:P297 ?countryCode . }
+  } LIMIT 250`;
+  const url = new URL("https://query-next.wikidata.org/sparql");
+  url.searchParams.set("query", query);
+  url.searchParams.set("timeout", "20s");
+  const response = await fetch(url, { headers: { accept: "application/sparql-results+json", "user-agent": "VAYRO-Brand-Discovery/1.0" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(25000) });
+  if (!response.ok) throw new Error("Wikidata returned HTTP " + response.status);
+  const data = await response.json() as { results?: { bindings?: Array<{ brand?: { value?: string }; brandLabel?: { value?: string }; countryCode?: { value?: string } }> } };
+  return (data.results?.bindings ?? []).map((row) => ({ title: row.brandLabel?.value?.trim() ?? "", url: row.brand?.value ?? "", description: "Discovered through Wikidata footwear manufacturer statements.", image: "", model: "", price: null, currency: "INR", countryCode: row.countryCode?.value?.toUpperCase() ?? null })).filter((row) => row.title && row.url);
+}
 function canonicalExternalUrl(raw: string, sourceUrl: string) {
   try {
     const u = new URL(raw, sourceUrl);
@@ -71,13 +85,13 @@ export async function runDiscovery(sourceId?: string) {
   for (const source of sources) {
     const run = await db.catalogueDiscoveryRun.create({ data: { sourceId: source.id } });
     try {
-      const entries = await readFeed(source.baseUrl);
+      const entries = source.sourceType === "WIKIDATA" ? await readWikidata() : await readFeed(source.baseUrl);
       let brandsFound = 0, productsFound = 0;
-      if (source.sourceType === "BRAND_DIRECTORY") {
+      if (source.sourceType === "BRAND_DIRECTORY" || source.sourceType === "WIKIDATA") {
         for (const entry of entries) {
           const normalizedName = entry.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
           if (!normalizedName) continue;
-          await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, externalKey: entry.url, name: entry.title.slice(0, 120), normalizedName, countryCode: source.countryCode, officialUrl: canonicalExternalUrl(entry.url, source.baseUrl) || null, confidence: 20, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: "feed" } }, update: { officialUrl: canonicalExternalUrl(entry.url, source.baseUrl) || undefined, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: "feed" }, discoveredAt: new Date() } });
+          await db.brandDiscoveryCandidate.upsert({ where: { sourceId_normalizedName: { sourceId: source.id, normalizedName } }, create: { sourceId: source.id, externalKey: entry.url, name: entry.title.slice(0, 120), normalizedName, countryCode: "countryCode" in entry ? entry.countryCode ?? source.countryCode : source.countryCode, officialUrl: source.sourceType === "WIKIDATA" ? null : canonicalExternalUrl(entry.url, source.baseUrl) || null, confidence: source.sourceType === "WIKIDATA" ? 35 : 20, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: source.sourceType === "WIKIDATA" ? "wikidata" : "feed", externalEntityUrl: entry.url } }, update: { officialUrl: source.sourceType === "WIKIDATA" ? undefined : canonicalExternalUrl(entry.url, source.baseUrl) || undefined, countryCode: "countryCode" in entry ? entry.countryCode ?? source.countryCode : source.countryCode, evidence: { feedUrl: source.baseUrl, title: entry.title, description: entry.description, discoveredBy: "feed" }, discoveredAt: new Date() } });
           brandsFound++;
         }
       } else {
