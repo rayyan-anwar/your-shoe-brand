@@ -55,9 +55,9 @@ async function pickupFor(groupKey: string) {
   if (Object.values(fields).some(v => !v)) throw new HttpError(422, "Seller pickup address is incomplete. Add a registered Shiprocket pickup location name, address, city, state, PIN, phone and email.", "SELLER_PICKUP_INCOMPLETE");
   return fields;
 }
-function customerAddress(v: unknown) {
+function customerAddress(v: unknown, fallbackPhone = "") {
   const a = jsonAddress(v);
-  const fields = { name: str(a.name), address: [str(a.line1), str(a.line2)].filter(Boolean).join(", "), city: str(a.city), state: str(a.state), pin: str(a.pin), phone: str(a.phone) };
+  const fields = { name: str(a.name), address: [str(a.line1), str(a.line2)].filter(Boolean).join(", "), city: str(a.city), state: str(a.state), pin: str(a.pin), phone: str(a.phone) || fallbackPhone };
   if (Object.values(fields).some(v => !v)) throw new HttpError(422, "Customer shipping address needs a contact phone before courier booking.", "CUSTOMER_PHONE_REQUIRED");
   const parts = fields.name.split(/\s+/);
   return { first: parts[0], last: parts.slice(1).join(" ") || "-", ...fields };
@@ -71,9 +71,10 @@ export async function bookShiprocketShipment(orderId: string, groupKey: string, 
   const selected = order.items.filter(i => (i.variant?.product.sellerId ?? "VAYRO") === groupKey);
   if (!selected.length) throw new HttpError(404, "No items from this pickup location are in the order.", "PICKUP_GROUP_EMPTY");
   const pickup = await pickupFor(groupKey);
-  const dest = customerAddress(order.shippingAddress);
+  const dest = customerAddress(order.shippingAddress, order.user.phone ?? "");
+  const bill = customerAddress(order.billingAddress, order.user.phone ?? "");
   const existing = order.shipments.find(s => s.pickupGroupKey === groupKey && s.provider === "SHIPROCKET");
-  if (existing?.awbCode) return { shipment: existing, duplicate: true };
+  if (existing?.awbCode && existing.shipmentStatus === "PICKUP_SCHEDULED") return { shipment: existing, duplicate: true };
   const auth = await token();
   let providerShipmentId = existing?.providerShipmentId;
   let providerOrderId = existing?.providerOrderId;
@@ -93,11 +94,14 @@ export async function bookShiprocketShipment(orderId: string, groupKey: string, 
       order_id: `${order.orderNumber}-${groupKey === "VAYRO" ? "V" : groupKey.slice(-8)}`,
       order_date: order.placedAt.toISOString().slice(0, 19).replace("T", " "),
       pickup_location: pickup.pickupLocation,
-      billing_customer_name: dest.first, billing_last_name: dest.last,
-      billing_address: dest.address, billing_city: dest.city, billing_pincode: dest.pin,
-      billing_state: dest.state, billing_country: "India",
-      billing_email: order.user.email, billing_phone: buyerPhone,
-      shipping_is_billing: true,
+      billing_customer_name: bill.first, billing_last_name: bill.last,
+      billing_address: bill.address, billing_city: bill.city, billing_pincode: bill.pin,
+      billing_state: bill.state, billing_country: "India",
+      billing_email: order.user.email, billing_phone: bill.phone || buyerPhone,
+      shipping_is_billing: false,
+      shipping_customer_name: dest.first, shipping_last_name: dest.last,
+      shipping_address: dest.address, shipping_city: dest.city, shipping_pincode: dest.pin,
+      shipping_state: dest.state, shipping_country: "India", shipping_email: order.user.email, shipping_phone: buyerPhone,
       order_items: selected.map(i => ({ name: i.productName, sku: i.sku, units: i.qty, selling_price: Number(i.unitPrice), discount: Number(i.discount), tax: Number(i.taxAmount) })),
       payment_method: cod ? "COD" : "Prepaid",
       sub_total: subtotal,
@@ -112,10 +116,15 @@ export async function bookShiprocketShipment(orderId: string, groupKey: string, 
     else await db.shipment.create({ data: { orderId, carrier: "Shiprocket", provider: "SHIPROCKET", providerOrderId, providerShipmentId, courierId, shippingCharge: freight, pickupLocation: pickup.pickupLocation, pickupOwnerName: pickup.name, pickupGroupKey: groupKey, shipmentStatus: "ORDER_CREATED" } });
   }
   if (!courierId) throw new HttpError(502, "Courier selection is missing; retry booking.", "COURIER_ID_MISSING");
-  const assigned = await request("/courier/assign/awb", auth, { shipment_id: providerShipmentId, courier_id: courierId });
-  const awb = str(assigned.response?.data?.awb_code ?? assigned.awb_code);
-  const courierName = str(assigned.response?.data?.courier_name ?? assigned.courier_name) || "Shiprocket courier";
-  if (!awb) throw new HttpError(502, "Courier AWB was not returned. The shipment is saved for retry.", "AWB_NOT_CREATED");
+  let awb = existing?.awbCode ?? "";
+  let courierName = existing?.carrier ?? "Shiprocket courier";
+  if (!awb) {
+    const assigned = await request("/courier/assign/awb", auth, { shipment_id: providerShipmentId, courier_id: courierId });
+    awb = str(assigned.response?.data?.awb_code ?? assigned.awb_code);
+    courierName = str(assigned.response?.data?.courier_name ?? assigned.courier_name) || courierName;
+    if (!awb) throw new HttpError(502, "Courier AWB was not returned. The shipment is saved for retry.", "AWB_NOT_CREATED");
+    await db.shipment.update({ where: { orderId_pickupGroupKey: { orderId, pickupGroupKey: groupKey } }, data: { awbCode: awb, trackingNumber: awb, carrier: courierName, shipmentStatus: "AWB_ASSIGNED" } });
+  }
   await request("/courier/generate/pickup", auth, { shipment_id: [Number(providerShipmentId)] });
   let labelUrl: string | null = null;
   try { const label = await request("/courier/generate/label", auth, { shipment_id: [Number(providerShipmentId)] }); labelUrl = str(label.label_url ?? label.response?.label_url) || null; } catch { /* label can be regenerated from the provider dashboard */ }
