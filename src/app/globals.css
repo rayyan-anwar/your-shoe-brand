@@ -701,3 +701,21 @@ html[data-theme="light"] .preview-thumb{background:#eeece6}
 html[data-theme="light"] .shop-empty{background:#eeece6;color:#35363b}
 html[data-theme="light"] .shop-hero-actions .shop-secondary{color:#514123;border-color:rgba(110,87,48,.35)}
 @media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}
+
+
+/* Editorial horizontal brand showcase with popular model guides. */
+.shop-brand-grid{display:flex;gap:1rem;overflow-x:auto;overflow-y:hidden;padding:.2rem .1rem 1rem;scroll-snap-type:x mandatory;scroll-padding:1rem;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(209,180,119,.55) transparent}
+.shop-brand-tile{display:flex;flex:0 0 clamp(245px,23vw,300px);flex-direction:column;scroll-snap-align:start}
+.shop-brand-photo{aspect-ratio:1.45/1}
+.shop-brand-models{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .85rem 1rem}
+.shop-brand-models-label{flex:0 0 100%;margin:.1rem 0 .15rem;color:#b8a77e;font-size:.55rem;font-weight:800;letter-spacing:.16em}
+.shop-brand-model{display:inline-flex;align-items:center;min-height:26px;padding:.25rem .48rem;border:1px solid rgba(209,180,119,.16);border-radius:5px;background:rgba(209,180,119,.055);color:#d5d2ca;font-size:.61rem;line-height:1.25}
+.shop-brand-note{margin:.35rem 0 0;color:#999da5;font-size:.68rem;line-height:1.6}
+.shop-brand-discovery{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin-top:2rem;padding:1.2rem 1.35rem;border:1px solid rgba(209,180,119,.2);border-radius:12px;background:linear-gradient(110deg,rgba(209,180,119,.09),rgba(20,26,36,.6))}
+.shop-brand-discovery strong{color:#ead7aa;font-size:.9rem}
+.shop-brand-discovery span{flex:1 1 280px;color:#b0b2b8;font-size:.75rem;line-height:1.6}
+.shop-brand-discovery a{color:#e2c98f;font-size:.75rem;font-weight:750;text-decoration:none}
+.shop-brand-group-heading>div{display:grid;gap:.3rem}
+.shop-brand-group-heading .shop-kicker{font-size:.56rem}
+@media(max-width:600px){.shop-brand-tile{flex-basis:78vw;max-width:310px}.shop-brand-grid{gap:.75rem;margin-right:-.2rem;padding-right:.8rem}.shop-brand-model{font-size:.59rem}.shop-brand-discovery{align-items:flex-start;flex-direction:column;padding:1rem}}
+@media(prefers-reduced-motion:reduce){.shop-brand-tile{transition:none}.shop-brand-grid{scroll-behavior:auto}}

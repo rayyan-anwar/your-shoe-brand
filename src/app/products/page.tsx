@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/seo";
 import { categories, listQuery, publicProducts } from "@/lib/services/catalogue";
 
 export const dynamic = "force-dynamic";
-const filtered = (sp: Record<string, string>) => Object.keys(sp).some((k) => ["q", "size", "color", "inStock", "page", "sort", "category", "brand", "material", "productType", "priceMin", "priceMax"].includes(k) && sp[k]);
+const filtered = (sp: Record<string, string>) => Object.keys(sp).some((k) => ["q", "size", "color", "inStock", "page", "sort", "category", "brand", "material", "productType", "priceMin", "priceMax", "sellerId"].includes(k) && sp[k]);
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string>> }): Promise<Metadata> {
@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const p = listQuery.safeParse(sp);
   const q = p.success ? p.data : listQuery.parse({});
-  const [r, cats, brands, sizes, colors, materials, productTypes] = await Promise.all([
+  const [r, cats, brands, sizes, colors, materials, productTypes, sellers] = await Promise.all([
     publicProducts(q),
     categories().catch(() => []),
     db.product.findMany({ where: { status: "PUBLISHED", brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
@@ -29,6 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     db.color.findMany({ orderBy: { name: "asc" }, select: { name: true } }),
     db.product.findMany({ where: { status: "PUBLISHED", material: { not: null } }, select: { material: true }, distinct: ["material"], orderBy: { material: "asc" } }),
     db.product.findMany({ where: { status: "PUBLISHED", productType: { not: null } }, select: { productType: true }, distinct: ["productType"], orderBy: { productType: "asc" } }),
+    db.seller.findMany({ where: { status: "APPROVED", products: { some: { status: "PUBLISHED" } } }, select: { id: true, displayName: true }, orderBy: { displayName: "asc" } }),
   ]);
   return (
     <main className="vayro-catalogue">
@@ -36,6 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <form method="get" className="catalogue-filter" role="search">
         <div className="filter-search"><label htmlFor="q">Search</label><input id="q" name="q" type="search" placeholder="Search shoes, brands or SKU" defaultValue={q.q ?? ""}/></div>
         <div><label htmlFor="brand">Brand</label><select id="brand" name="brand" defaultValue={q.brand ?? ""}><option value="">All brands</option>{brands.map((b) => b.brand && <option key={b.brand} value={b.brand}>{b.brand}</option>)}</select></div>
+        <div><label htmlFor="sellerId">Seller</label><select id="sellerId" name="sellerId" defaultValue={q.sellerId ?? ""}><option value="">All sellers</option>{sellers.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></div>
         <div><label htmlFor="category">Category</label><select id="category" name="category" defaultValue={q.category ?? ""}><option value="">All categories</option>{cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</select></div>
         <div><label htmlFor="size">Size</label><select id="size" name="size" defaultValue={q.size ?? ""}><option value="">Any size</option>{sizes.map((s) => <option key={s.label} value={s.label}>{s.label}</option>)}</select></div>
         <div><label htmlFor="color">Colour</label><select id="color" name="color" defaultValue={q.color ?? ""}><option value="">Any colour</option>{colors.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}</select></div>
@@ -48,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <div className="filter-actions"><button type="submit">Apply filters</button><Link href="/products" className="btn btn-ghost">Clear all</Link></div>
       </form>
       <div className="catalogue-results-bar"><span>{r.total} matching products</span><span>Prices shown where seller has provided an MRP.</span></div>
-      {r.items.length === 0 ? <div className="shop-empty"><span>NO MATCHES FOUND</span><p>Try changing your brand, size or price filters.</p><Link href="/products">Clear filters ↗</Link></div> : <ul className="catalogue-product-grid">{r.items.map((i, n) => (<li key={i.id} className="catalogue-product-card" data-reveal="" style={stagger(n % 6)}>
+      {r.items.length === 0 ? <div className="shop-empty"><span>NO MATCHES FOUND</span><p>Try changing your seller, brand, size or price filters.</p><Link href="/products">Clear filters ↗</Link></div> : <ul className="catalogue-product-grid">{r.items.map((i, n) => (<li key={i.id} className="catalogue-product-card" data-reveal="" style={stagger(n % 6)}>
         <Link href={`/products/${i.slug}`} className="catalogue-product-photo" aria-label={`View ${i.name}`}>{i.image ? <ProductPicture img={i.image} sizes="(min-width: 1100px) 22vw, (min-width: 650px) 33vw, 50vw"/> : <ShoePlaceholder label={i.name + " product image unavailable"}/>}<small>{i.inStock ? "IN STOCK" : "OUT OF STOCK"}</small></Link>
         <div className="catalogue-product-meta"><span>{i.brand || "VAYRO MARKETPLACE"}</span><span>{i.category.name}</span></div>
         <h2><Link href={`/products/${i.slug}`}>{i.name}</Link></h2>

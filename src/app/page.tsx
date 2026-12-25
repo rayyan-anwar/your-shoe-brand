@@ -11,48 +11,48 @@ export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
 
 const brandShowcase = [
-  { name: "Nike", slug: "nike", region: "International" },
-  { name: "Jordan", slug: "jordan", region: "International" },
-  { name: "adidas", slug: "adidas", region: "International" },
-  { name: "PUMA", slug: "puma", region: "International" },
-  { name: "New Balance", slug: "newbalance", region: "International" },
-  { name: "Reebok", slug: "reebok", region: "International" },
-  { name: "ASICS", slug: "asics", region: "International" },
-  { name: "Skechers", slug: "skechers", region: "International" },
-  { name: "Converse", slug: "converse", region: "International" },
-  { name: "Vans", slug: "vans", region: "International" },
-  { name: "Under Armour", slug: "underarmour", region: "International" },
-  { name: "Fila", slug: "fila", region: "International" },
-  { name: "Crocs", slug: "crocs", region: "International" },
-  { name: "Clarks", slug: "clarks", region: "International" },
-  { name: "Timberland", slug: "timberland", region: "International" },
-  { name: "Dr. Martens", slug: "drmartens", region: "International" },
-  { name: "HOKA", slug: "hoka", region: "International" },
-  { name: "Salomon", slug: "salomon", region: "International" },
-  { name: "Mizuno", slug: "mizuno", region: "International" },
-  { name: "Birkenstock", slug: "birkenstock", region: "International" },
-  { name: "Campus", slug: "campus", region: "India" },
-  { name: "Relaxo", slug: "relaxo", region: "India" },
-  { name: "Sparx", slug: "sparx", region: "India" },
-  { name: "Flite", slug: "flite", region: "India" },
-  { name: "Liberty", slug: "liberty", region: "India" },
-  { name: "Red Tape", slug: "redtape", region: "India" },
-  { name: "Woodland", slug: "woodland", region: "India" },
-  { name: "Action", slug: "action", region: "India" },
-  { name: "Paragon", slug: "paragon", region: "India" },
-  { name: "VKC", slug: "vkc", region: "India" },
-  { name: "Khadim's", slug: "khadims", region: "India" },
-  { name: "Lakhani", slug: "lakhani", region: "India" },
-  { name: "Aqualite", slug: "aqualite", region: "India" },
-  { name: "Walkaroo", slug: "walkaroo", region: "India" },
-  { name: "Metro", slug: "metro", region: "India" },
-  { name: "Mochi", slug: "mochi", region: "India" },
-  { name: "Neeman's", slug: "neemans", region: "India" },
-  { name: "Comet", slug: "comet", region: "India" },
-  { name: "Yoho", slug: "yoho", region: "India" },
-  { name: "Plaeto", slug: "plaeto", region: "India" },
-  { name: "Solethreads", slug: "solethreads", region: "India" },
-  { name: "Bacca Bucci", slug: "baccabucci", region: "India" },
+  { name: "Nike", slug: "nike", region: "International", models: ["Air Force 1","Air Max 90","Dunk Low"] },
+  { name: "Jordan", slug: "jordan", region: "International", models: ["Air Jordan 1 Retro","Air Jordan 4","Jordan 1 Low"] },
+  { name: "adidas", slug: "adidas", region: "International", models: ["Samba OG","Superstar","Ultraboost"] },
+  { name: "PUMA", slug: "puma", region: "International", models: ["Suede Classic","RS-X","Speedcat"] },
+  { name: "New Balance", slug: "newbalance", region: "International", models: ["574","990 Series","327"] },
+  { name: "Reebok", slug: "reebok", region: "International", models: ["Club C 85","Classic Leather","Nano"] },
+  { name: "ASICS", slug: "asics", region: "International", models: ["GEL-KAYANO","GEL-NIMBUS","GEL-1130"] },
+  { name: "Skechers", slug: "skechers", region: "International", models: ["GO WALK","D'Lites","Arch Fit"] },
+  { name: "Converse", slug: "converse", region: "International", models: ["Chuck Taylor All Star","Chuck 70","One Star"] },
+  { name: "Vans", slug: "vans", region: "International", models: ["Old Skool","Authentic","Sk8-Hi"] },
+  { name: "Under Armour", slug: "underarmour", region: "International", models: ["Curry","HOVR Phantom","Charged Assert"] },
+  { name: "Fila", slug: "fila", region: "International", models: ["Disruptor II","Ray Tracer","Original Fitness"] },
+  { name: "Crocs", slug: "crocs", region: "International", models: ["Classic Clog","Echo Clog","Brooklyn Sandal"] },
+  { name: "Clarks", slug: "clarks", region: "International", models: ["Desert Boot","Wallabee","Unstructured"] },
+  { name: "Timberland", slug: "timberland", region: "International", models: ["6-Inch Premium Boot","Euro Hiker","Bradstreet"] },
+  { name: "Dr. Martens", slug: "drmartens", region: "International", models: ["1460 Boot","1461 Shoe","Jadon Boot"] },
+  { name: "HOKA", slug: "hoka", region: "International", models: ["Clifton","Bondi","Speedgoat"] },
+  { name: "Salomon", slug: "salomon", region: "International", models: ["XT-6","Speedcross","ACS Pro"] },
+  { name: "Mizuno", slug: "mizuno", region: "International", models: ["Wave Rider","Wave Prophecy","Morelia"] },
+  { name: "Birkenstock", slug: "birkenstock", region: "International", models: ["Arizona","Boston","Gizeh"] },
+  { name: "Campus", slug: "campus", region: "India", models: ["OXYFIT","Nitro","Camp-Force"] },
+  { name: "Relaxo", slug: "relaxo", region: "India", models: ["Bahamas","Hawaii","Casual Sandals"] },
+  { name: "Sparx", slug: "sparx", region: "India", models: ["SM-661","SM-680","Sports Sandals"] },
+  { name: "Flite", slug: "flite", region: "India", models: ["Flip-Flops","Everyday Slides","Casual Sandals"] },
+  { name: "Liberty", slug: "liberty", region: "India", models: ["Force 10","Prefect","Leap"] },
+  { name: "Red Tape", slug: "redtape", region: "India", models: ["Athleisure Sneakers","Casual Lace-Ups","Running Shoes"] },
+  { name: "Woodland", slug: "woodland", region: "India", models: ["G 407","Euro Trek","Adventure Boots"] },
+  { name: "Action", slug: "action", region: "India", models: ["School Time","Campus Sports","Casual Sneakers"] },
+  { name: "Paragon", slug: "paragon", region: "India", models: ["PUK Sandals","Everyday Slippers","Casual Sandals"] },
+  { name: "VKC", slug: "vkc", region: "India", models: ["Pride Sandals","Casual Slides","Formal Footwear"] },
+  { name: "Khadim's", slug: "khadims", region: "India", models: ["British Walkers","Lazard","School Shoes"] },
+  { name: "Lakhani", slug: "lakhani", region: "India", models: ["Sports Shoes","Casual Sneakers","School Shoes"] },
+  { name: "Aqualite", slug: "aqualite", region: "India", models: ["Floaters","Sports Sandals","Everyday Slippers"] },
+  { name: "Walkaroo", slug: "walkaroo", region: "India", models: ["Wario","Casual Sandals","Sports Slides"] },
+  { name: "Metro", slug: "metro", region: "India", models: ["Formal Collection","Everyday Comfort","Party Wear"] },
+  { name: "Mochi", slug: "mochi", region: "India", models: ["Casual Sneakers","Formal Lace-Ups","Everyday Loafers"] },
+  { name: "Neeman's", slug: "neemans", region: "India", models: ["Everyday Sneakers","Wool Joggers","Daily Wear"] },
+  { name: "Comet", slug: "comet", region: "India", models: ["OG Sneakers","X Lows","Comet 2.0"] },
+  { name: "Yoho", slug: "yoho", region: "India", models: ["Everyday Slides","Comfort Sandals","Casual Sneakers"] },
+  { name: "Plaeto", slug: "plaeto", region: "India", models: ["Play Shoes","Everyday Sneakers","Kids Collection"] },
+  { name: "Solethreads", slug: "solethreads", region: "India", models: ["Flip-Flops","Slides","Clogs"] },
+  { name: "Bacca Bucci", slug: "baccabucci", region: "India", models: ["High-Tops","Chunky Sneakers","Casual Boots"] },
 ];
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
@@ -109,7 +109,19 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="shop-brand-section" aria-label="International and Indian footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Discover footwear <em>brands</em></h2><p>Visual brand shelves, with product photography shown only when a matching published catalogue item exists.</p></div>{(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}><div className="shop-brand-group-heading"><h3>{region === "India" ? "Indian footwear labels" : "International footwear labels"}</h3><span>{brandShowcase.filter((brand) => brand.region === region).length} brands</span></div><div className="shop-brand-grid">{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"}><div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 45vw"/> : <ShoePlaceholder label={brand.name + " shoe photo not yet available"}/>}<span className="shop-brand-photo-count">{match ? "VIEW COLLECTION" : "PHOTOS AWAITING LISTINGS"}</span></div><div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div></Link>; })}</div></div>)}</section>
+      <section className="shop-brand-section" aria-label="International and Indian footwear brands">
+        <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
+        {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
+          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{brandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
+          <div className="shop-brand-grid" role="list" aria-label={region + " brand slider"}>{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
+            <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{match ? "SHOP LIVE COLLECTION" : "POPULAR MODELS GUIDE"}</span></div>
+            <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
+            <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>
+          </Link>; })}</div>
+          <p className="shop-brand-note">Model names are discovery guides. Live product availability and images appear when sellers publish verified listings on VAYRO.</p>
+        </div>)}
+        <div className="shop-brand-discovery"><strong>Not limited to these labels.</strong><span>VAYRO is an open footwear marketplace. Explore all listed brands, new sellers and independent footwear collections.</span><Link href="/products">Explore the complete marketplace ↗</Link></div>
+      </section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
         <div><b>01</b><span><strong>More to discover</strong><small>Styles across categories</small></span></div>
