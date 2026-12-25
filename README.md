@@ -74,3 +74,7 @@ Still not built: multi-vendor seller onboarding and tenant isolation, brand and 
 
 ## Review before production
 GST rates per product, intra/inter-state logic, shipping GST rate, state-code table and invoice layout are drafts that need review by your tax adviser. Invoices carry a DRAFT notice until `invoiceDraft` is set to false.
+
+
+## Automated brand discovery (foundation)
+VAYRO now has a documented discovery pipeline and database entities for configured sources, brand candidates, product candidates, image-rights evidence and auditable sync runs. Candidates are deliberately isolated from the live catalogue: discovery never creates public products, inventory, seller authorization or pricing. Sources remain disabled until configured and reviewed. See [Automated Brand Discovery](docs/VAYRO-AUTOMATED-BRAND-DISCOVERY.md). This is the database/documentation foundation; source adapters, owner review screens, scheduled execution and explicit import actions are subsequent implementation stages.
