@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
-import { money, when } from "@/lib/format";
+import { inr, when } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export default async function SellerDashboard() {
       <article className="card"><p className="mute">Low stock products</p><h2>{lowStock.length}</h2></article>
       <article className="card"><p className="mute">Commission rate</p><h2>{(seller.commissionBps / 100).toFixed(2)}%</h2></article>
     </section>
-    <section className="section"><h2>Recent seller orders</h2>{seller.sellerOrders.length ? <div className="table-wrap"><table><thead><tr><th>Order</th><th>Order status</th><th>Seller status</th><th>Seller payable</th><th>Created</th></tr></thead><tbody>{seller.sellerOrders.map((o) => <tr key={o.id}><td>{o.order.orderNumber}</td><td>{o.order.status}</td><td>{o.status}</td><td>{money(o.sellerPayable.toString())}</td><td>{when(o.createdAt)}</td></tr>)}</tbody></table></div> : <p>No seller orders yet.</p>}</section>
+    <section className="section"><h2>Recent seller orders</h2>{seller.sellerOrders.length ? <div className="table-wrap"><table><thead><tr><th>Order</th><th>Order status</th><th>Seller status</th><th>Seller payable</th><th>Created</th></tr></thead><tbody>{seller.sellerOrders.map((o) => <tr key={o.id}><td>{o.order.orderNumber}</td><td>{o.order.status}</td><td>{o.status}</td><td>{inr(o.sellerPayable.toString())}</td><td>{when(o.createdAt)}</td></tr>)}</tbody></table></div> : <p>No seller orders yet.</p>}</section>
     <section className="section"><h2>Low stock and product watch</h2>{seller.products.length ? <div className="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Available pairs</th><th>Stock status</th></tr></thead><tbody>{seller.products.map((p) => { const available = p.variants.reduce((n, v) => n + Math.max(v.onHand - v.reserved, 0), 0); return <tr key={p.id}><td>{p.name}</td><td>{p.sku}</td><td>{available}</td><td>{available <= 3 ? "Low stock" : "Healthy"}</td></tr>; })}</tbody></table></div> : <p>No published products assigned to this seller yet.</p>}</section>
     <p className="mute">Payout initiation, product editing and order status changes remain restricted to verified seller operations and are not exposed in this read-only workspace.</p>
   </main>;
