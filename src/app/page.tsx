@@ -68,7 +68,8 @@ export default async function Home() {
   let products: Awaited<ReturnType<typeof publicProducts>>["items"] = [];
   let brandProducts: { brand: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
-  let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;\n  let discoveredBrands: { name: string; slug: string; region: string; models: string[] }[] = [];
+  let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
+  let discoveredBrands: { name: string; slug: string; region: string; models: string[] }[] = [];
   try {
     [cats, biz] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
@@ -81,7 +82,8 @@ export default async function Home() {
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
-  const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];\n  const categoryNames = cats.length ? cats : [
+  const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];
+  const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
   ];
