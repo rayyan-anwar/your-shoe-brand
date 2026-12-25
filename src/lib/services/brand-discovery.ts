@@ -85,7 +85,9 @@ export async function runDiscovery(sourceId?: string) {
   for (const source of sources) {
     const run = await db.catalogueDiscoveryRun.create({ data: { sourceId: source.id } });
     try {
-      const sourceConfig = source.config && typeof source.config === "object" && !Array.isArray(source.config) ? source.config as Record<string, unknown> : {};\n      const wikidataOffset = Number.isSafeInteger(sourceConfig.offset) && Number(sourceConfig.offset) >= 0 ? Number(sourceConfig.offset) : 0;\n      const entries = source.sourceType === "WIKIDATA" ? await readWikidata(wikidataOffset) : await readFeed(source.baseUrl);
+      const sourceConfig = source.config && typeof source.config === "object" && !Array.isArray(source.config) ? source.config as Record<string, unknown> : {};
+      const wikidataOffset = Number.isSafeInteger(sourceConfig.offset) && Number(sourceConfig.offset) >= 0 ? Number(sourceConfig.offset) : 0;
+      const entries = source.sourceType === "WIKIDATA" ? await readWikidata(wikidataOffset) : await readFeed(source.baseUrl);
       let brandsFound = 0, productsFound = 0;
       if (source.sourceType === "BRAND_DIRECTORY" || source.sourceType === "WIKIDATA") {
         for (const entry of entries) {
