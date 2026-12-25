@@ -66,13 +66,17 @@ const quickLinks = [
 export default async function Home() {
   let cats: { slug: string; name: string }[] = [];
   let products: Awaited<ReturnType<typeof publicProducts>>["items"] = [];
+  let brandProducts: { brand: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
   try {
     [cats, biz] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
     ]);
-    products = (await publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" }))).items;
+    [products, brandProducts] = await Promise.all([
+      publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
+      db.product.findMany({ where: { status: "PUBLISHED", brand: { in: brandShowcase.map((b) => b.name) } }, select: { brand: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ brand: r.brand, image: r.images[0] ?? null }))),
+    ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
   const categoryNames = cats.length ? cats : [
@@ -103,7 +107,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="shop-brand-section" aria-label="International and Indian footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Shop by <em>brand</em></h2><p>Explore international labels and footwear brands from India. Product results appear when approved catalogue listings are available.</p></div>{(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3><div className="shop-brand-grid">{brandShowcase.filter((brand) => brand.region === region).map((brand) => <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Shop " + brand.name + " footwear"}><span>{brand.name}</span></Link>)}</div></div>)}</section>
+      <section className="shop-brand-section" aria-label="International and Indian footwear brands"><div className="shop-brand-heading"><span className="shop-kicker">EXPLORE THE LABELS</span><h2>Discover footwear <em>brands</em></h2><p>Visual brand shelves, with product photography shown only when a matching published catalogue item exists.</p></div>{(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}><div className="shop-brand-group-heading"><h3>{region === "India" ? "Indian footwear labels" : "International footwear labels"}</h3><span>{brandShowcase.filter((brand) => brand.region === region).length} brands</span></div><div className="shop-brand-grid">{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"}><div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 45vw"/> : <ShoePlaceholder label={brand.name + " shoe photo not yet available"}/>}<span className="shop-brand-photo-count">{match ? "VIEW COLLECTION" : "PHOTOS AWAITING LISTINGS"}</span></div><div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div></Link>; })}</div></div>)}</section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
         <div><b>01</b><span><strong>More to discover</strong><small>Styles across categories</small></span></div>
