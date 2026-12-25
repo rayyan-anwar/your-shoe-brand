@@ -63,7 +63,7 @@ export default async function Home() {
       </section>
 
       <section className="shop-section">
-        <div className="shop-section-heading"><div><span className="shop-kicker">BROWSE THE EDIT</span><h2>Shop by <em>category</em></h2></div><Link href="/categories">Explore all categories ↗</Link></div>
+        <div className="shop-section-heading"><div><span className="shop-kicker">BROWSE THE EDIT</span><h2>Shop by <em>category</em></h2></div><Link href="/products">Browse all footwear ↗</Link></div>
         <div className="shop-category-grid">
           {categoryNames.slice(0, 8).map((cat, i) => <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>)}
         </div>
