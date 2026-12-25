@@ -95,6 +95,48 @@ enum AddressType {
   BILLING
   SHIPPING
 }
+enum SellerType {
+  FIRST_PARTY
+  THIRD_PARTY
+}
+enum SellerStatus {
+  PENDING
+  NEEDS_INFO
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+enum SellerOrderStatus {
+  PENDING
+  ACCEPTED
+  PROCESSING
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  PICKUP_SCHEDULED
+  RECEIVED
+  REFUND_PENDING
+  REFUNDED
+  CLOSED
+}
+enum SettlementStatus {
+  PENDING
+  ON_HOLD
+  PROCESSING
+  PAID
+  FAILED
+}
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
 
 model User {
   id              String    @id @default(cuid())
@@ -521,6 +563,141 @@ model Shipment {
   shippedAt      DateTime?
   deliveredAt    DateTime?
   notes          String?
+}
+
+
+model Seller {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  type           SellerType   @default(THIRD_PARTY)
+  status         SellerStatus @default(PENDING)
+  legalName      String
+  displayName    String
+  email          String
+  phone          String
+  gstin          String?
+  pan            String?
+  address        Json
+  stateCode      String?
+  bankAccountRef String?      // provider token/reference only; never store raw bank credentials here
+  ownerUserId    String?      @unique
+  owner           User?       @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  commissionBps  Int          @default(1000)
+  approvedAt     DateTime?
+  suspendedAt    DateTime?
+  products       Product[]
+  sellerOrders   SellerOrder[]
+  settlements    Settlement[]
+  returns        ReturnRequest[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  @@index([status, type])
+  @@index([email])
+}
+
+model SellerOrder {
+  id              String           @id @default(cuid())
+  orderId         String
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sellerId        String
+  seller          Seller            @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  status          SellerOrderStatus @default(PENDING)
+  subtotal        Decimal           @db.Decimal(12, 2)
+  taxTotal        Decimal           @db.Decimal(12, 2)
+  shippingTotal   Decimal           @db.Decimal(12, 2) @default(0)
+  commissionBps   Int
+  commissionTotal Decimal           @db.Decimal(12, 2)
+  sellerPayable   Decimal           @db.Decimal(12, 2)
+  currency        String            @default("INR")
+  acceptedAt      DateTime?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  items           OrderItem[]
+  shipments       Shipment[]
+  settlementLines SettlementLine[]
+  returns         ReturnRequest[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  @@unique([orderId, sellerId])
+  @@index([sellerId, status, createdAt])
+}
+
+model ReturnRequest {
+  id             String       @id @default(cuid())
+  reference      String       @unique
+  orderId        String
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  sellerId       String
+  seller         Seller       @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  sellerOrderId  String?
+  sellerOrder    SellerOrder? @relation(fields: [sellerOrderId], references: [id], onDelete: SetNull)
+  orderItemId    String
+  orderItem      OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  qty            Int
+  reason         String
+  details        String?
+  status         ReturnStatus @default(REQUESTED)
+  requestedAt    DateTime     @default(now())
+  resolvedAt     DateTime?
+  refund         Refund?
+  @@index([sellerId, status, requestedAt])
+  @@index([userId, requestedAt])
+}
+
+model Refund {
+  id              String       @id @default(cuid())
+  orderId         String
+  order            Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  paymentId       String?
+  payment          Payment?     @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  returnRequestId String?      @unique
+  returnRequest   ReturnRequest? @relation(fields: [returnRequestId], references: [id], onDelete: SetNull)
+  amount          Decimal      @db.Decimal(12, 2)
+  currency        String       @default("INR")
+  status          RefundStatus @default(PENDING)
+  providerRef     String?      @unique
+  reason          String
+  processedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  @@index([orderId, status])
+}
+
+model Settlement {
+  id            String           @id @default(cuid())
+  reference     String           @unique
+  sellerId      String
+  seller        Seller           @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  status        SettlementStatus @default(PENDING)
+  grossAmount   Decimal          @db.Decimal(12, 2)
+  commission    Decimal          @db.Decimal(12, 2)
+  refundAmount  Decimal          @db.Decimal(12, 2) @default(0)
+  reserveAmount Decimal          @db.Decimal(12, 2) @default(0)
+  netAmount     Decimal          @db.Decimal(12, 2)
+  currency      String           @default("INR")
+  periodStart   DateTime
+  periodEnd     DateTime
+  providerRef   String?
+  failureReason String?
+  paidAt        DateTime?
+  lines         SettlementLine[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  @@index([sellerId, status, createdAt])
+}
+
+model SettlementLine {
+  id            String      @id @default(cuid())
+  settlementId  String
+  settlement    Settlement  @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  sellerOrderId String
+  sellerOrder   SellerOrder @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+  grossAmount   Decimal     @db.Decimal(12, 2)
+  commission    Decimal     @db.Decimal(12, 2)
+  refundAmount  Decimal     @db.Decimal(12, 2) @default(0)
+  netAmount     Decimal     @db.Decimal(12, 2)
+  @@unique([settlementId, sellerOrderId])
 }
 
 model ContactEnquiry {
