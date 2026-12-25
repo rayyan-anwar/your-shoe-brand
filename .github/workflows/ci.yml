@@ -38,7 +38,7 @@ jobs:
       NEXT_PUBLIC_SITE_URL: https://www.example.com
       NEXT_PUBLIC_GA_MEASUREMENT_ID: G-TEST123456
       NEXT_TELEMETRY_DISABLED: "1"
-      STORAGE_DIR: ${{ runner.temp }}/storage
+      STORAGE_DIR: /tmp/shoe-storage
       FIRST_ADMIN_SETUP_TOKEN: ci-setup-token-0123456789
       RAZORPAY_KEY_ID: rzp_test_abc123
       RAZORPAY_KEY_SECRET: key_secret_xyz
