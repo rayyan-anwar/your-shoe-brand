@@ -153,6 +153,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Timberland Premium 6-Inch black leather boot, official product image",
     source: "Timberland official product page",
   },
+  hoka: {
+    url: "https://in.hoka.com/cdn/shop/files/1176573-WWH_1.png?v=1783670763&width=1200",
+    alt: "Hoka Clifton 11 white women's road running shoe, official product image",
+    source: "Hoka India official product page",
+  },
   liberty: {
     url: "https://www.libertyshoesonline.com/cdn/shop/files/5824015100_1.jpg?v=1721759627&width=1090",
     alt: "Liberty Force 10 black sports lacing shoe, official product image",
@@ -236,7 +241,7 @@ const officialBrandLinks: Record<string, string> = {
   asics: "https://www.asics.com/in/en-in/", skechers: "https://www.skechers.in/", converse: "https://converse.in/",
   vans: "https://www.vans.com/", underarmour: "https://www.underarmour.com/en-in/", fila: "https://www.fila.com/",
   crocs: "https://www.crocs.in/", clarks: "https://www.clarks.in/", drmartens: "https://www.drmartens.com/",
-  hoka: "https://www.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
+  hoka: "https://in.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
   birkenstock: "https://www.birkenstock.com/", campus: "https://www.campusshoes.com/", relaxo: "https://relaxofootwear.com/",
   redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", metro: "https://www.metroshoes.com/",
   neemans: "https://neemans.com/", comet: "https://comet.com/", walkaroo: "https://www.walkaroo.in/",
