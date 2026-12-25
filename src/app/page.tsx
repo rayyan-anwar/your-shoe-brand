@@ -93,6 +93,11 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Metro Men beige casual sneakers, official product image",
     source: "Metro Shoes official product page",
   },
+  redtape: {
+    url: "https://redtape.com/cdn/shop/files/RSL1330_1_8668051c-f6c5-4f37-94bc-46cd62efdfae.jpg?v=1760004106&width=1200",
+    alt: "Red Tape men's grey casual sneaker, official product image",
+    source: "Red Tape official product page",
+  },
   sparx: {
     url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
     alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
