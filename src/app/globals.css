@@ -642,3 +642,62 @@ footer{border-top-color:rgba(209,180,119,.18)}
 .shop-category-image .shoe-image-placeholder svg{width:100%;height:100%;max-height:190px;object-fit:contain}
 .shop-category-tile strong,.shop-category-tile .tile-number,.shop-category-tile .tile-arrow{position:relative;z-index:1}
 @media(max-width:600px){.shop-category-tile{min-height:190px}.shop-category-image{width:90%;opacity:.82}.shop-category-image .shoe-image-placeholder svg{max-height:150px}}
+
+
+/* Persistent accessible VAYRO theme switch. */
+.theme-toggle{display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:0 .8rem;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-2);color:var(--ink);font:600 .72rem var(--font-sans);white-space:nowrap;box-shadow:none}
+.theme-toggle::after{display:none}
+.theme-toggle>span:first-child{font-size:1rem;color:var(--accent)}
+.theme-toggle:hover{transform:translateY(-1px);border-color:var(--accent)}
+@media(max-width:600px){.theme-toggle{min-height:32px;padding:0 .55rem}.theme-toggle-label{display:none}}
+/* Explicit light palette overrides the dark-first VAYRO art direction without changing layout. */
+html[data-theme="light"]{color-scheme:light;background:#f6f4ef}
+html[data-theme="light"] body{background:radial-gradient(ellipse at 50% -24rem,rgba(158,125,65,.10),transparent 58%),#f6f4ef;color:#202127}
+html[data-theme="light"] .site-header{background:rgba(250,249,246,.9);border-bottom-color:rgba(110,87,48,.2)}
+html[data-theme="light"] .site-header .brand{color:#202127}
+html[data-theme="light"] .site-header nav a,html[data-theme="light"] .shop-header-actions a{color:#35363b}
+html[data-theme="light"] .shop-header-sub{background:#eeece6;border-color:rgba(110,87,48,.16)}
+html[data-theme="light"] .shop-header-sub nav a,html[data-theme="light"] .shop-delivery{color:#35363b}
+html[data-theme="light"] .theme-toggle{background:#fff;color:#292a30;border-color:rgba(90,75,48,.25)}
+html[data-theme="light"] .vayro-shop{color:#202127}
+html[data-theme="light"] .shop-promo{background:#e9e4d9;color:#4a4438;border-color:rgba(110,87,48,.16)}
+html[data-theme="light"] .shop-categories a{color:#47443e}
+html[data-theme="light"] .shop-hero{background:linear-gradient(125deg,#fffefa,#eeece5);border-color:rgba(110,87,48,.16)}
+html[data-theme="light"] .shop-hero h1,html[data-theme="light"] .shop-section-heading h2,html[data-theme="light"] .shop-brand-heading h2,html[data-theme="light"] .shop-wholesale h2,html[data-theme="light"] .shop-bottom-links h2{color:#202127}
+html[data-theme="light"] .shop-hero-copy p,html[data-theme="light"] .shop-brand-heading p,html[data-theme="light"] .shop-section-heading p{color:#62636a}
+html[data-theme="light"] .shop-hero-visual{background:radial-gradient(ellipse at 50% 50%,#e6d9bb,#d8d2c6 65%,#c8c4bb)}
+html[data-theme="light"] .shop-visual-label,html[data-theme="light"] .shop-visual-caption{color:#48443b}
+html[data-theme="light"] .shop-benefits{background:#eeece6;border-color:rgba(110,87,48,.16)}
+html[data-theme="light"] .shop-benefits strong{color:#292a30}
+html[data-theme="light"] .shop-benefits small{color:#66666b}
+html[data-theme="light"] .shop-brand-tile{background:linear-gradient(155deg,#fff,#eeece6);border-color:rgba(110,87,48,.2)}
+html[data-theme="light"] .shop-brand-name{color:#28292e}
+html[data-theme="light"] .shop-brand-photo{background:radial-gradient(ellipse at 50% 48%,rgba(177,145,85,.17),transparent 65%),#e9e6de}
+html[data-theme="light"] .shop-brand-photo .shoe-image-placeholder{background:radial-gradient(ellipse at 50% 55%,rgba(177,145,85,.17),transparent 65%),linear-gradient(145deg,#f6f3eb,#e4e0d5)}
+html[data-theme="light"] .shop-brand-photo-count{background:rgba(255,255,255,.88);color:#62502d;border-color:rgba(110,87,48,.2)}
+html[data-theme="light"] .shop-brand-logo{background:#f0e9da;color:#70582b;border-color:rgba(110,87,48,.3)}
+html[data-theme="light"] .shop-category-tile{background-color:#e8e5dd;border-color:rgba(110,87,48,.18)}
+html[data-theme="light"] .shop-category-tile strong,html[data-theme="light"] .shop-category-tile .tile-number{color:#28292e}
+html[data-theme="light"] .shop-category-image .shoe-image-placeholder{background:transparent}
+html[data-theme="light"] .shop-product-card{background:#fff;border-color:rgba(110,87,48,.18)}
+html[data-theme="light"] .shop-product-card h3 a,html[data-theme="light"] .shop-product-info,html[data-theme="light"] .shop-product-bottom{color:#35363b}
+html[data-theme="light"] .shop-product-photo{background:#eeece6}
+html[data-theme="light"] .shop-wholesale{background:linear-gradient(125deg,#ece7dc,#fff);border-color:rgba(110,87,48,.18)}
+html[data-theme="light"] .shop-wholesale p{color:#62636a}
+html[data-theme="light"] .shop-bottom-links{border-color:rgba(110,87,48,.2)}
+html[data-theme="light"] .shop-bottom-links a{color:#5e4a27}
+html[data-theme="light"] .vayro-footer{background:#e8e5dd;color:#55565c;border-color:rgba(110,87,48,.2)}
+html[data-theme="light"] .vayro-footer-brand strong,html[data-theme="light"] .vayro-footer-top>div>b{color:#6e5426}
+html[data-theme="light"] .vayro-footer-brand>span,html[data-theme="light"] .vayro-footer-brand p,html[data-theme="light"] .vayro-footer-note{color:#66666b}
+html[data-theme="light"] .vayro-footer-top a{color:#46474d}
+html[data-theme="light"] .vayro-page-shell>main:not(.vayro-shop)>h1{color:#222329}
+html[data-theme="light"] .vayro-page-shell>main:not(.vayro-shop)>.lead{color:#62636a}
+html[data-theme="light"] .vayro-page-shell>main:not(.vayro-shop) form:not(.shop-search){background:linear-gradient(150deg,#fff,#eeece6);border-color:rgba(110,87,48,.2)}
+html[data-theme="light"] .vayro-page-shell>main:not(.vayro-shop) .grid>.card,html[data-theme="light"] .vayro-page-shell>main:not(.vayro-shop) .grid>li.card{background:linear-gradient(155deg,#fff,#eeece6);border-color:rgba(110,87,48,.2);color:#292a30}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff;color:#202127;border-color:rgba(70,65,55,.3)}
+html[data-theme="light"] .product-preview-stage{background:radial-gradient(ellipse at 50% 48%,rgba(177,145,85,.17),transparent 65%),linear-gradient(145deg,#f2efe7,#e2ded3)}
+html[data-theme="light"] .preview-arrow,html[data-theme="light"] .preview-zoom-trigger{background:rgba(255,255,255,.9);color:#514123;border-color:rgba(110,87,48,.3)}
+html[data-theme="light"] .preview-thumb{background:#eeece6}
+html[data-theme="light"] .shop-empty{background:#eeece6;color:#35363b}
+html[data-theme="light"] .shop-hero-actions .shop-secondary{color:#514123;border-color:rgba(110,87,48,.35)}
+@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}
