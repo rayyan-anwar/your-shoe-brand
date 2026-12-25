@@ -74,7 +74,7 @@ export default async function Home() {
     [cats, biz, discoveredBrands] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
-      db.brandDiscoveryCandidate.findMany({ where: { status: "VERIFIED" }, select: { name: true, countryCode: true }, orderBy: { name: "asc" }, take: 100 }).then((rows) => rows.map((b) => ({ name: b.name, slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), region: b.countryCode === "IN" ? "India" : "International", models: [] }))),
+      db.brandDiscoveryCandidate.findMany({ where: { status: "VERIFIED", countryCode: { not: null } }, select: { name: true, countryCode: true }, orderBy: { name: "asc" }, take: 100 }).then((rows) => rows.map((b) => ({ name: b.name, slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), region: b.countryCode === "IN" ? "India" : "International", models: [] }))),
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
