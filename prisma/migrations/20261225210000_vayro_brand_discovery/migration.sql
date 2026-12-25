@@ -65,6 +65,7 @@ CREATE TABLE "ProductDiscoveryCandidate" (
   "discoveredAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "reviewedAt" TIMESTAMP(3),
   "reviewedById" TEXT,
+  "reviewNotes" TEXT,
   "importedProductId" TEXT,
   CONSTRAINT "ProductDiscoveryCandidate_brandCandidateId_fkey" FOREIGN KEY ("brandCandidateId") REFERENCES "BrandDiscoveryCandidate"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
