@@ -13,6 +13,7 @@ import SaveButton from "@/components/SaveButton";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import RecentlyViewed from "@/components/RecentlyViewed";
+import StickyProductBar from "@/components/StickyProductBar";
 export const revalidate = 300;
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 async function load(slug: string) { try { return await publicProduct(slug); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; } }
@@ -26,6 +27,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <ProductLivePreview images={p.images} name={p.name} />
     <div className="card" style={{ marginTop: "1.5rem" }}><h2 style={{ fontSize: "1.3rem" }}>Wholesale pricing</h2><p className="mute">Shown to approved distributors after sign-in.</p><div className="actions"><Link className="btn" href="/login">Sign in</Link><Link className="btn btn-ghost" href="/become-a-distributor">Become a Distributor</Link><Link className="btn btn-ghost" href={`/contact?type=Wholesale+Pricing&subject=${encodeURIComponent(p.sku)}`}>Request Bulk Pricing</Link></div></div>
     {related.length > 0 && <section className="section"><h2 style={{ fontSize: "1.5rem" }}>Related products</h2><ul className="grid">{related.map((r) => <li key={r.id} className="card lift">{r.image && <ProductPicture img={r.image} sizes="(min-width: 900px) 240px, 50vw" />}<h3><Link className="link-u" href={`/products/${r.slug}`}>{r.name}</Link></h3><p className="mute" style={{ margin: 0 }}>SKU {r.sku}</p></li>)}</ul></section>}
+    <StickyProductBar name={p.name} sku={p.sku} price={money(p.srp)} contactHref={`/contact?type=Wholesale+Pricing&subject=${encodeURIComponent(p.sku)}`} />
     <RecentlyViewed current={{ slug: p.slug, name: p.name, brand: p.brand }} />
     <JsonLd data={productLd({ name: p.name, description: p.description, sku: p.sku, slug: p.slug, brand: p.brand, category: p.category.name, images: p.images.map((i) => i.url) })} />
     <Track event="view_item" params={{ items: [{ item_id: p.sku, item_name: p.name, item_category: p.category.name }] }} /></main>);
