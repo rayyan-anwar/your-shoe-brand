@@ -326,19 +326,19 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="shop-brand-section" aria-label="International and Indian footwear brands">
-        <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
-        {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
-          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span><b data-count-up={allBrandShowcase.filter((brand) => brand.region === region).length} data-count-suffix=" featured labels">{allBrandShowcase.filter((brand) => brand.region === region).length} featured labels</b></span></div>
-          <BrandCarousel label={region + " footwear brands"}>{allBrandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <div key={brand.slug} className="shop-brand-tile" role="listitem">
-            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO SELLER PRODUCT PHOTO" : "PRODUCT PHOTO AWAITING VERIFIED SOURCE"}</span></div>
+      <section className="shop-brand-section" aria-label="All footwear brands">
+        <div className="shop-brand-heading"><span className="shop-kicker">THE VAYRO BRAND WALL</span><h2>Every footwear name. <em>One showcase.</em></h2><p>Explore established international labels, Indian footwear brands and verified new additions. Every brand gets its own product-led spotlight on VAYRO.</p></div>
+        <div className="shop-brand-group">
+          <div className="shop-brand-group-heading"><div><span className="shop-kicker">SCROLL, HOVER & DISCOVER</span><h3>Brands on VAYRO</h3></div><span><b data-count-up={allBrandShowcase.length} data-count-suffix=" footwear brands">{allBrandShowcase.length} footwear brands</b></span></div>
+          <BrandCarousel label="All footwear brands">{allBrandShowcase.map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <article key={brand.slug} className="shop-brand-tile" role="listitem">
+            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO SELLER PRODUCT PHOTO" : "PRODUCT PHOTO AWAITING VERIFIED SOURCE"}</span><span className="shop-brand-region">{brand.region === "India" ? "INDIAN BRAND" : "INTERNATIONAL BRAND"}</span></div>
             <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
             <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>{officialBrandLinks[brand.slug] && <a className="shop-brand-official-link" href={officialBrandLinks[brand.slug]} target="_blank" rel="noopener noreferrer">Visit official collection ↗</a>}
-          <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Shop on VAYRO ↗</Link>
-          </div>; })}</BrandCarousel>
-          <p className="shop-brand-note">Model names are discovery guides. Live product availability and images appear when sellers publish verified listings on VAYRO.</p>
-        </div>)}
-        <div className="shop-brand-discovery"><strong>Not limited to these labels.</strong><span>VAYRO is an open footwear marketplace. Explore all listed brands, new sellers and independent footwear collections.</span><Link href="/products">Explore the complete marketplace ↗</Link></div>
+            <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Shop on VAYRO ↗</Link>
+          </article>; })}</BrandCarousel>
+          <p className="shop-brand-note">Brand names and product images are shown for discovery. Official product images are identified by source; seller listings appear when approved products are published.</p>
+        </div>
+        <div className="shop-brand-discovery shop-brand-invitation"><strong>Your brand deserves this spotlight.</strong><span>Join VAYRO as a brand or approved seller. Get a dedicated brand card, product showcase and a place in this rolling footwear collection after verification.</span><Link href="/become-a-distributor">Bring your brand to VAYRO ↗</Link></div>
       </section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
