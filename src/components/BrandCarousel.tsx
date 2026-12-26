@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export default function BrandCarousel({ children, label }: { children: ReactNode; label: string }) {
   const track = useRef<HTMLDivElement>(null);
-  const move = (direction: -1 | 1) => {
+  useEffect(() => {\n    const node = track.current;\n    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;\n    let timer: ReturnType<typeof setInterval> | undefined;\n    const start = () => { if (timer) clearInterval(timer); timer = setInterval(() => {\n      if (node.matches(":hover") || node.contains(document.activeElement)) return;\n      const card = node.querySelector<HTMLElement>(".shop-brand-tile");\n      const step = card ? card.offsetWidth + 16 : node.clientWidth * 0.8;\n      const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 8;\n      node.scrollTo({ left: atEnd ? 0 : node.scrollLeft + step, behavior: "smooth" });\n    }, 3200); };\n    start();\n    return () => { if (timer) clearInterval(timer); };\n  }, []);\n\n  const move = (direction: -1 | 1) => {
     const node = track.current;
     if (!node) return;
     const card = node.querySelector<HTMLElement>(".shop-brand-tile");
