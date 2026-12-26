@@ -16,7 +16,7 @@ export default function MotionInit() {
     });
 
     const countTargets = [...document.querySelectorAll<HTMLElement>("[data-count-up]")];
-    const countIO = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    const countIO = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       const el = entry.target as HTMLElement; countIO.unobserve(el);
       const target = Number(el.dataset.countUp);
@@ -30,8 +30,9 @@ export default function MotionInit() {
         if (t < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-    }), { threshold: 0.5 });
-    countTargets.forEach((el) => countIO.observe(el));
+    }), { threshold: 0.5 }) : null;
+    if (countIO) countTargets.forEach((el) => countIO.observe(el));
+    else countTargets.forEach((el) => { const target = Number(el.dataset.countUp); if (Number.isFinite(target)) el.textContent = new Intl.NumberFormat().format(target); });
 
     const revealIO = reduce ? null : new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -53,7 +54,7 @@ export default function MotionInit() {
       button.classList.remove("is-squeezing"); void button.offsetWidth; button.classList.add("is-squeezing");
       window.setTimeout(() => button.classList.remove("is-squeezing"), 240);
     };
-    const onClick = (event: Event) => {
+    const onBasketAdded = (event: Event) => {
       const button = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-basket-add]");
       if (!button || reduce) return;
       const flyer = document.createElement("span"); flyer.className = "basket-fly"; flyer.textContent = "＋";
@@ -67,7 +68,7 @@ export default function MotionInit() {
     };
     document.addEventListener("invalid", onInvalid, true);
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("click", onClick, true);
+    document.addEventListener("vayro:basket-added", onBasketAdded);
     let raf = 0;
     const move = (ev: PointerEvent) => {
       const card = (ev.target as Element | null)?.closest?.<HTMLElement>(".lift"); if (!card) return;
@@ -76,10 +77,10 @@ export default function MotionInit() {
     };
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) document.addEventListener("pointermove", move, { passive: true });
     return () => {
-      revealIO?.disconnect(); countIO.disconnect();
+      revealIO?.disconnect(); countIO?.disconnect();
       document.removeEventListener("invalid", onInvalid, true);
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("vayro:basket-added", onBasketAdded);
       document.removeEventListener("pointermove", move); cancelAnimationFrame(raf);
     };
   }, [path]);
