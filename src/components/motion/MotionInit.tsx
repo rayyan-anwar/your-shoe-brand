@@ -18,7 +18,7 @@ export default function MotionInit() {
     const countTargets = [...document.querySelectorAll<HTMLElement>("[data-count-up]")];
     const countIO = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      const el = entry.target as HTMLElement; countIO.unobserve(el);
+      const el = entry.target as HTMLElement; countIO?.unobserve(el);
       const target = Number(el.dataset.countUp);
       if (!Number.isFinite(target)) return;
       if (reduce) { el.textContent = new Intl.NumberFormat().format(target); return; }
