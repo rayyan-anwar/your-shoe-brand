@@ -8,9 +8,9 @@ const inr = (v: string) => new Intl.NumberFormat("en-IN", { style: "currency", c
 export default function QuickOrder({ initial, skus }: { initial: Cart; skus: { sku: string; label: string }[] }) {
   const [cart, setCart] = useState<Cart>(initial); const [msg, setMsg] = useState(""); const [csvErr, setCsvErr] = useState<string[]>([]);
   async function call(url: string, init: RequestInit) { setMsg(""); const r = await fetch(url, init); const d = await r.json().catch(() => ({})); if (!r.ok) { setMsg(d?.error?.fields?.variantSku ?? d?.error?.message ?? "Request failed."); return null; } return d; }
-  const put = async (ref: Record<string, string>, qty: number) => { const d = await call("/api/cart/items", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...ref, qty }) }); if (d) setCart(d); };
+  const put = async (ref: Record<string, string>, qty: number) => { const d = await call("/api/cart/items", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...ref, qty }) }); if (d) { setCart(d); return true; } return false; };
   return (<div>
-    <form onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); await put({ variantSku: String(f.get("sku")).trim() }, Number(f.get("qty"))); e.currentTarget.reset(); }} className="inline">
+    <form onSubmit={async (e) => { e.preventDefault(); const form = e.currentTarget; const f = new FormData(form); const added = await put({ variantSku: String(f.get("sku")).trim() }, Number(f.get("qty"))); if (added) { form.dispatchEvent(new CustomEvent("vayro:basket-added", { bubbles: true })); form.reset(); } }} className="inline">
       <div><label htmlFor="q-sku">SKU</label><input id="q-sku" name="sku" list="sku-list" required autoComplete="off" /><datalist id="sku-list">{skus.map((s) => <option key={s.sku} value={s.sku}>{s.label}</option>)}</datalist></div>
       <div><label htmlFor="q-qty">Quantity (pairs)</label><input id="q-qty" name="qty" type="number" min={1} required /></div><button type="submit" data-basket-add>Add to order</button></form>
     <p className="err" role="alert">{msg}</p>
