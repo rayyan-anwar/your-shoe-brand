@@ -828,3 +828,10 @@ button[aria-busy="true"]::before{content:"";position:absolute;inset:0;transform:
 [data-reveal]{will-change:opacity,transform}
 @media(max-width:640px){.sticky-product-bar{bottom:.6rem;width:calc(100% - 1.2rem);padding:.65rem .75rem}.sticky-product-copy strong{max-width:42vw;font-size:.82rem}.sticky-product-copy span{font-size:.7rem}.sticky-product-bar .btn{padding-inline:.8rem;font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.basket-fly,.sticky-product-bar,.save-heart-icon{transition:none!important;animation:none!important}.sticky-product-bar{transform:translate(-50%,0)}}
+
+.send-to-sent{overflow:hidden}
+.send-to-sent .send-button-plane{display:inline-block;transform:translateX(0) rotate(0);transition:transform 420ms cubic-bezier(.2,.8,.2,1),opacity 260ms ease}
+.send-to-sent[aria-busy="true"] .send-button-plane{transform:translate(22px,-18px) rotate(-28deg);opacity:0}
+.send-to-sent:not([aria-busy="true"]):hover .send-button-plane{transform:translate(3px,-2px) rotate(-12deg)}
+.shop-categories a::before{content:"";position:absolute;inset:auto .15rem -.38rem;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 280ms cubic-bezier(.16,1,.3,1)}
+.shop-categories a:hover::before,.shop-categories a:focus-visible::before{transform:scaleX(1)}
