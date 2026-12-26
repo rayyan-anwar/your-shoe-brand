@@ -1,30 +1,87 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-/** One observer for the whole site: reveals `[data-reveal]` elements when they scroll into view and drives the card pointer-glow. */
+
+/** Site-wide motion layer: accessible scroll reveals, count-up stats, and micro-interactions. */
 export default function MotionInit() {
   const path = usePathname();
   useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)")];
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
-    const timers: number[] = [];
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const el = en.target as HTMLElement; io.unobserve(el); el.classList.add("is-in");
-      // After the reveal finishes, hand the element back to its normal styles so hover transitions are not delayed by the stagger.
-      timers.push(window.setTimeout(() => { el.removeAttribute("data-reveal"); el.classList.remove("is-in"); }, 1100 + (Number(el.style.getPropertyValue("--i")) || 0) * 80));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealTargets = [...document.querySelectorAll<HTMLElement>(
+      "[data-reveal], .vayro-shop > section:not(.shop-hero), .shop-product-card, .shop-category-tile"
+    )].filter((el) => !el.classList.contains("is-in"));
+    revealTargets.forEach((el, index) => {
+      if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", "");
+      if (!el.style.getPropertyValue("--i")) el.style.setProperty("--i", String(Math.min(index % 6, 5)));
+    });
+
+    const countTargets = [...document.querySelectorAll<HTMLElement>("[data-count-up]")];
+    const countIO = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target as HTMLElement; countIO.unobserve(el);
+      const target = Number(el.dataset.countUp);
+      if (!Number.isFinite(target)) return;
+      if (reduce) { el.textContent = new Intl.NumberFormat().format(target); return; }
+      const duration = 1100, start = performance.now();
+      const prefix = el.dataset.countPrefix ?? "", suffix = el.dataset.countSuffix ?? "";
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration), eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = prefix + new Intl.NumberFormat().format(Math.round(target * eased)) + suffix;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: 0.5 });
+    countTargets.forEach((el) => countIO.observe(el));
+
+    const revealIO = reduce ? null : new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target as HTMLElement; revealIO?.unobserve(el); el.classList.add("is-in");
+      window.setTimeout(() => { el.removeAttribute("data-reveal"); el.classList.remove("is-in"); }, 1100 + (Number(el.style.getPropertyValue("--i")) || 0) * 80);
     }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    els.forEach((e) => io.observe(e));
+    if (reduce || !("IntersectionObserver" in window)) revealTargets.forEach((el) => el.classList.add("is-in"));
+    else revealTargets.forEach((el) => revealIO?.observe(el));
+
+    const onInvalid = (event: Event) => {
+      const form = (event.target as HTMLElement | null)?.closest("form");
+      if (!form) return;
+      form.classList.remove("form-shake"); void form.offsetWidth; form.classList.add("form-shake");
+      window.setTimeout(() => form.classList.remove("form-shake"), 520);
+    };
+    const onPointerDown = (event: Event) => {
+      const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("button, .btn");
+      if (!button || button.matches(":disabled")) return;
+      button.classList.remove("is-squeezing"); void button.offsetWidth; button.classList.add("is-squeezing");
+      window.setTimeout(() => button.classList.remove("is-squeezing"), 240);
+    };
+    const onClick = (event: Event) => {
+      const button = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-basket-add]");
+      if (!button || reduce) return;
+      const flyer = document.createElement("span"); flyer.className = "basket-fly"; flyer.textContent = "＋";
+      const rect = button.getBoundingClientRect(); flyer.style.left = `${rect.left + rect.width / 2}px`; flyer.style.top = `${rect.top + rect.height / 2}px`;
+      document.body.append(flyer);
+      const target = document.querySelector<HTMLElement>("[data-basket-target]");
+      const end = target?.getBoundingClientRect();
+      if (end) { flyer.style.setProperty("--fly-x", `${end.left - rect.left}px`); flyer.style.setProperty("--fly-y", `${end.top - rect.top}px`); }
+      requestAnimationFrame(() => flyer.classList.add("is-flying"));
+      window.setTimeout(() => flyer.remove(), 760);
+    };
+    document.addEventListener("invalid", onInvalid, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("click", onClick, true);
     let raf = 0;
     const move = (ev: PointerEvent) => {
       const card = (ev.target as Element | null)?.closest?.<HTMLElement>(".lift"); if (!card) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => { const r = card.getBoundingClientRect(); card.style.setProperty("--mx", `${ev.clientX - r.left}px`); card.style.setProperty("--my", `${ev.clientY - r.top}px`); });
     };
-    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (fine) document.addEventListener("pointermove", move, { passive: true });
-    return () => { io.disconnect(); timers.forEach(clearTimeout); document.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) document.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      revealIO?.disconnect(); countIO.disconnect();
+      document.removeEventListener("invalid", onInvalid, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("pointermove", move); cancelAnimationFrame(raf);
+    };
   }, [path]);
   return null;
 }
