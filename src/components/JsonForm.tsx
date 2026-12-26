@@ -14,8 +14,8 @@ export default function JsonForm({ action, method = "POST", onSuccess, fields, s
   const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({}); const [msg, setMsg] = useState(""); const [done, setDone] = useState(""); const [busy, setBusy] = useState(false);
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setErrors({}); setMsg(""); setDone("");
-    const fd = new FormData(e.currentTarget); let body: Record<string, unknown> = { ...hidden };
+    e.preventDefault(); const form = e.currentTarget; setBusy(true); setErrors({}); setMsg(""); setDone("");
+    const fd = new FormData(form); let body: Record<string, unknown> = { ...hidden };
     for (const f of fields) {
       if (f.type === "checkbox") { body[f.name] = fd.get(f.name) === "on"; continue; }
       const raw = String(fd.get(f.name) ?? ""), v = f.type === "password" ? raw : raw.trim();
@@ -26,7 +26,7 @@ export default function JsonForm({ action, method = "POST", onSuccess, fields, s
     try {
       const res = await fetch(action, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setErrors(data?.error?.fields ?? {}); setMsg(data?.error?.fields?._ ?? data?.error?.message ?? "Request failed."); }
+      if (!res.ok) { setErrors(data?.error?.fields ?? {}); setMsg(data?.error?.fields?._ ?? data?.error?.message ?? "Request failed."); form.classList.remove("form-shake"); void form.offsetWidth; form.classList.add("form-shake"); window.setTimeout(() => form.classList.remove("form-shake"), 520); }
       else if (redirect) { if (track) ga(track, { form: action }); window.location.assign(redirect); }
       else { setDone((success ?? "Saved.").replace(/\{(\w+)\}/g, (_, k) => String(data?.[k] ?? ""))); if (track) ga(track, { form: action }); onSuccess?.(data, body); if (refresh) router.refresh(); }
     } catch { setMsg("Network error. Please try again."); } finally { setBusy(false); }
