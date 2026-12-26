@@ -1,9 +1,24 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export default function BrandCarousel({ children, label }: { children: ReactNode; label: string }) {
   const track = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = track.current;
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const start = () => { if (timer) clearInterval(timer); timer = setInterval(() => {
+      if (node.matches(":hover") || node.contains(document.activeElement)) return;
+      const card = node.querySelector<HTMLElement>(".shop-brand-tile");
+      const step = card ? card.offsetWidth + 16 : node.clientWidth * 0.8;
+      const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 8;
+      node.scrollTo({ left: atEnd ? 0 : node.scrollLeft + step, behavior: "smooth" });
+    }, 3200); };
+    start();
+    return () => { if (timer) clearInterval(timer); };
+  }, []);
+
   const move = (direction: -1 | 1) => {
     const node = track.current;
     if (!node) return;

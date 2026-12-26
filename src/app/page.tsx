@@ -238,6 +238,41 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Neeman’s Crossfade Brogues black shoe, official product image",
     source: "Neeman’s official product page",
   },
+  reebok: {
+    url: "https://www.reebok.eu/cdn/shop/files/JPG-100009940_SLC_eCom.jpg?v=1758529496&width=600",
+    alt: "Reebok Club C 85 white leather sneaker, product image",
+    source: "Reebok official product page",
+  },
+  underarmour: {
+    url: "https://underarmourcol.vtexassets.com/arquivos/ids/547835/3026175_004_N11_1.png?v=638277517924930000",
+    alt: "Under Armour Charged Assert 10 black running shoe, product image",
+    source: "Under Armour official product page",
+  },
+  mizuno: {
+    url: "https://jpn.mizuno.com/static/mallDefault/images/goods/zoom1000/SH_J1GD220371_02_XL.jpg",
+    alt: "Mizuno Wave Rider 26 teal running shoe, product image",
+    source: "Mizuno official product page",
+  },
+  campus: {
+    url: "https://www.campusshoes.com/cdn/shop/files/CAMP_CLINT_WHT_GRNG8_3_3ff3eec1-906a-4782-958d-c46740344191.jpg?v=1757479645",
+    alt: "Campus Camp-Clint white and green men's sneaker, product image",
+    source: "Campus official product page",
+  },
+  action: {
+    url: "https://cdn.shopify.com/s/files/1/0804/6519/9392/files/NITRO-802-BLACK-GREY_3.jpg?v=1707460272",
+    alt: "Action Nitro 802 black and grey athletic sneaker, product image",
+    source: "Action official product catalogue",
+  },
+  lakhani: {
+    url: "https://www.lakhanifootwear.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/l/s/ls-1420_b2_copy_4.jpg",
+    alt: "Lakhani Sports 1420 navy and blue sneaker, product image",
+    source: "Lakhani official product catalogue",
+  },
+  solethreads: {
+    url: "https://images-static.nykaa.com/media/catalog/product/3/5/35ba7f6NK_SOLET00001943_1.jpg",
+    alt: "Solethreads Ohana black men's slides, retailer product image",
+    source: "Nykaa Man product listing",
+  },
 };
 
 const officialBrandLinks: Record<string, string> = {
@@ -285,7 +320,7 @@ export default async function Home() {
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
-      db.product.findMany({ where: { status: "PUBLISHED", brand: { in: brandShowcase.map((b) => b.name) } }, select: { brand: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ brand: r.brand, image: r.images[0] ?? null }))),
+      db.product.findMany({ where: { status: "PUBLISHED", brand: { not: null } }, select: { brand: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 500 }).then((rows) => rows.map((r) => ({ brand: r.brand, image: r.images[0] ?? null }))),
       db.product.findMany({ where: { status: "PUBLISHED", category: { slug: { in: ["sneakers", "casual", "formal", "sports"] } } }, select: { category: { select: { slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ categorySlug: r.category.slug, image: r.images[0] ?? null }))),
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
@@ -326,19 +361,19 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="shop-brand-section" aria-label="International and Indian footwear brands">
-        <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
-        {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
-          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span><b data-count-up={allBrandShowcase.filter((brand) => brand.region === region).length} data-count-suffix=" featured labels">{allBrandShowcase.filter((brand) => brand.region === region).length} featured labels</b></span></div>
-          <BrandCarousel label={region + " footwear brands"}>{allBrandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <div key={brand.slug} className="shop-brand-tile" role="listitem">
-            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO SELLER PRODUCT PHOTO" : "PRODUCT PHOTO AWAITING VERIFIED SOURCE"}</span></div>
+      <section className="shop-brand-section" aria-label="All footwear brands">
+        <div className="shop-brand-heading"><span className="shop-kicker">THE VAYRO BRAND WALL</span><h2>Every footwear name. <em>One showcase.</em></h2><p>Explore established international labels, Indian footwear brands and verified new additions. Every brand gets its own product-led spotlight on VAYRO.</p></div>
+        <div className="shop-brand-group">
+          <div className="shop-brand-group-heading"><div><span className="shop-kicker">SCROLL, HOVER & DISCOVER</span><h3>Brands on VAYRO</h3></div><span><b data-count-up={allBrandShowcase.length} data-count-suffix=" footwear brands">{allBrandShowcase.length} footwear brands</b></span></div>
+          <BrandCarousel label="All footwear brands">{allBrandShowcase.map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <article key={brand.slug} className="shop-brand-tile" role="listitem">
+            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO SELLER PRODUCT PHOTO" : "PRODUCT PHOTO AWAITING VERIFIED SOURCE"}</span><span className="shop-brand-region">{brand.region === "India" ? "INDIAN BRAND" : "INTERNATIONAL BRAND"}</span></div>
             <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
             <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>{officialBrandLinks[brand.slug] && <a className="shop-brand-official-link" href={officialBrandLinks[brand.slug]} target="_blank" rel="noopener noreferrer">Visit official collection ↗</a>}
-          <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Shop on VAYRO ↗</Link>
-          </div>; })}</BrandCarousel>
-          <p className="shop-brand-note">Model names are discovery guides. Live product availability and images appear when sellers publish verified listings on VAYRO.</p>
-        </div>)}
-        <div className="shop-brand-discovery"><strong>Not limited to these labels.</strong><span>VAYRO is an open footwear marketplace. Explore all listed brands, new sellers and independent footwear collections.</span><Link href="/products">Explore the complete marketplace ↗</Link></div>
+            <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Shop on VAYRO ↗</Link>
+          </article>; })}</BrandCarousel>
+          <p className="shop-brand-note">Brand names and product images are shown for discovery. Official product images are identified by source; seller listings appear when approved products are published.</p>
+        </div>
+        <div className="shop-brand-discovery shop-brand-invitation"><strong>Your brand deserves this spotlight.</strong><span>Join VAYRO as a brand or approved seller. Get a dedicated brand card, product showcase and a place in this rolling footwear collection after verification.</span><Link href="/become-a-distributor">Bring your brand to VAYRO ↗</Link></div>
       </section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
