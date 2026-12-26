@@ -34,7 +34,7 @@ export default function MotionInit() {
     if (countIO) countTargets.forEach((el) => countIO.observe(el));
     else countTargets.forEach((el) => { const target = Number(el.dataset.countUp); if (Number.isFinite(target)) el.textContent = new Intl.NumberFormat().format(target); });
 
-    const revealIO = reduce ? null : new IntersectionObserver((entries) => entries.forEach((entry) => {
+    const revealIO = reduce || !("IntersectionObserver" in window) ? null : new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       const el = entry.target as HTMLElement; revealIO?.unobserve(el); el.classList.add("is-in");
       window.setTimeout(() => { el.removeAttribute("data-reveal"); el.classList.remove("is-in"); }, 1100 + (Number(el.style.getPropertyValue("--i")) || 0) * 80);
