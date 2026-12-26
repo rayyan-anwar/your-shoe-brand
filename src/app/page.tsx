@@ -238,6 +238,41 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Neeman’s Crossfade Brogues black shoe, official product image",
     source: "Neeman’s official product page",
   },
+  reebok: {
+    url: "https://www.reebok.eu/cdn/shop/files/JPG-100009940_SLC_eCom.jpg?v=1758529496&width=600",
+    alt: "Reebok Club C 85 white leather sneaker, product image",
+    source: "Reebok official product page",
+  },
+  underarmour: {
+    url: "https://underarmourcol.vtexassets.com/arquivos/ids/547835/3026175_004_N11_1.png?v=638277517924930000",
+    alt: "Under Armour Charged Assert 10 black running shoe, product image",
+    source: "Under Armour official product page",
+  },
+  mizuno: {
+    url: "https://jpn.mizuno.com/static/mallDefault/images/goods/zoom1000/SH_J1GD220371_02_XL.jpg",
+    alt: "Mizuno Wave Rider 26 teal running shoe, product image",
+    source: "Mizuno official product page",
+  },
+  campus: {
+    url: "https://www.campusshoes.com/cdn/shop/files/CAMP_CLINT_WHT_GRNG8_3_3ff3eec1-906a-4782-958d-c46740344191.jpg?v=1757479645",
+    alt: "Campus Camp-Clint white and green men's sneaker, product image",
+    source: "Campus official product page",
+  },
+  action: {
+    url: "https://cdn.shopify.com/s/files/1/0804/6519/9392/files/NITRO-802-BLACK-GREY_3.jpg?v=1707460272",
+    alt: "Action Nitro 802 black and grey athletic sneaker, product image",
+    source: "Action official product catalogue",
+  },
+  lakhani: {
+    url: "https://www.lakhanifootwear.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/l/s/ls-1420_b2_copy_4.jpg",
+    alt: "Lakhani Sports 1420 navy and blue sneaker, product image",
+    source: "Lakhani official product catalogue",
+  },
+  solethreads: {
+    url: "https://images-static.nykaa.com/media/catalog/product/3/5/35ba7f6NK_SOLET00001943_1.jpg",
+    alt: "Solethreads Ohana black men's slides, retailer product image",
+    source: "Nykaa Man product listing",
+  },
 };
 
 const officialBrandLinks: Record<string, string> = {
