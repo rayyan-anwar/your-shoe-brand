@@ -45,5 +45,5 @@ export default function JsonForm({ action, method = "POST", onSuccess, fields, s
         {f.hint && <small className="mute">{f.hint}</small>}{er && <div id={`${id}-e`} className="err">{er}</div>}</div>); })}
     <div className="err" role="alert" aria-live="assertive">{msg}</div>
     {done && <p className="ok" role="status">{done}</p>}
-    <button type="submit" disabled={busy}>{busy ? "Please wait" : submit}</button></form>);
+    <button type="submit" className="send-to-sent" aria-busy={busy} disabled={busy}><span className="send-button-label">{busy ? "Sending…" : done ? "Sent ✓" : submit}</span><span className="send-button-plane" aria-hidden="true">➤</span></button></form>);
 }
