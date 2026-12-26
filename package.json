@@ -14,7 +14,8 @@
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
     "test:db": "vitest run -c vitest.integration.config.ts",
     "test:seo": "node scripts/seo-smoke.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "db:seed:discovery": "tsx --env-file=.env scripts/seed-brand-discovery.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
@@ -46,5 +47,11 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "prisma@6.19.3": true
   }
 }

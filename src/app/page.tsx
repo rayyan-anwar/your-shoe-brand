@@ -34,6 +34,7 @@ const brandShowcase = [
   { name: "Birkenstock", slug: "birkenstock", region: "International", models: ["Arizona","Boston","Gizeh"] },
   { name: "Campus", slug: "campus", region: "India", models: ["OXYFIT","Nitro","Camp-Force"] },
   { name: "Relaxo", slug: "relaxo", region: "India", models: ["Bahamas","Hawaii","Casual Sandals"] },
+  { name: "Bahamas", slug: "bahamas", region: "India", models: ["BHG 246","BHG 339","Flip-Flops"] },
   { name: "Sparx", slug: "sparx", region: "India", models: ["SM-661","SM-680","Sports Sandals"] },
   { name: "Flite", slug: "flite", region: "India", models: ["Flip-Flops","Everyday Slides","Casual Sandals"] },
   { name: "Liberty", slug: "liberty", region: "India", models: ["Force 10","Prefect","Leap"] },
@@ -77,6 +78,188 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
     alt: "Converse Chuck Taylor All Star black high-top, official product image",
     source: "Converse India official product page",
   },
+  walkaroo: {
+    url: "https://www.walkaroo.in/cdn/shop/files/WGR53512-OLIVE-GENTS.jpg?v=1787896021&width=1600",
+    alt: "Walkaroo WGR53512 olive daily-wear sandal, official product image",
+    source: "Walkaroo official product page",
+  },
+  woodland: {
+    url: "https://assets.woodland.social/product/images/FGC0510T7762A/BEIGE/FGC0510T7762A_003_0.webp",
+    alt: "Woodland Woodsport beige casual shoe for men, official product image",
+    source: "Woodland official product page",
+  },
+  metro: {
+    url: "https://www.metroshoes.com/cdn/shop/files/71-457-20-3.jpg?v=1793348729&width=800",
+    alt: "Metro Men beige casual sneakers, official product image",
+    source: "Metro Shoes official product page",
+  },
+  redtape: {
+    url: "https://redtape.com/cdn/shop/files/RSL1330_1_8668051c-f6c5-4f37-94bc-46cd62efdfae.jpg?v=1760004106&width=1200",
+    alt: "Red Tape men's grey casual sneaker, official product image",
+    source: "Red Tape official product page",
+  },
+  newbalance: {
+    url: "https://nb.scene7.com/is/image/NB/w574ph_nb_02_i?%24pdpflexf2%24=&hei=800&wid=800",
+    alt: "New Balance 574 black with linen sneaker, official product image",
+    source: "New Balance official product page",
+  },
+  paragon: {
+    url: "https://paragonfootwear.com/cdn/shop/files/SOLEA-700042-BLACK_9f31b26c-d272-48c0-8d6e-66f6d2f6fa69.jpg?v=1776242556&width=1000",
+    alt: "Paragon 700042 black women's sandals, official product image",
+    source: "Paragon official product page",
+  },
+  baccabucci: {
+    url: "https://baccabucci.com/cdn/shop/files/IMG_6177copy-min_0716af1a-49b7-4a5c-8747-f2aa4e94ae3e.jpg?v=1775729019&width=1200",
+    alt: "Bacca Bucci Essential blue men's sports shoes, official product image",
+    source: "Bacca Bucci official product page",
+  },
+  clarks: {
+    url: "https://cdn.media.amplience.net/i/clarks/26155522_GW_1?fmt=auto&img404=imageNotFound&qlt=75&w=1200",
+    alt: "Clarks Wallabee black suede shoe, official product image",
+    source: "Clarks official product page",
+  },
+  nike: {
+    url: "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto%2Cq_auto%3Aeco%2Cu_9ddf04c7-2a9a-4d76-add1-d15af8f0263d%2Cc_scale%2Cfl_relative%2Cw_1.0%2Ch_1.0%2Cfl_layer_apply/8861a585-43b0-491a-9229-14f9d1ebfb35/AIR%2BFORCE%2B1%2B%2707.png",
+    alt: "Nike Air Force 1 07 white and black men's sneaker, official product image",
+    source: "Nike official product page",
+  },
+  jordan: {
+    url: "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto%2Cq_auto%3Aeco%2Cu_126ab356-44d8-4a06-89b4-fcdcc8df0245%2Cc_scale%2Cfl_relative%2Cw_1.0%2Ch_1.0%2Cfl_layer_apply/f646c32b-b292-4bad-ab5a-0ed31acffb39/AIR%2BJORDAN%2B1%2BLOW%2BGCEL.png",
+    alt: "Air Jordan 1 Low Summit White men's shoe, official product image",
+    source: "Jordan product on Nike official store",
+  },
+  vans: {
+    url: "https://assets.vans.com/images/t_img/c_fill%2Cg_center%2Cf_auto%2Ch_573%2Ce_unsharp_mask%3A100%2Cw_458/dpr_2.0/v1797379697/VN000Z4FBKA-HERO/Old-Skool-Shoe-VANS-Black-Black-HERO.jpg",
+    alt: "Vans Old Skool black black shoe, official product image",
+    source: "Vans official product page",
+  },
+  birkenstock: {
+    url: "https://www.birkenstock.com/dw/image/v2/BLZD_PRD/on/demandware.static/-/Sites-master-catalog-amer/default/dw7c22fcee/51791/51791.jpg?q=85&sh=1200&sm=fit&sw=1200",
+    alt: "Birkenstock Arizona black Birko-Flor sandal, official product image",
+    source: "Birkenstock official product page",
+  },
+  salomon: {
+    url: "https://cdn.dam.salomon.com/b0fff940-2909-4454-a498-b2f401614dd6/L41086600/PNG-2000px-max-72dpi.png?auto=avif&bg-color=f5f5f5&canvas=116p%2C144p&fit=cover&format=pjpg&optimize=medium&width=1200",
+    alt: "Salomon XT-6 black unisex sneaker, official product image",
+    source: "Salomon official product page",
+  },
+  drmartens: {
+    url: "https://cdn.media.amplience.net/i/drmartens/NX_11822006.80?fmt=auto&qlt=80&sm=center&upscale=false&w=1200",
+    alt: "Dr. Martens 1460 smooth leather black lace-up boot, official product image",
+    source: "Dr. Martens official product page",
+  },
+  timberland: {
+    url: "https://assets.timberland.com/images/t_img/f_auto%2Ch_650%2Ce_sharpen%3A60%2Cw_650/dpr_2.0/v1762980714/TB0A6FD6EPV-HERO/Mens-Timberland-Premium-6Inch-Boot-TBL-HERO.png",
+    alt: "Timberland Premium 6-Inch black leather boot, official product image",
+    source: "Timberland official product page",
+  },
+  hoka: {
+    url: "https://in.hoka.com/cdn/shop/files/1176573-WWH_1.png?v=1783670763&width=1200",
+    alt: "Hoka Clifton 11 white women's road running shoe, official product image",
+    source: "Hoka India official product page",
+  },
+  asics: {
+    url: "https://www.asics.co.in/media/catalog/product/1/0/1011b867_800_sl_lt_glb.jpg?optimize=high&bg-color=255,255,255&fit=bounds&height=&width=",
+    alt: "ASICS GEL-KAYANO 31 Mojave Pure Silver men's running shoe, official product image",
+    source: "ASICS India official product page",
+  },
+  liberty: {
+    url: "https://www.libertyshoesonline.com/cdn/shop/files/5824015100_1.jpg?v=1721759627&width=1090",
+    alt: "Liberty Force 10 black sports lacing shoe, official product image",
+    source: "Liberty Shoes official product page",
+  },
+  khadims: {
+    url: "https://www.khadims.com/cdn/shop/files/50201833660_1_e891bfc8-d010-4a0f-a08e-85696577b076.jpg?v=1744825453&width=1200",
+    alt: "Khadim black slip-on formal loafer for men, official product image",
+    source: "Khadim's official product page",
+  },
+  aqualite: {
+    url: "https://www.aqualiteindia.com/wp-content/uploads/2024/07/AG-02-WHWH-600x600.jpg",
+    alt: "Aqualite AG 02 white school shoe, official product image",
+    source: "Aqualite official product page",
+  },
+  comet: {
+    url: "https://www.wearcomet.com/cdn/shop/files/1_2_feed0adc-e21e-4676-8425-110896d435c9.jpg?v=1797233584&width=800",
+    alt: "Comet X Lows Nightcrawler black sneaker, official product image",
+    source: "Comet official product page",
+  },
+  mochi: {
+    url: "https://www.mochishoes.com/cdn/shop/files/19-2978O23_547ce5bc-160a-4559-ae10-3c14171828d2.jpg?v=1793706812&width=1200",
+    alt: "Mochi men's tan formal Oxford shoe, official product image",
+    source: "Mochi official product page",
+  },
+  relaxo: {
+    url: "https://relaxofootwear.com/cdn/shop/files/PUGN42G-BKTN-1.jpg?v=1744184758&width=800",
+    alt: "Relaxo PUG 42 black tan men's slipper, official product image",
+    source: "Relaxo official product page",
+  },
+  plaeto: {
+    url: "https://plaeto.in/cdn/shop/files/1_8f1ee5fa-0963-4e58-bc8e-b2c478e09e62.jpg?v=1754980133&width=1200",
+    alt: "Plaeto Classic Trainer white women's sneaker, official product image",
+    source: "Plaeto official product page",
+  },
+  yoho: {
+    url: "https://yoholife.in/cdn/shop/files/Moodshot_e189a01c-9de2-4384-b656-1983ebb688d7.webp?v=1784018126&width=1200",
+    alt: "Yoho Blinc Hunks beige hands-free sneaker, official product image",
+    source: "Yoho official product page",
+  },
+  vkc: {
+    url: "https://vkcparivar.com/uploads/catlog/product/VKC%20Pride-GP4719-Blue-Gents_1.jpg",
+    alt: "VKC Pride GP4719 navy blue men's sandal, official product image",
+    source: "VKC Pride official product catalogue",
+  },
+  fila: {
+    url: "https://fila.co.in/cdn/shop/files/11011174_1.jpg?v=1738149601&width=1080",
+    alt: "Fila TERATECH 600 black men's sneaker, official product image",
+    source: "Fila India official product page",
+  },
+  crocs: {
+    url: "https://www.crocs.in/media/catalog/product/1/0/10001-410.png",
+    alt: "Crocs Classic Clog navy unisex clog, official product image",
+    source: "Crocs India official product page",
+  },
+  sparx: {
+    url: "https://relaxofootwear.com/cdn/shop/files/SN1086G-PWNG-9.jpg?v=1762923832&width=823",
+    alt: "Sparx SM 1086 Pearl White Green sneaker, official product image",
+    source: "Sparx product on Relaxo official store",
+  },
+  flite: {
+    url: "https://relaxofootwear.com/cdn/shop/files/PUG199G-TNTN-9.jpg?v=1781612574&width=533",
+    alt: "Flite PUG-199 tan men's slipper, official product image",
+    source: "Flite product on Relaxo official store",
+  },
+  bahamas: {
+    url: "https://relaxofootwear.com/cdn/shop/files/BHG-246OLSA_1.jpg?v=1730872516&width=1500",
+    alt: "Bahamas BHG 246 green flip-flop, official product image",
+    source: "Bahamas product on Relaxo official store",
+  },
+  neemans: {
+    url: "https://neemans.com/cdn/shop/files/crossfade_black_01.png?crop=center&height=800&v=1797589619&width=800",
+    alt: "Neeman’s Crossfade Brogues black shoe, official product image",
+    source: "Neeman’s official product page",
+  },
+};
+
+const officialBrandLinks: Record<string, string> = {
+  nike: "https://www.nike.com/in/", jordan: "https://www.nike.com/jordan", adidas: "https://www.adidas.co.in/",
+  puma: "https://in.puma.com/", newbalance: "https://www.newbalance.com/", reebok: "https://www.reebok.com/",
+  asics: "https://www.asics.co.in/", skechers: "https://www.skechers.in/", converse: "https://converse.in/",
+  vans: "https://www.vans.com/", underarmour: "https://www.underarmour.in/", fila: "https://fila.co.in/",
+  crocs: "https://www.crocs.in/", clarks: "https://www.clarks.in/", drmartens: "https://www.drmartens.com/",
+  hoka: "https://in.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
+  birkenstock: "https://www.birkenstock.com/", campus: "https://www.campusshoes.com/", relaxo: "https://relaxofootwear.com/",
+  redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", timberland: "https://www.timberland.com/", metro: "https://www.metroshoes.com/",
+  neemans: "https://neemans.com/", comet: "https://www.wearcomet.com/", walkaroo: "https://www.walkaroo.in/",
+  aqualite: "https://www.aqualiteindia.com/", liberty: "https://www.libertyshoesonline.com/",
+  khadims: "https://www.khadims.com/", mochi: "https://www.mochishoes.com/",
+  lakhani: "https://www.lakhanifootwear.com/", action: "https://www.actionlifestyle.com/",
+  vkc: "https://vkcpride.com/", plaeto: "https://plaeto.in/", yoho: "https://yoholife.in/",
+  solethreads: "https://solethreads.com/",
+  sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
+  flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
+  bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
+  paragon: "https://paragonfootwear.com/products/paragon-700042-women-black-sandals-700042-black",
+  baccabucci: "https://baccabucci.com/products/bacca-bucci-essential-all-purpose-walking-running-sports-shoes-for-men",
 };
 
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
@@ -93,10 +276,12 @@ export default async function Home() {
   let brandProducts: { brand: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
+  let discoveredBrands: { name: string; slug: string; region: string; models: string[] }[] = [];
   try {
-    [cats, biz] = await Promise.all([
+    [cats, biz, discoveredBrands] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
+      db.brandDiscoveryCandidate.findMany({ where: { status: "VERIFIED", countryCode: { not: null } }, select: { name: true, countryCode: true }, orderBy: { name: "asc" }, take: 100 }).then((rows) => rows.map((b) => ({ name: b.name, slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), region: b.countryCode === "IN" ? "India" : "International", models: [] }))),
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
@@ -105,6 +290,7 @@ export default async function Home() {
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
+  const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];
   const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
@@ -143,12 +329,13 @@ export default async function Home() {
       <section className="shop-brand-section" aria-label="International and Indian footwear brands">
         <div className="shop-brand-heading"><span className="shop-kicker">THE GLOBAL SHOE EDIT</span><h2>Explore the world of <em>footwear</em></h2><p>Discover iconic silhouettes and popular collections from established international and Indian labels, alongside independent marketplace sellers.</p></div>
         {(["International", "India"] as const).map((region) => <div className="shop-brand-group" key={region}>
-          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span>{brandShowcase.filter((brand) => brand.region === region).length} featured labels</span></div>
-          <BrandCarousel label={region + " footwear brands"}>{brandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <Link key={brand.slug} href={"/products?brand=" + encodeURIComponent(brand.name)} className="shop-brand-tile" aria-label={"Explore " + brand.name + " shoes"} role="listitem">
-            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO LIVE COLLECTION" : "POPULAR MODELS GUIDE"}</span></div>
+          <div className="shop-brand-group-heading"><div><span className="shop-kicker">{region === "India" ? "MADE IN INDIA & HOMEGROWN LABELS" : "GLOBAL ICONS & PERFORMANCE LABELS"}</span><h3>{region === "India" ? "Indian footwear brands" : "International footwear brands"}</h3></div><span><b data-count-up={allBrandShowcase.filter((brand) => brand.region === region).length} data-count-suffix=" featured labels">{allBrandShowcase.filter((brand) => brand.region === region).length} featured labels</b></span></div>
+          <BrandCarousel label={region + " footwear brands"}>{allBrandShowcase.filter((brand) => brand.region === region).map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()); const officialPhoto = officialBrandPhotos[brand.slug]; return <div key={brand.slug} className="shop-brand-tile" role="listitem">
+            <div className="shop-brand-photo">{officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 30vw, 78vw"/> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-photo-count">{officialPhoto ? "OFFICIAL PRODUCT PHOTO" : match ? "VAYRO SELLER PRODUCT PHOTO" : "PRODUCT PHOTO AWAITING VERIFIED SOURCE"}</span></div>
             <div className="shop-brand-meta"><span className="shop-brand-logo" aria-hidden="true">{brand.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span><span className="shop-brand-name">{brand.name}</span><span className="shop-brand-arrow" aria-hidden="true">↗</span></div>
-            <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>
-          </Link>; })}</BrandCarousel>
+            <div className="shop-brand-models"><span className="shop-brand-models-label">KNOWN FOR</span>{brand.models.map((model) => <span className="shop-brand-model" key={model}>{model}</span>)}</div>{officialBrandLinks[brand.slug] && <a className="shop-brand-official-link" href={officialBrandLinks[brand.slug]} target="_blank" rel="noopener noreferrer">Visit official collection ↗</a>}
+          <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Shop on VAYRO ↗</Link>
+          </div>; })}</BrandCarousel>
           <p className="shop-brand-note">Model names are discovery guides. Live product availability and images appear when sellers publish verified listings on VAYRO.</p>
         </div>)}
         <div className="shop-brand-discovery"><strong>Not limited to these labels.</strong><span>VAYRO is an open footwear marketplace. Explore all listed brands, new sellers and independent footwear collections.</span><Link href="/products">Explore the complete marketplace ↗</Link></div>
