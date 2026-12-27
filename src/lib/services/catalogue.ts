@@ -6,7 +6,7 @@ import { slugify } from "../format";
 import { applyDiscount, tiersForGroup, validateTierSet } from "../pricing";
 import { D, s2 } from "../money";
 import type { SessionUser } from "../auth/session";
-import type { categorySchema, productPatchSchema, productSchema, stockSchema, tierSchema } from "../validation";
+import type { categorySchema, productPatchSchema, productSchema, sellerProductSchema, stockSchema, tierSchema } from "../validation";
 import { audit, safeRevalidate } from "./common";
 
 export const listQuery = z.object({
@@ -115,7 +115,7 @@ export async function adjustStock(actorId: string, variantId: string, i: z.infer
     return { onHand: v.onHand, reserved: v.reserved };
   });
 }
-export const adminProducts = (q: string | undefined, page: number) => db.product.findMany({ where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}, include: { category: { select: { name: true } }, variants: { select: { id: true, sku: true, onHand: true, reserved: true } }, tiers: true }, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25 });
+export const adminProducts = (q: string | undefined, page: number) => db.product.findMany({ where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}, include: { category: { select: { name: true } }, seller: { select: { code: true, displayName: true, status: true } }, variants: { select: { id: true, sku: true, onHand: true, reserved: true } }, tiers: true }, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25 });
 
 export async function categoryPage(slug: string, page: number) {
   const c = await db.category.findUnique({ where: { slug }, select: { name: true, slug: true, description: true, seoTitle: true, seoDescription: true } });
@@ -124,4 +124,27 @@ export async function categoryPage(slug: string, page: number) {
 }
 export async function relatedProducts(categorySlug: string, excludeSlug: string) {
   const r = await publicProducts(listQuery.parse({ category: categorySlug, pageSize: 5 })); return r.items.filter((i) => i.slug !== excludeSlug).slice(0, 4);
+}
+
+
+/** Seller-submitted products are always private drafts until an R-Alpha administrator publishes them. */
+export async function createSellerProduct(user: SessionUser, i: z.infer<typeof sellerProductSchema>) {
+  const seller = await db.seller.findUnique({ where: { ownerUserId: user.id }, select: { id: true, status: true, code: true } });
+  if (!seller || seller.status !== "APPROVED") throw new HttpError(403, "Only an approved VAYRO seller can submit products.", "SELLER_NOT_APPROVED");
+  const keys = i.variants.map((v) => `${v.size.toLowerCase()}|${v.color.toLowerCase()}`);
+  if (new Set(keys).size !== keys.length) throw new HttpError(422, "Each size and colour combination can appear only once.", "DUPLICATE_VARIANT");
+  if (i.tiers.length) { const m = validateTierSet(i.tiers); if (m) throw new HttpError(422, m, "BAD_TIERS"); }
+  return db.$transaction(async (tx) => {
+    const { variants, tiers, ...base } = i;
+    const p = await tx.product.create({ data: { ...base, slug: slugify(`${i.name} ${i.sku}`), sellerId: seller.id, status: "DRAFT", publishedAt: null } });
+    for (const v of variants) {
+      const size = await tx.size.upsert({ where: { label: v.size }, create: { label: v.size, sortOrder: Number(v.size) || 0 }, update: {} });
+      const color = await tx.color.upsert({ where: { name: v.color }, create: { name: v.color }, update: {} });
+      const pv = await tx.productVariant.create({ data: { productId: p.id, sizeId: size.id, colorId: color.id, sku: `${i.sku}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\s/g, ""), onHand: v.onHand } });
+      if (v.onHand > 0) await tx.inventoryMovement.create({ data: { variantId: pv.id, delta: v.onHand, reason: "RECEIPT", actorId: user.id, note: "Seller-submitted opening stock; pending R-Alpha review" } });
+    }
+    if (tiers.length) await tx.priceTier.createMany({ data: tiers.map((t) => ({ productId: p.id, groupId: null, ...t })) });
+    await audit(tx, user.id, "seller.product_submitted", "product", p.id, { sellerId: seller.id, sellerCode: seller.code });
+    return { id: p.id, slug: p.slug, status: p.status };
+  }).then((r) => { safeRevalidate("/products", "/seller", "/seller/products"); return r; });
 }

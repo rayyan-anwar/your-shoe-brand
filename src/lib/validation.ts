@@ -46,6 +46,8 @@ export const productSchema = z.object({
   tiers: z.array(tierSchema).default([]),
 });
 export const productPatchSchema = productSchema.omit({ sku: true, variants: true, tiers: true }).partial();
+// Sellers may submit product details but cannot set publication status themselves.
+export const sellerProductSchema = productSchema.omit({ status: true });
 export const stockSchema = z.object({ delta: z.number().int().min(-1000000).max(1000000).refine((n) => n !== 0, "Delta cannot be zero"), reason: z.enum(["RECEIPT", "ADJUSTMENT", "RETURN"]), note: opt(txt(300)) });
 const ref = { variantId: z.string().min(1).optional(), variantSku: z.string().trim().min(1).max(80).optional() };
 const oneRef = (v: { variantId?: string; variantSku?: string }) => !!v.variantId !== !!v.variantSku;
