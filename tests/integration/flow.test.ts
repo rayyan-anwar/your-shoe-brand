@@ -98,6 +98,8 @@ describe("seller product submissions", () => {
     expect(saved.sellerId).toBe(application.id);
     expect(await code(Cat.publicProduct(created.slug))).toBe("NOT_FOUND");
     expect((await Cat.publicProducts(V_listQuery())).items.some((p) => p.sku === "SELLER-001")).toBe(false);
+    await Cat.updateProduct(admin.id, created.id, V.productPatchSchema.parse({ status: "PUBLISHED" }));
+    expect((await Cat.publicProduct(created.slug)).id).toBe(created.id);
   });
 });
 
