@@ -51,13 +51,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Generate VAYRO baseline database SQL
+        run: |
+          mkdir -p /tmp/vayro-baseline
+          cp prisma/migrations/20261227190000_vayro_baseline/migration.sql /tmp/vayro-baseline/migration.sql
+          sha256sum /tmp/vayro-baseline/migration.sql > /tmp/vayro-baseline/checksum.txt
+      - name: Validate full baseline on an empty PostgreSQL database
+        run: |
+          createdb -h localhost -U postgres vayro_baseline_test
+          psql -h localhost -U postgres -d vayro_baseline_test -v ON_ERROR_STOP=1 -f prisma/migrations/20261227190000_vayro_baseline/migration.sql
+          test "$(psql -h localhost -U postgres -d vayro_baseline_test -Atc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'")" -eq 46
+          test "$(psql -h localhost -U postgres -d vayro_baseline_test -Atc "SELECT COUNT(*) FROM pg_indexes WHERE schemaname='public' AND indexname='Address_one_default_per_user'")" -eq 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vayro-baseline-database-sql
+          path: /tmp/vayro-baseline/
       - name: Install PDF inspection utility
         run: sudo apt-get install -y poppler-utils
-      - name: Validate discovery migration on a clean PostgreSQL database
-        run: |
-          createdb -h localhost -U postgres shoe_migration_test
-          psql -h localhost -U postgres -d shoe_migration_test -v ON_ERROR_STOP=1 -f prisma/migrations/20261225210000_vayro_brand_discovery/migration.sql
-          test "$(psql -h localhost -U postgres -d shoe_migration_test -Atc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('BrandSource','BrandDiscoveryCandidate','ProductDiscoveryCandidate','CatalogueDiscoveryRun')")" -eq 4
       - name: Validate Prisma schema
         run: npx prisma validate
       - name: Generate Prisma client
@@ -75,6 +85,7 @@ jobs:
         run: |
           npx prisma db push --skip-generate --force-reset
           psql -h localhost -U postgres -d shoe_test -v ON_ERROR_STOP=1 -f prisma/sql/post-init.sql
+          npx prisma migrate resolve --applied 20261227190000_vayro_baseline
           npx tsx prisma/seed.ts
           printf 'DATABASE_URL=%s\\n' "$DATABASE_URL" > .env
           npm run db:seed:discovery
