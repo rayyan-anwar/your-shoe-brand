@@ -6,7 +6,7 @@ import { slugify } from "../format";
 import { applyDiscount, tiersForGroup, validateTierSet } from "../pricing";
 import { D, s2 } from "../money";
 import type { SessionUser } from "../auth/session";
-import type { categorySchema, productPatchSchema, productSchema, stockSchema, tierSchema } from "../validation";
+import type { categorySchema, productPatchSchema, productSchema, sellerProductSchema, stockSchema, tierSchema } from "../validation";
 import { audit, safeRevalidate } from "./common";
 
 export const listQuery = z.object({
