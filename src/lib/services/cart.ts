@@ -5,14 +5,12 @@ import { priceLines } from "../pricing";
 import { parseBulkOrderCsv } from "../csv";
 import { toLine, variantInclude } from "./lines";
 
-const need = (u: SessionUser) => { if (!isApprovedDistributor(u)) throw new HttpError(403, "Only approved distributors can order at wholesale prices. You can request a quotation instead.", "NOT_DISTRIBUTOR"); };
 export async function cartView(user: SessionUser) {
   const items = await db.cartItem.findMany({ where: { cart: { userId: user.id } }, include: { variant: { include: variantInclude } }, orderBy: { id: "asc" } });
-  const r = priceLines(items.map((i) => toLine(i.variant, i.qty)), { groupId: user.distributor?.pricingGroupId ?? null, discountPct: user.distributor?.discountPct });
+  const r = priceLines(items.map((i) => toLine(i.variant, i.qty, isApprovedDistributor(user) ? undefined : i.variant.product.srp?.toString() ?? null)), { groupId: user.distributor?.pricingGroupId ?? null, discountPct: user.distributor?.discountPct });
   return { items: r.lines.map((l) => ({ variantId: l.variantId, sku: l.sku, productName: l.productName, size: l.size, color: l.color, qty: l.qty, unitPrice: l.unitPrice, lineTotal: l.lineTotal })), issues: r.issues, subtotal: r.subtotal };
 }
 export async function setCartItem(user: SessionUser, ref: { variantId?: string; variantSku?: string }, qty: number) {
-  need(user);
   const v = await db.productVariant.findFirst({ where: ref.variantId ? { id: ref.variantId } : { sku: ref.variantSku ?? "" }, select: { id: true, product: { select: { status: true } } } });
   if (!v || v.product.status !== "PUBLISHED") throw new HttpError(404, "That item is not available.", "NOT_FOUND");
   const variantId = v.id;
