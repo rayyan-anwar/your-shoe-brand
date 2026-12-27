@@ -16,7 +16,7 @@ export default function Cart({initial}:{initial:View}) {
   {cart.items.length===0?<div className="card"><h2>Your cart is empty</h2><p className="mute">Browse the VAYRO catalogue and add footwear to your cart.</p><Link className="btn" href="/products">Shop footwear</Link></div>:<>
    <div className="grid">{cart.items.map((item)=><article className="card" key={item.variantId}>
     <h2 style={{fontSize:"1.1rem"}}>{item.productName}</h2><p className="mute">SKU {item.sku} · Size {item.size} · {item.color}</p>
-    <p>{money(item.unitPrice)} each</p><label htmlFor={`qty-${item.variantId}`}>Quantity</label><input id={`qty-${item.variantId}`} type="number" min="0" max="100000" value={item.qty} disabled={busy} onChange={(e)=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=0&&n<=100000)setQty(item,n);}}/>
+    <p>{money(item.unitPrice)} each</p><span>Quantity</span><div className="actions"><button type="button" className="btn btn-ghost" aria-label="Decrease quantity" disabled={busy||item.qty<=1} onClick={()=>setQty(item,item.qty-1)}>−</button><strong>{item.qty}</strong><button type="button" className="btn btn-ghost" aria-label="Increase quantity" disabled={busy||item.qty>=100000} onClick={()=>setQty(item,item.qty+1)}>+</button></div>
     <p><strong>{money(item.lineTotal)}</strong></p><button className="btn btn-ghost" disabled={busy} type="button" onClick={()=>setQty(item,0)}>Remove</button>
    </article>)}</div>
    {cart.issues.length>0&&<ul className="err">{cart.issues.map((i,n)=><li key={n}>{i.message}</li>)}</ul>}
