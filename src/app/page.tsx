@@ -339,21 +339,7 @@ export default async function Home() {
         {quickLinks.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
       </nav>
 
-      <section className="shop-hero" aria-labelledby="shop-title">
-        <div className="shop-hero-copy">
-          <div className="shop-hero-brand" aria-label="VAYRO footwear brand">
-            <svg viewBox="0 0 150 66" role="img" aria-label="VAYRO infinity shoe emblem">
-              <path d="M12 39c8-1 16-5 23-12l13-13c3-3 8-3 11 0l12 12c8 7 18 10 29 11l23 2c7 1 12 6 12 12 0 5-4 8-10 8H27C15 59 7 54 7 47c0-4 2-7 5-8Z" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round"/>
-              <path d="M9 48c19 5 41 4 62 4h56c5 0 8-2 9-5M76 35c-6-8-12-10-17-6-6 5-3 13 3 13 5 0 8-5 14-8 6-4 11-9 17-5 6 5 3 13-3 13-5 0-8-5-14-7Z" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-            </svg>
-            <span>VAYRO</span><small>FOOTWEAR MARKETPLACE</small>
-          </div>
-          <span className="shop-kicker">YOUR NEXT PAIR STARTS HERE</span>
-          <h1 id="shop-title">Every step.<br/><em>More choice.</em></h1>
-          <p>Explore everyday essentials, standout sneakers and footwear from brands and sellers in one marketplace.</p>
-          <div className="shop-hero-actions"><Link className="shop-primary" href="/products">Shop all footwear <span>→</span></Link><Link className="shop-secondary" href="/finder">Find your perfect pair</Link></div>
-          <div className="shop-trust"><span>Curated footwear</span><i/> <span>Retail & wholesale</span><i/> <span>Approved sellers</span></div>
-        </div>
+      <section className="shop-hero shop-hero-tiles-only" aria-label="VAYRO featured footwear tiles">
         <StorefrontJourney
           sneakerImage={<img src={officialBrandPhotos.adidas.url} alt={officialBrandPhotos.adidas.alt} loading="lazy" referrerPolicy="no-referrer"/>}
           brandsImage={<img src={officialBrandPhotos.nike.url} alt={officialBrandPhotos.nike.alt} loading="lazy" referrerPolicy="no-referrer"/>}
