@@ -313,3 +313,66 @@
   .vayro-shop .vayro-tile-board { grid-template-rows: 280px 190px !important; }
   .vayro-shop .vayro-tile-feature-caption strong { font-size: 1.45rem; }
 }
+
+
+/* Correct the four hero tiles: real footwear imagery, clear copy and a stable mobile stack. */
+.vayro-shop .vayro-tile-board {
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  min-height:650px;
+  gap:12px;
+}
+.vayro-shop .vayro-tile-feature { grid-column:1; grid-row:1 / span 3; }
+.vayro-shop .vayro-tile-sneakers { grid-column:2; grid-row:1; }
+.vayro-shop .vayro-tile-market { grid-column:2; grid-row:2; }
+.vayro-shop .vayro-tile-business { grid-column:2; grid-row:3; }
+.vayro-shop .vayro-tile-photo {
+  position:absolute;
+  inset:16% 8% 29%;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  pointer-events:none;
+}
+.vayro-shop .vayro-tile-photo img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  filter:drop-shadow(0 14px 12px rgba(12,11,10,.18));
+  mix-blend-mode:multiply;
+}
+.vayro-shop .vayro-tile-sneakers .vayro-tile-photo img { transform:rotate(-8deg); }
+.vayro-shop .vayro-tile-market .vayro-tile-photo img { transform:rotate(-5deg) scale(.94); }
+.vayro-shop .vayro-tile-business .vayro-tile-photo img { transform:rotate(-7deg) scale(.92); }
+.vayro-shop .vayro-tile-card-copy {
+  left:1.2rem; right:1.2rem; bottom:1rem;
+  display:flex; align-items:end; justify-content:space-between; gap:.6rem;
+}
+.vayro-shop .vayro-tile-card-copy strong { font-size:clamp(1.25rem,2vw,1.8rem); line-height:.98; }
+.vayro-shop .vayro-tile-card-copy small { white-space:nowrap; font-size:.66rem; }
+.vayro-shop .vayro-tile-art,.vayro-shop .vayro-tile-business-mark { display:none !important; }
+@media(max-width:860px) {
+  .vayro-shop .vayro-tile-board {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:320px repeat(3,220px);
+    min-height:0;
+  }
+  .vayro-shop .vayro-tile-feature,
+  .vayro-shop .vayro-tile-sneakers,
+  .vayro-shop .vayro-tile-market,
+  .vayro-shop .vayro-tile-business { grid-column:1; grid-row:auto; }
+  .vayro-shop .vayro-tile-photo { inset:12% 15% 25%; }
+  .vayro-shop .vayro-tile-card-copy { left:1rem;right:1rem;bottom:.9rem; }
+}
+@media(max-width:520px) {
+  .vayro-shop .vayro-tile-board { grid-template-rows:300px repeat(3,205px); gap:10px; }
+  .vayro-shop .vayro-tile { border-radius:17px; padding:1rem; }
+  .vayro-shop .vayro-tile-feature-image { inset:14% 4% 25%; }
+  .vayro-shop .vayro-tile-feature-caption { left:1rem;right:1rem;bottom:1rem; }
+  .vayro-shop .vayro-tile-feature-caption strong { font-size:1.7rem; }
+  .vayro-shop .vayro-tile-photo { inset:10% 17% 27%; }
+  .vayro-shop .vayro-tile-card-copy strong { font-size:1.35rem; }
+}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-photo img { mix-blend-mode:normal; }
