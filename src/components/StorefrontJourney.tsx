@@ -5,30 +5,29 @@ import Link from "next/link";
 
 export default function StorefrontJourney({ children }: { children: ReactNode }) {
   return (
-    <div className="shop-hero-visual vayro-tile-board" aria-label="VAYRO footwear collection tiles">
+    <div className="shop-hero-visual vayro-tile-board" aria-label="Explore VAYRO footwear">
       <Link href="/products" className="vayro-tile vayro-tile-feature">
-        <div className="vayro-tile-eyebrow"><span>01 / THE COLLECTION</span><span>EXPLORE ↗</span></div>
+        <div className="vayro-tile-eyebrow"><span>VAYRO / FOOTWEAR EDIT</span><span>01 — 04</span></div>
         <div className="vayro-tile-feature-image">{children}</div>
-        <div className="vayro-tile-feature-caption"><span>THE EVERYDAY EDIT</span><strong>Find your next<br/>favourite pair.</strong></div>
+        <div className="vayro-tile-feature-caption">
+          <span>THE DAILY ROTATION</span>
+          <div><strong>Good shoes.<br/>Great days.</strong><small>Explore the collection <b>↗</b></small></div>
+        </div>
       </Link>
-      <Link href="/categories/sneakers" className="vayro-tile vayro-tile-sneakers">
-        <span className="vayro-tile-index">02 / STYLE</span>
-        <strong>Sneakers<br/><i>with character.</i></strong>
-        <span className="vayro-tile-arrow">↗</span>
-        <div className="vayro-tile-orbit" aria-hidden="true"/>
+      <Link href="/products?category=sneakers" className="vayro-tile vayro-tile-sneakers">
+        <span className="vayro-tile-index">02 / SNEAKERS</span>
+        <div className="vayro-tile-art sneaker-art" aria-hidden="true"><span/></div>
+        <div className="vayro-tile-card-copy"><strong>Move<br/>your way.</strong><small>Everyday sneakers <b>↗</b></small></div>
       </Link>
       <Link href="/products" className="vayro-tile vayro-tile-market">
-        <span className="vayro-tile-index">03 / DISCOVER</span>
-        <strong>Many brands.<br/>One destination.</strong>
-        <span className="vayro-tile-copy">Explore Indian labels and global footwear names.</span>
-        <span className="vayro-tile-arrow">↗</span>
-        <div className="vayro-tile-brand-marks" aria-hidden="true"><b>V.</b><b>NIKE</b><b>adidas</b></div>
+        <span className="vayro-tile-index">03 / THE LINE-UP</span>
+        <div className="vayro-tile-art collection-art" aria-hidden="true"><span/><span/><span/></div>
+        <div className="vayro-tile-card-copy"><strong>Brands worth<br/>knowing.</strong><small>Explore the line-up <b>↗</b></small></div>
       </Link>
       <Link href="/become-a-distributor" className="vayro-tile vayro-tile-business">
-        <span className="vayro-tile-index">04 / BUSINESS</span>
-        <strong>Make room<br/>for your brand.</strong>
-        <span className="vayro-tile-copy">Sell and grow with VAYRO.</span>
-        <span className="vayro-tile-arrow">↗</span>
+        <span className="vayro-tile-index">04 / SELL WITH US</span>
+        <div className="vayro-tile-business-mark" aria-hidden="true">V.</div>
+        <div className="vayro-tile-card-copy"><strong>Your brand<br/>belongs here.</strong><small>Become a seller <b>↗</b></small></div>
       </Link>
     </div>
   );
