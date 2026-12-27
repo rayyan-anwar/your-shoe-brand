@@ -267,7 +267,7 @@ export default async function Home() {
     photoSource: "",
     status: "PUBLISHED PRODUCT",
   }));
-  const categoryNames = cats.length ? cats : [
+  const combinedMarketplaceCards = publishedMarketplaceCards;\n\n  const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
   ];
