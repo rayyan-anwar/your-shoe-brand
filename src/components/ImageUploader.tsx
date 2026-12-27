@@ -1,11 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-export default function ImageUploader({ productId }: { productId: string }) {
+export default function ImageUploader({ productId, uploadEndpoint }: { productId: string; uploadEndpoint?: string }) {
   const router = useRouter(); const [msg, setMsg] = useState(""); const [err, setErr] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setMsg(""); setErr({}); const form = e.currentTarget;
-    const r = await fetch(`/api/admin/products/${productId}/images`, { method: "POST", body: new FormData(form) }); const d = await r.json().catch(() => ({}));
+    const r = await fetch(uploadEndpoint ?? `/api/admin/products/${productId}/images`, { method: "POST", body: new FormData(form) }); const d = await r.json().catch(() => ({}));
     if (!r.ok) { setErr(d?.error?.fields ?? d?.error?.details?.fields ?? {}); setMsg(d?.error?.message ?? "Upload failed."); } else { setMsg("Image added."); form.reset(); router.refresh(); } setBusy(false);
   }
   return (<form onSubmit={submit} noValidate><label htmlFor="img-file">Photo (JPEG, PNG or WebP, up to 8 MB, at least 300×300)</label><input id="img-file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
