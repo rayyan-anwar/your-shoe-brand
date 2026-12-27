@@ -115,7 +115,7 @@ export async function adjustStock(actorId: string, variantId: string, i: z.infer
     return { onHand: v.onHand, reserved: v.reserved };
   });
 }
-export const adminProducts = (q: string | undefined, page: number) => db.product.findMany({ where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}, include: { category: { select: { name: true } }, variants: { select: { id: true, sku: true, onHand: true, reserved: true } }, tiers: true }, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25 });
+export const adminProducts = (q: string | undefined, page: number) => db.product.findMany({ where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}, include: { category: { select: { name: true } }, seller: { select: { code: true, displayName: true, status: true } }, variants: { select: { id: true, sku: true, onHand: true, reserved: true } }, tiers: true }, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25 });
 
 export async function categoryPage(slug: string, page: number) {
   const c = await db.category.findUnique({ where: { slug }, select: { name: true, slug: true, description: true, seoTitle: true, seoDescription: true } });
