@@ -69,6 +69,7 @@ const officialBrandSlides = [
 
 export default function StorefrontJourney({ items }: Props) {
   const [start, setStart] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const slides = useMemo(() => {
     const live = items.map((item) => ({ ...item, photo: null as string | null }));
     const liveBrands = new Set(live.map((item) => item.brand.trim().toLowerCase()));
@@ -79,19 +80,19 @@ export default function StorefrontJourney({ items }: Props) {
   }, [items]);
 
   useEffect(() => {
-    if (slides.length <= 4) return;
+    if (slides.length <= 4 || isPaused) return;
     const timer = window.setInterval(() => setStart((current) => (current + 4) % slides.length), 3000);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, isPaused]);
 
   const visible = Array.from({ length: Math.min(4, slides.length) }, (_, slot) =>
     slides.length ? slides[(start + slot) % slides.length] : null
   );
   const tileClasses = ["vayro-tile-feature", "vayro-tile-sneakers", "vayro-tile-market", "vayro-tile-business"];
   return (
-    <div className="shop-hero-visual vayro-tile-board" aria-label="All footwear brands, rotating every three seconds">
+    <div className="shop-hero-visual vayro-tile-board" aria-label={isPaused ? "Footwear brand and product slides paused" : "All footwear brands, rotating every three seconds"} data-rotation-paused={isPaused}>
       {visible.map((item, slot) => item ? (
-        <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`}>
+        <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`} onClick={() => setIsPaused(true)}>
           <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
             {item.image ? <ProductPicture img={item.image} sizes="(min-width: 900px) 45vw, 90vw" priority={slot === 0} /> :
               item.photo ? <img src={item.photo} alt={item.brand + " " + item.title + " official product photo"} loading={slot === 0 ? "eager" : "lazy"} /> :
@@ -107,7 +108,7 @@ export default function StorefrontJourney({ items }: Props) {
           </div>
         </Link>
       ) : null)}
-      {slides.length > 4 && <span className="vayro-tile-rotation-status" aria-live="polite">{Math.min(start + 4, slides.length)} / {slides.length} brand & product slides</span>}
+      {slides.length > 4 && <span className="vayro-tile-rotation-status" aria-live="polite">{isPaused ? "Paused on selected deck" : "Auto-changing every 3 seconds"} · {Math.min(start + 4, slides.length)} / {slides.length}</span>}
     </div>
   );
 }
