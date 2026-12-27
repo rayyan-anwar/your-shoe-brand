@@ -1,51 +1,68 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import ProductPicture, { type Pic } from "@/components/ProductPicture";
+import ShoePlaceholder from "@/components/ShoePlaceholder";
 
-type Props = {
-  children: ReactNode;
-  sneakerImage: ReactNode;
-  brandsImage: ReactNode;
-  sellerImage: ReactNode;
+type Shoe = {
+  brand: string;
+  title: string;
+  href: string;
+  price: string | null;
+  image: Pic | null;
 };
+
+type Props = { items: Shoe[] };
 
 function BrandWordmark({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <span className={`vayro-brand-wordmark ${className}`}>{children}</span>;
 }
 
-export default function StorefrontJourney({ children, sneakerImage, brandsImage, sellerImage }: Props) {
+export default function StorefrontJourney({ items }: Props) {
+  const [start, setStart] = useState(0);
+  useEffect(() => {
+    if (items.length <= 4) return;
+    const timer = window.setInterval(() => {
+      setStart((current) => (current + 4) % items.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [items.length]);
+
+  const visible = Array.from({ length: Math.min(4, items.length) }, (_, slot) =>
+    items.length ? items[(start + slot) % items.length] : null
+  );
+
+  const tileClasses = ["vayro-tile-feature", "vayro-tile-sneakers", "vayro-tile-market", "vayro-tile-business"];
   return (
-    <div className="shop-hero-visual vayro-tile-board" aria-label="Shop footwear brands">
-      <Link href="/products" className="vayro-tile vayro-tile-feature">
-        <div className="vayro-tile-feature-image">{children}</div>
-        <div className="vayro-tile-brand-lockup vayro-lockup-vayro">
-          <span className="vayro-mark" aria-hidden="true">⌁</span>
-          <BrandWordmark>VAYRO</BrandWordmark>
-        </div>
-        <div className="vayro-tile-feature-caption">
-          <strong>Footwear for<br/>every step.</strong>
-          <small>Shop collection <b>↗</b></small>
-        </div>
-      </Link>
-
-      <Link href="/products?brand=adidas" className="vayro-tile vayro-tile-sneakers">
-        <div className="vayro-tile-photo">{sneakerImage}</div>
-        <div className="vayro-tile-brand-lockup"><BrandWordmark className="vayro-wordmark-adidas">adidas</BrandWordmark></div>
-        <div className="vayro-tile-card-copy"><strong>Originals &<br/>everyday sneakers.</strong><small>Shop adidas <b>↗</b></small></div>
-      </Link>
-
-      <Link href="/products?brand=nike" className="vayro-tile vayro-tile-market">
-        <div className="vayro-tile-photo">{brandsImage}</div>
-        <div className="vayro-tile-brand-lockup"><BrandWordmark className="vayro-wordmark-nike">NIKE</BrandWordmark></div>
-        <div className="vayro-tile-card-copy"><strong>Sport-inspired<br/>street style.</strong><small>Shop Nike <b>↗</b></small></div>
-      </Link>
-
-      <Link href="/products?brand=woodland" className="vayro-tile vayro-tile-business">
-        <div className="vayro-tile-photo">{sellerImage}</div>
-        <div className="vayro-tile-brand-lockup"><BrandWordmark className="vayro-wordmark-woodland">WOODLAND</BrandWordmark></div>
-        <div className="vayro-tile-card-copy"><strong>Made for the<br/>outdoors.</strong><small>Shop Woodland <b>↗</b></small></div>
-      </Link>
+    <div className="shop-hero-visual vayro-tile-board" aria-label="Live rotating footwear collection">
+      {visible.map((item, slot) => item ? (
+        <Link
+          href={item.href}
+          className={`vayro-tile ${tileClasses[slot]}`}
+          key={item.href + "-" + slot}
+          aria-label={`View ${item.title} by ${item.brand}`}
+        >
+          <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
+            {item.image
+              ? <ProductPicture img={item.image} sizes="(min-width: 900px) 45vw, 90vw" priority={slot === 0} />
+              : <ShoePlaceholder label={item.title + " product image"} />}
+          </div>
+          <div className={`vayro-tile-brand-lockup ${slot === 0 ? "vayro-lockup-vayro" : ""}`}>
+            {slot === 0 && <span className="vayro-mark" aria-hidden="true">⌁</span>}
+            <BrandWordmark>{item.brand || "VAYRO"}</BrandWordmark>
+          </div>
+          <div className={slot === 0 ? "vayro-tile-feature-caption" : "vayro-tile-card-copy"}>
+            <strong>{item.title}</strong>
+            <small>{item.price ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(item.price)) : "View product"} <b>↗</b></small>
+          </div>
+        </Link>
+      ) : null)}
+      {items.length > 4 && (
+        <span className="vayro-tile-rotation-status" aria-live="polite">
+          {Math.min(start + 4, items.length)} / {items.length} footwear products
+        </span>
+      )}
     </div>
   );
 }
