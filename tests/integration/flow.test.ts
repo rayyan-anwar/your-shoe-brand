@@ -55,7 +55,7 @@ describe("1. setup, settings, catalogue", () => {
   });
   it("creates a product with variants and tiers, and the public view shows no prices or stock counts", async () => {
     const cat = await Cat.createCategory(admin.id, V.categorySchema.parse({ name: "Casual Shoes" }));
-    const p = await Cat.createProduct(admin.id, V.productSchema.parse({ sku: "MCS-101", name: "Men's Casual Shoe", description: "Casual lace-up shoe", categoryId: cat.id, moq: 12, gstRate: "5", status: "PUBLISHED", variants: [{ size: "8", color: "Black", onHand: 100 }, { size: "9", color: "Brown", onHand: 100 }], tiers: [{ minQty: 12, maxQty: 49, unitPrice: "350.00" }, { minQty: 50, maxQty: 199, unitPrice: "320.00" }, { minQty: 200, maxQty: null, unitPrice: "290.00" }] }));
+    const p = await Cat.createProduct(admin.id, V.productSchema.parse({ sku: "MCS-101", name: "Men's Casual Shoe", description: "Casual lace-up shoe", categoryId: cat.id, moq: 12, srp: "499.00", gstRate: "5", status: "PUBLISHED", variants: [{ size: "8", color: "Black", onHand: 100 }, { size: "9", color: "Brown", onHand: 100 }], tiers: [{ minQty: 12, maxQty: 49, unitPrice: "350.00" }, { minQty: 50, maxQty: 199, unitPrice: "320.00" }, { minQty: 200, maxQty: null, unitPrice: "290.00" }] }));
     productId = p.id; slug = p.slug; expect(slug).toBe("mens-casual-shoe-mcs-101");
     const list = JSON.stringify(await Cat.publicProducts(V_listQuery())); const one = JSON.stringify(await Cat.publicProduct(slug));
     for (const s of [list, one]) { expect(s).not.toMatch(/unitPrice|350|320|290|onHand|reserved/); }
@@ -97,8 +97,13 @@ describe("2. distributor application and approval", () => {
   it("keeps a registered customer away from wholesale prices", async () => {
     jar.store.clear(); await Auth.registerUser(V.registerSchema.parse({ email: "retail@example.com", name: "Retail Rita", password: PW }));
     const rita = (await getCurrentUser())!; expect(rita.role).toBe("BUSINESS_CUSTOMER");
-    expect(await code(Cart.setCartItem(rita, { variantSku: sku("8", "BLA") }, 12))).toBe("NOT_DISTRIBUTOR");
-    expect(await code(Orders.placeOrder(rita, { kind: "cart" }, V.checkoutSchema.parse({ paymentMethod: "BANK_TRANSFER", shippingAddress: addr }), key()))).toBe("NOT_DISTRIBUTOR");
+    const cart = await Cart.setCartItem(rita, { variantSku: sku("8", "BLA") }, 12);
+    expect(cart.items).toHaveLength(1);
+    expect(cart.items[0].unitPrice).toBe("499.00");
+    expect(cart.issues).toHaveLength(0);
+    expect(await code(Orders.placeOrder(rita, { kind: "cart" }, V.checkoutSchema.parse({ paymentMethod: "BANK_TRANSFER", shippingAddress: addr }), key()))).toBe("OK");
+    const retailOrder = await db.order.findFirstOrThrow({ where: { userId: rita.id }, include: { items: true } });
+    expect(retailOrder.items[0].unitPrice.toString()).toBe("499");
   });
 });
 
