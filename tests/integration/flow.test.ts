@@ -16,6 +16,8 @@ import * as Pay from "../../src/lib/services/payments";
 import * as Quotes from "../../src/lib/services/quotations";
 import * as Admin from "../../src/lib/services/admin";
 import * as Settings from "../../src/lib/services/settings";
+import * as SellerServices from "../../src/lib/services/sellers";
+import * as SellerReview from "../../src/lib/services/seller-review";
 
 const PW = "correct-horse-battery";
 const addr = { name: "Ravi Traders", line1: "12 Market Road", city: "Kochi", state: "Kerala", pin: "682001" };
@@ -69,6 +71,36 @@ describe("1. setup, settings, catalogue", () => {
   });
 });
 function V_listQuery() { return Cat.listQuery.parse({}); }
+
+describe("seller product submissions", () => {
+  it("keeps seller products private until an approved seller is reviewed and an admin publishes them", async () => {
+    await Auth.registerUser(V.registerSchema.parse({ email: "seller@example.com", name: "Seller One", password: PW }));
+    const sellerUser = await signIn("seller@example.com");
+    const application = await SellerServices.applyAsSeller(sellerUser, V.sellerApplicationSchema.parse({
+      legalName: "Seller One Footwear", displayName: "Seller One Store", phone: "9876543210",
+      addressLine1: "12 Market Road", city: "Kochi", state: "Kerala", pin: "682001"
+    }));
+    expect(application.status).toBe("PENDING");
+    const category = await db.category.findFirstOrThrow();
+    const submission = V.sellerProductSchema.parse({
+      sku: "SELLER-001", name: "Seller Draft Sneaker", description: "Seller-submitted sneaker for review",
+      categoryId: category.id, brand: "Seller One", moq: 1, srp: "799.00", gstRate: "5",
+      variants: [{ size: "8", color: "White", onHand: 20 }],
+      tiers: [{ minQty: 1, maxQty: null, unitPrice: "500.00" }]
+    });
+    expect(await code(Cat.createSellerProduct(sellerUser, submission))).toBe("SELLER_NOT_APPROVED");
+    await SellerReview.reviewSeller(admin, application.id, V.sellerReviewSchema.parse({ status: "APPROVED", commissionBps: 1000 }));
+    const approvedSeller = await signIn("seller@example.com");
+    const created = await Cat.createSellerProduct(approvedSeller, submission);
+    expect(created.status).toBe("DRAFT");
+    const saved = await db.product.findUniqueOrThrow({ where: { id: created.id }, select: { sellerId: true, status: true } });
+    expect(saved).toMatchObject({ status: "DRAFT" });
+    expect(saved.sellerId).toBe(application.id);
+    expect(await code(Cat.publicProduct(created.slug))).toBe("NOT_FOUND");
+    expect((await Cat.publicProducts(V_listQuery())).items.some((p) => p.sku === "SELLER-001")).toBe(false);
+  });
+});
+
 
 describe("2. distributor application and approval", () => {
   it("blocks duplicates, never grants access on submit, and approves into a working account", async () => {
