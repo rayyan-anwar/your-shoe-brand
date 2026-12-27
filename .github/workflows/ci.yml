@@ -56,7 +56,7 @@ jobs:
           mkdir -p /tmp/vayro-baseline
           npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/vayro-baseline/migration.sql
           cat prisma/sql/post-init.sql >> /tmp/vayro-baseline/migration.sql
-          printf '\\nCREATE UNIQUE INDEX \\\"Address_one_default_per_user\\\" ON \\\"Address\\\"(\\\"userId\\\") WHERE \\\"isDefault\\\" = true;\\n' >> /tmp/vayro-baseline/migration.sql
+          printf '\nCREATE UNIQUE INDEX "Address_one_default_per_user" ON "Address"("userId") WHERE "isDefault" = true;\n' >> /tmp/vayro-baseline/migration.sql
           sha256sum /tmp/vayro-baseline/migration.sql > /tmp/vayro-baseline/checksum.txt
       - uses: actions/upload-artifact@v4
         with:
