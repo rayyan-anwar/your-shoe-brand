@@ -1,41 +1,35 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-
-const steps = [
-  { label: "Discover", title: "Find your next favourite.", detail: "Explore footwear across trusted labels, independent sellers and everyday essentials.", number: "01" },
-  { label: "Compare", title: "The right fit, clearly.", detail: "Compare styles, seller details and published prices before you decide.", number: "02" },
-  { label: "Choose", title: "Make it your pair.", detail: "Open product details, check availability and choose the size and quantity that work for you.", number: "03" },
-  { label: "Checkout", title: "From selection to doorstep.", detail: "A straightforward marketplace journey with order updates and seller fulfilment.", number: "04" },
-];
+import { type ReactNode } from "react";
+import Link from "next/link";
 
 export default function StorefrontJourney({ children }: { children: ReactNode }) {
-  const [active, setActive] = useState(0);
   return (
-    <div className="shop-hero-visual vayro-journey" aria-label="Interactive VAYRO shopping journey">
-      <div className="vayro-journey-top"><span>THE VAYRO EDIT</span><span>01 / 04</span></div>
-      <div className="vayro-isometric-stage">
-        <div className="vayro-iso-shadow" />
-        <div className="vayro-iso-platform platform-back" />
-        <div className="vayro-iso-platform platform-mid" />
-        <div className="vayro-iso-platform platform-front" />
-        <div className="vayro-iso-product">{children}</div>
-        <span className="vayro-iso-orbit orbit-one" />
-        <span className="vayro-iso-orbit orbit-two" />
-        <span className="vayro-iso-index">{steps[active].number}</span>
-      </div>
-      <div className="vayro-journey-copy" aria-live="polite">
-        <span>{steps[active].label} THE MARKETPLACE</span>
-        <strong>{steps[active].title}</strong>
-        <p>{steps[active].detail}</p>
-      </div>
-      <div className="vayro-journey-tabs" role="tablist" aria-label="Explore the VAYRO shopping journey">
-        {steps.map((step, index) => (
-          <button key={step.number} type="button" role="tab" aria-selected={active === index} className={active === index ? "is-active" : ""} onClick={() => setActive(index)}>
-            <span>{step.number}</span>{step.label}
-          </button>
-        ))}
-      </div>
+    <div className="shop-hero-visual vayro-tile-board" aria-label="VAYRO footwear collection tiles">
+      <Link href="/products" className="vayro-tile vayro-tile-feature">
+        <div className="vayro-tile-eyebrow"><span>01 / THE COLLECTION</span><span>EXPLORE ↗</span></div>
+        <div className="vayro-tile-feature-image">{children}</div>
+        <div className="vayro-tile-feature-caption"><span>THE EVERYDAY EDIT</span><strong>Find your next<br/>favourite pair.</strong></div>
+      </Link>
+      <Link href="/categories/sneakers" className="vayro-tile vayro-tile-sneakers">
+        <span className="vayro-tile-index">02 / STYLE</span>
+        <strong>Sneakers<br/><i>with character.</i></strong>
+        <span className="vayro-tile-arrow">↗</span>
+        <div className="vayro-tile-orbit" aria-hidden="true"/>
+      </Link>
+      <Link href="/products" className="vayro-tile vayro-tile-market">
+        <span className="vayro-tile-index">03 / DISCOVER</span>
+        <strong>Many brands.<br/>One destination.</strong>
+        <span className="vayro-tile-copy">Explore Indian labels and global footwear names.</span>
+        <span className="vayro-tile-arrow">↗</span>
+        <div className="vayro-tile-brand-marks" aria-hidden="true"><b>V.</b><b>NIKE</b><b>adidas</b></div>
+      </Link>
+      <Link href="/become-a-distributor" className="vayro-tile vayro-tile-business">
+        <span className="vayro-tile-index">04 / BUSINESS</span>
+        <strong>Make room<br/>for your brand.</strong>
+        <span className="vayro-tile-copy">Sell and grow with VAYRO.</span>
+        <span className="vayro-tile-arrow">↗</span>
+      </Link>
     </div>
   );
 }
