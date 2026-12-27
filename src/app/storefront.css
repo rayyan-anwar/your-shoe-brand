@@ -1369,3 +1369,44 @@ html[data-theme="light"] .vayro-shop .vayro-marketplace-card { background:rgba(2
 .catalogue-filter-panel .filter-actions{display:flex;align-items:end;gap:.5rem;grid-column:span 2}
 .catalogue-filter-panel .filter-actions>*{min-height:40px;flex:1;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:600px){.catalogue-search-shell{border-radius:18px!important}.catalogue-search-row{gap:.35rem}.catalogue-search-row>input[type=search]{font-size:.8rem;padding:.6rem .5rem}.catalogue-search-submit,.catalogue-filter-drawer>summary{padding:.6rem .7rem;font-size:.75rem;min-height:40px}.catalogue-filter-panel{position:fixed;left:1rem;right:1rem;top:auto;bottom:1rem;width:auto;max-height:72vh;overflow:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;padding:.85rem}.catalogue-filter-panel .filter-actions{grid-column:1/-1}}
+
+
+/* VAYRO deck spacing correction: keep floating footwear inside its own tile footprint. */
+.vayro-shop .shop-hero-visual.vayro-tile-board{
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  min-height:540px!important;
+  grid-template-rows:repeat(3,minmax(135px,1fr))!important;
+  gap:16px!important;padding:8px 8px 28px!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo{inset:10% 2% 25%!important}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image{inset:12% 1% 24%!important}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo img{
+  transform:perspective(850px) rotateX(8deg) rotateY(-10deg) rotateZ(-5deg) scale(.94)!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image img{
+  transform:perspective(900px) rotateX(7deg) rotateY(-9deg) rotateZ(-5deg) scale(1.04)!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board>.vayro-tile:hover .vayro-tile-photo img{
+  transform:perspective(850px) translateY(-4px) rotateX(11deg) rotateY(-13deg) rotateZ(-6deg) scale(1.01)!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board>.vayro-tile:hover .vayro-tile-feature-image img{
+  transform:perspective(900px) translateY(-5px) rotateX(10deg) rotateY(-11deg) rotateZ(-6deg) scale(1.1)!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-brand-lockup{top:.55rem!important;left:.55rem!important;max-width:calc(100% - 1.1rem)!important}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-card-copy{left:.6rem!important;right:.6rem!important;bottom:.55rem!important}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-caption{left:.8rem!important;right:.8rem!important;bottom:.75rem!important}
+@media(max-width:860px){
+ .vayro-shop .shop-hero-visual.vayro-tile-board{grid-template-rows:230px 165px 165px!important;gap:18px 14px!important;padding:8px 6px 32px!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo{inset:8% 1% 26%!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo img{transform:perspective(760px) rotateX(7deg) rotateY(-9deg) rotateZ(-4deg) scale(.9)!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image img{transform:perspective(820px) rotateX(6deg) rotateY(-8deg) rotateZ(-4deg) scale(1.02)!important}
+}
+@media(max-width:520px){
+ .vayro-shop .shop-hero-visual.vayro-tile-board{grid-template-rows:205px 148px 148px!important;gap:16px 10px!important;padding:6px 4px 30px!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo{inset:7% 0 27%!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image{inset:10% 0 25%!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo img{transform:perspective(700px) rotateX(6deg) rotateY(-7deg) rotateZ(-3deg) scale(.86)!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image img{transform:perspective(760px) rotateX(5deg) rotateY(-7deg) rotateZ(-3deg) scale(.96)!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-card-copy strong{font-size:clamp(.82rem,3.8vw,1.05rem)!important;line-height:1.05!important}
+ .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-card-copy small{font-size:.52rem!important}
+}
