@@ -202,7 +202,10 @@ model Address {
   id        String      @id @default(cuid())
   userId    String
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      AddressType
+  type      AddressType @default(SHIPPING)
+  label     String      @default("Home")
+  name      String
+  phone     String?
   line1     String
   line2     String?
   city      String
@@ -210,7 +213,9 @@ model Address {
   pin       String
   country   String      @default("IN")
   isDefault Boolean     @default(false)
-  @@index([userId])
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  @@index([userId, isDefault])
 }
 
 model DistributorApplication {

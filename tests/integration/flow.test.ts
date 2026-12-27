@@ -55,7 +55,7 @@ describe("1. setup, settings, catalogue", () => {
   });
   it("creates a product with variants and tiers, and the public view shows no prices or stock counts", async () => {
     const cat = await Cat.createCategory(admin.id, V.categorySchema.parse({ name: "Casual Shoes" }));
-    const p = await Cat.createProduct(admin.id, V.productSchema.parse({ sku: "MCS-101", name: "Men's Casual Shoe", description: "Casual lace-up shoe", categoryId: cat.id, moq: 12, gstRate: "5", status: "PUBLISHED", variants: [{ size: "8", color: "Black", onHand: 100 }, { size: "9", color: "Brown", onHand: 100 }], tiers: [{ minQty: 12, maxQty: 49, unitPrice: "350.00" }, { minQty: 50, maxQty: 199, unitPrice: "320.00" }, { minQty: 200, maxQty: null, unitPrice: "290.00" }] }));
+    const p = await Cat.createProduct(admin.id, V.productSchema.parse({ sku: "MCS-101", name: "Men's Casual Shoe", description: "Casual lace-up shoe", categoryId: cat.id, moq: 12, srp: "499.00", gstRate: "5", status: "PUBLISHED", variants: [{ size: "8", color: "Black", onHand: 100 }, { size: "9", color: "Brown", onHand: 100 }], tiers: [{ minQty: 12, maxQty: 49, unitPrice: "350.00" }, { minQty: 50, maxQty: 199, unitPrice: "320.00" }, { minQty: 200, maxQty: null, unitPrice: "290.00" }] }));
     productId = p.id; slug = p.slug; expect(slug).toBe("mens-casual-shoe-mcs-101");
     const list = JSON.stringify(await Cat.publicProducts(V_listQuery())); const one = JSON.stringify(await Cat.publicProduct(slug));
     for (const s of [list, one]) { expect(s).not.toMatch(/unitPrice|350|320|290|onHand|reserved/); }
@@ -97,8 +97,11 @@ describe("2. distributor application and approval", () => {
   it("keeps a registered customer away from wholesale prices", async () => {
     jar.store.clear(); await Auth.registerUser(V.registerSchema.parse({ email: "retail@example.com", name: "Retail Rita", password: PW }));
     const rita = (await getCurrentUser())!; expect(rita.role).toBe("BUSINESS_CUSTOMER");
-    expect(await code(Cart.setCartItem(rita, { variantSku: sku("8", "BLA") }, 12))).toBe("NOT_DISTRIBUTOR");
-    expect(await code(Orders.placeOrder(rita, { kind: "cart" }, V.checkoutSchema.parse({ paymentMethod: "BANK_TRANSFER", shippingAddress: addr }), key()))).toBe("NOT_DISTRIBUTOR");
+    const retailCart = await Cart.setCartItem(rita, { variantSku: sku("8", "BLA") }, 12);
+    expect(retailCart.items).toHaveLength(1); expect(retailCart.items[0].unitPrice).toBe("499.00");
+    expect(await code(Orders.placeOrder(rita, { kind: "cart" }, V.checkoutSchema.parse({ paymentMethod: "BANK_TRANSFER", shippingAddress: addr }), key()))).toBe("OK");
+    const retailOrder = await db.order.findFirstOrThrow({ where: { userId: rita.id }, include: { items: true } });
+    expect(retailOrder.items[0].unitPrice.toString()).toBe("499");
   });
 });
 
@@ -136,14 +139,14 @@ describe("3. pricing, cart and checkout", () => {
     expect(r1.replayed).toBe(false); expect(r1.order.orderNumber).toMatch(/^ORD-\d{4}-\d{6}$/); expect(r1.order.grandTotal.toString()).toBe("4528");
     expect(r1.order.items[0]).toMatchObject({ sku: sku("8", "BLA"), qty: 12 }); expect(r1.order.status).toBe("PENDING"); expect(r1.order.paymentStatus).toBe("UNPAID");
     const r2 = await Orders.placeOrder(ravi, { kind: "cart" }, input, k); expect(r2.replayed).toBe(true); expect(r2.order.id).toBe(r1.order.id);
-    expect(await db.order.count()).toBe(1);
+    expect(await db.order.count({ where: { userId: ravi.id } })).toBe(1);
     expect(await code(Orders.placeOrder(await signIn("admin@example.com"), { kind: "cart" }, input, k))).toMatch(/NOT_DISTRIBUTOR|KEY_IN_USE/);
-    const v = await db.productVariant.findUniqueOrThrow({ where: { sku: sku("8", "BLA") } }); expect(v).toMatchObject({ onHand: 100, reserved: 12 });
+    const v = await db.productVariant.findUniqueOrThrow({ where: { sku: sku("8", "BLA") } }); expect(v).toMatchObject({ onHand: 100, reserved: 24 });
     expect((await Cart.cartView(ravi)).items).toHaveLength(0);
     expect(await code(Orders.placeOrder(ravi, { kind: "cart" }, input, "short"))).toBe("IDEMPOTENCY_KEY");
     // price changes after purchase never touch the stored order
     await Cat.setTiers(admin.id, productId, null, [{ minQty: 12, maxQty: null, unitPrice: "999.00" }]);
-    expect((await db.orderItem.findFirstOrThrow()).unitPrice.toString()).toBe("350");
+    expect((await db.orderItem.findFirstOrThrow({ where: { orderId: r1.order.id } })).unitPrice.toString()).toBe("350");
     await Cat.setTiers(admin.id, productId, null, [{ minQty: 12, maxQty: 49, unitPrice: "350.00" }, { minQty: 50, maxQty: 199, unitPrice: "320.00" }, { minQty: 200, maxQty: null, unitPrice: "290.00" }]);
   });
   it("never oversells: two simultaneous orders for the last stock → exactly one wins", async () => {
