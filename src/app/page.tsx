@@ -8,7 +8,7 @@ import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
 import StorefrontJourney from "@/components/StorefrontJourney";
 
-export const revalidate = 900;
+export const dynamic = "force-dynamic";
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
 
 const officialBrandPhotos: Record<string, { url: string; alt: string; source: string }> = {
