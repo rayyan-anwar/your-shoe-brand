@@ -35,7 +35,7 @@ export default function SiteHeader() {
         </form>
         <div className="shop-header-actions"><ThemeToggle/>
           <Link href="/login"><span className="header-action-icon">♙</span><span><small>Welcome</small><b>Sign in</b></span></Link>
-          <Link href="/dashboard"><span className="header-action-icon">▤</span><span><small>Track & manage</small><b>Your account</b></span></Link>
+          <Link href="/dashboard/cart"><span className="header-action-icon">🛍</span><span><small>Shopping</small><b>Your cart</b></span></Link><Link href="/dashboard"><span className="header-action-icon">▤</span><span><small>Track & manage</small><b>Your account</b></span></Link>
         </div>
       </div>
       <div className="shop-header-sub">
