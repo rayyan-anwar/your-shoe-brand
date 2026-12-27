@@ -18,8 +18,8 @@ export const listQuery = z.object({
 type Q = z.infer<typeof listQuery>;
 const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
 // Public catalogue visibility is default-deny for third-party inventory:
- // first-party legacy products (sellerId = null) remain visible, while seller-owned
- // products require an approved seller even when the caller does not filter by seller.
+// first-party legacy products (sellerId = null) remain visible, while seller-owned
+// products require an approved seller even when the caller does not filter by seller.
 const approvedSellerOrFirstParty: Prisma.ProductWhereInput = {
   OR: [{ sellerId: null }, { seller: { is: { status: "APPROVED" } } }],
 };
