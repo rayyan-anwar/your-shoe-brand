@@ -6,7 +6,6 @@ import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
-import BrandCarousel from "@/components/BrandCarousel";
 import StorefrontJourney from "@/components/StorefrontJourney";
 
 export const revalidate = 900;
@@ -327,6 +326,37 @@ export default async function Home() {
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
   const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];
+  const publishedMarketplaceCards = brandProducts.map((item) => ({
+    key: "product-" + item.slug,
+    brand: item.brand || "VAYRO",
+    title: item.name,
+    href: "/products/" + item.slug,
+    price: item.srp,
+    image: item.image,
+    photo: null as string | null,
+    photoAlt: "",
+    photoSource: "",
+    status: "PUBLISHED PRODUCT",
+  }));
+  const brandDirectoryCards = allBrandShowcase
+    .filter((brand) => !brandProducts.some((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()))
+    .map((brand) => {
+      const photo = officialBrandPhotos[brand.slug];
+      return {
+        key: "brand-" + brand.slug,
+        brand: brand.name,
+        title: photo?.alt.split(",")[0] ?? brand.models[0] ?? (brand.name + " footwear"),
+        href: "/products?brand=" + encodeURIComponent(brand.name),
+        price: null as string | null,
+        image: null,
+        photo: photo?.url ?? null,
+        photoAlt: photo?.alt ?? (brand.name + " footwear collection"),
+        photoSource: photo?.source ?? "",
+        status: "BRAND CATALOGUE",
+      };
+    });
+  const combinedMarketplaceCards = [...publishedMarketplaceCards, ...brandDirectoryCards];
+
   const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
@@ -349,20 +379,35 @@ export default async function Home() {
         </StorefrontJourney>
       </section>
 
-      <section className="shop-brand-section" aria-label="All footwear brands">
-        <div className="shop-brand-heading vayro-brand-wall-heading"><span className="vayro-brand-wall-mark">VAYRO</span><h2>Footwear brands.<br/><em>One destination.</em></h2></div>
-        <div className="shop-brand-group">
-          <div className="shop-brand-group-heading"><div><h3>Explore the collection</h3></div><span><b data-count-up={allBrandShowcase.length} data-count-suffix=" brands">{allBrandShowcase.length} brands</b></span></div>
-          <BrandCarousel label="All footwear brands">{allBrandShowcase.map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase() && item.image); const officialPhoto = officialBrandPhotos[brand.slug]; const productHref = match ? "/products/" + match.slug : "/products?brand=" + encodeURIComponent(brand.name); return <article key={brand.slug} className="shop-brand-tile" role="listitem">
-            <Link href={productHref} className="shop-brand-product-link" aria-label={match ? "View " + match.name : "Browse " + brand.name + " on VAYRO"}>
-              <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 24vw, (min-width: 600px) 42vw, 82vw"/> : officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}</div>
-              <div className="shop-brand-product-info"><span className="shop-brand-name">{brand.name}</span><strong>{match?.name ?? (officialPhoto?.alt.split(",")[0] ?? brand.models[0] ?? "Footwear collection")}</strong><span className="shop-brand-price">{match?.srp ? money(match.srp) : "Price not listed on VAYRO"}</span><small>{match ? "Published seller listing" : officialPhoto ? "Product photo · price not verified" : "Verified product listing awaited"}</small></div>
-            </Link>
-            <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Explore {brand.name} ↗</Link>
-          </article>; })}</BrandCarousel>
-          <p className="shop-brand-note">Brand names and product images are shown for discovery. Official product images are identified by source; seller listings appear when approved products are published.</p>
+      <section className="shop-brand-section vayro-marketplace-section" aria-label="Unified footwear marketplace">
+        <div className="shop-brand-heading vayro-marketplace-heading">
+          <div><span className="vayro-brand-wall-mark">VAYRO</span><h2>All footwear.<br/><em>All brands. One marketplace.</em></h2></div>
+          <p>Shop published products and discover footwear brands together in one catalogue.</p>
         </div>
-        <div className="shop-brand-discovery shop-brand-invitation"><strong>Your brand deserves this spotlight.</strong><span>Join VAYRO as a brand or approved seller. Get a dedicated brand card, product showcase and a place in this rolling footwear collection after verification.</span><Link href="/become-a-distributor">Bring your brand to VAYRO ↗</Link></div>
+        <div className="vayro-marketplace-toolbar">
+          <strong>{combinedMarketplaceCards.length.toLocaleString("en-IN")} products & brands</strong>
+          <Link href="/products">Browse complete catalogue ↗</Link>
+        </div>
+        {combinedMarketplaceCards.length ? (
+          <div className="vayro-marketplace-grid">
+            {combinedMarketplaceCards.map((item) => (
+              <article className="vayro-marketplace-card" key={item.key}>
+                <Link href={item.href} className="vayro-marketplace-image" aria-label={"View " + item.title + " by " + item.brand}>
+                  {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1200px) 18vw, (min-width: 700px) 25vw, 46vw"/> : item.photo ? <><ShoePlaceholder label={item.photoAlt}/><img src={item.photo} alt={item.photoAlt} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = "none"; }}/></> : <ShoePlaceholder label={item.photoAlt}/>}
+                  <span className="vayro-marketplace-status">{item.status}</span>
+                </Link>
+                <div className="vayro-marketplace-card-copy">
+                  <span className="vayro-marketplace-brand">{item.brand}</span>
+                  <h3><Link href={item.href}>{item.title}</Link></h3>
+                  <strong className="vayro-marketplace-price">{item.price ? money(item.price) : "Price not listed on VAYRO"}</strong>
+                  <small>{item.price ? "Price from published seller listing" : item.photoSource ? "Official product image · price not verified" : "Brand discovery · product listing awaited"}</small>
+                  <Link className="vayro-marketplace-view" href={item.href}>{item.status === "PUBLISHED PRODUCT" ? "View product" : "Explore brand"} ↗</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : <div className="shop-empty"><p>Footwear listings are being prepared.</p><Link href="/products">Explore products ↗</Link></div>}
+        <div className="shop-brand-discovery shop-brand-invitation"><strong>Are you a footwear brand or seller?</strong><span>Apply to join VAYRO and list your products in this marketplace.</span><Link href="/become-a-distributor">Sell on VAYRO ↗</Link></div>
       </section>
 
       <section className="shop-benefits" aria-label="Marketplace benefits">
@@ -377,19 +422,6 @@ export default async function Home() {
         <div className="shop-category-grid">
           {categoryNames.slice(0, 8).map((cat, i) => { const categoryImage = categoryProducts.find((item) => item.categorySlug === cat.slug)?.image; return <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><div className="shop-category-image">{categoryImage ? <ProductPicture img={categoryImage} sizes="(min-width: 900px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={cat.name + " footwear illustration"}/>}</div><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>; })}
         </div>
-      </section>
-
-      <section className="shop-section shop-products">
-        <div className="shop-section-heading"><div><span className="shop-kicker">FRESH FROM THE MARKETPLACE</span><h2>New arrivals <em>& finds</em></h2><p>Recently published footwear from the VAYRO catalogue.</p></div><Link href="/products">View all products ↗</Link></div>
-        {products.length ? <div className="shop-product-grid">{products.map((item) => <article className="shop-product-card" key={item.id}>
-          <Link href={"/products/" + item.slug} className="shop-product-photo" aria-label={"View " + item.name}>
-            {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1000px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={item.name + " product image unavailable"}/>}
-            <span className="shop-product-tag">{item.inStock ? "IN STOCK" : "ENQUIRE"}</span><span className="shop-product-open">↗</span>
-          </Link>
-          <div className="shop-product-info"><span>{item.brand || "VAYRO MARKETPLACE"}</span><span>{item.category.name}</span></div>
-          <h3><Link href={"/products/" + item.slug}>{item.name}</Link></h3>
-          <div className="shop-product-price">{money(item.srp) ?? <span>Price on request</span>}</div><div className="shop-product-bottom"><span>Minimum order: {item.moq} pairs</span><Link href={"/products/" + item.slug}>View details</Link></div>
-        </article>)}</div> : <div className="shop-empty"><span>THE COLLECTION IS TAKING SHAPE</span><p>Browse the marketplace to discover available footwear.</p><Link href="/products">Explore products ↗</Link></div>}
       </section>
 
       <section className="shop-wholesale">
