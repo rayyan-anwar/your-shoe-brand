@@ -24,7 +24,6 @@ export async function setCartItem(user: SessionUser, ref: { variantId?: string; 
 }
 /** Bulk CSV import is all-or-nothing: any bad row means nothing is added. */
 export async function importCart(user: SessionUser, text: string) {
-  need(user);
   if (text.length > 200_000) throw new HttpError(413, "File is too large (limit 200 KB).", "TOO_LARGE");
   const { rows, errors } = parseBulkOrderCsv(text);
   if (errors.length) return { imported: 0, errors };
