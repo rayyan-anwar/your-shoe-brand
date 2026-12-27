@@ -170,3 +170,42 @@
 @media(max-width:860px){.vayro-shop .vayro-tile-board{min-height:0;grid-template-rows:repeat(2,minmax(230px,1fr))}}
 @media(max-width:520px){.vayro-shop .vayro-tile-board{grid-template-columns:1fr 1fr;grid-template-rows:330px 205px;gap:9px}.vayro-shop .vayro-tile-feature{grid-column:1 / -1;grid-row:auto}.vayro-shop .vayro-tile-feature-image{inset:12% 3% 22%}.vayro-shop .vayro-tile-feature-caption strong{font-size:1.55rem}.vayro-shop .vayro-tile{padding:1rem;border-radius:17px}.vayro-shop .vayro-tile-sneakers strong,.vayro-shop .vayro-tile-market strong,.vayro-shop .vayro-tile-business strong{font-size:1.55rem}.vayro-shop .vayro-tile-copy{font-size:.68rem}.vayro-shop .vayro-tile-brand-marks{gap:.45rem;font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.vayro-shop .vayro-tile{transition:none}}
+
+
+/* Refined card hierarchy, product image sizing and balanced tile composition. */
+.vayro-shop .vayro-tile-board{grid-template-columns:1.12fr .88fr;grid-template-rows:repeat(2,minmax(250px,1fr));gap:12px;min-height:620px}
+.vayro-shop .vayro-tile{border-radius:20px;padding:1.25rem}
+.vayro-shop .vayro-tile-feature{grid-row:1 / span 2;background:#e8e7e1}
+.vayro-shop .vayro-tile-feature-image{inset:12% 5% 25%;display:flex;align-items:center;justify-content:center}
+.vayro-shop .vayro-tile-feature-image picture{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+.vayro-shop .vayro-tile-feature-image img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:0!important}
+.vayro-shop .vayro-tile-feature-image .shop-visual-shoe{width:100%;height:100%;max-height:100%;object-fit:contain}
+.vayro-shop .vayro-tile-feature-caption{left:1.4rem;right:1.4rem;bottom:1.35rem;align-items:end}
+.vayro-shop .vayro-tile-feature-caption>div{display:grid;gap:.55rem;text-align:right}
+.vayro-shop .vayro-tile-feature-caption strong{font-size:clamp(1.8rem,3.1vw,2.7rem);line-height:.96;font-weight:550;letter-spacing:-.06em}
+.vayro-shop .vayro-tile-feature-caption small,.vayro-shop .vayro-tile-card-copy small{font-size:.72rem;letter-spacing:.01em;font-weight:650;color:#55574f}
+.vayro-shop .vayro-tile-feature-caption small b,.vayro-shop .vayro-tile-card-copy small b{font-size:1rem;margin-left:.35rem}
+.vayro-shop .vayro-tile-sneakers{background:#c7c1dc;min-height:0}
+.vayro-shop .vayro-tile-market{background:#8eaaa1;min-height:0}
+.vayro-shop .vayro-tile-business{background:#e3e2da;min-height:0}
+.vayro-shop .vayro-tile-index{font-size:.6rem;letter-spacing:.13em}
+.vayro-shop .vayro-tile-card-copy{position:absolute;z-index:4;left:1.25rem;right:1.25rem;bottom:1.15rem;display:flex;align-items:end;justify-content:space-between;gap:.5rem}
+.vayro-shop .vayro-tile-card-copy strong{font-size:clamp(1.4rem,2.2vw,2rem);line-height:.96;letter-spacing:-.06em;font-weight:550}
+.vayro-shop .vayro-tile-card-copy small{white-space:nowrap}
+.vayro-shop .vayro-tile-art{position:absolute;inset:18% 10% 28%;display:grid;place-items:center;pointer-events:none}
+.vayro-shop .sneaker-art:before{content:"";position:absolute;width:75%;height:42%;border-radius:70% 28% 25% 35%;background:linear-gradient(145deg,#f8f7f2,#8e8b99 68%,#383742);transform:rotate(-17deg) skewX(-12deg);box-shadow:0 22px 22px rgba(20,18,28,.18)}
+.vayro-shop .sneaker-art:after{content:"";position:absolute;width:79%;height:10%;bottom:25%;border-radius:50%;background:#f2f0eb;transform:rotate(-17deg);box-shadow:0 4px 0 #777482}
+.vayro-shop .sneaker-art span{position:relative;z-index:2;width:27%;height:2px;background:#777482;transform:translate(5px,-6px) rotate(-17deg);box-shadow:0 8px 0 #777482,0 16px 0 #777482}
+.vayro-shop .collection-art{display:flex;align-items:center;justify-content:center;gap:0}
+.vayro-shop .collection-art span{width:42%;height:72%;border-radius:48% 48% 24% 24%;background:linear-gradient(145deg,#f5f3ec,#6d7771);box-shadow:0 15px 20px rgba(10,20,18,.15);transform:rotate(-13deg)}
+.vayro-shop .collection-art span:nth-child(2){background:linear-gradient(145deg,#d8d5e5,#59546d);transform:translateY(-13px) rotate(4deg)}
+.vayro-shop .collection-art span:nth-child(3){background:linear-gradient(145deg,#eee4d3,#897d6b);transform:rotate(16deg)}
+.vayro-shop .vayro-tile-business-mark{position:absolute;top:22%;left:50%;transform:translateX(-50%);font:italic 8rem/1 var(--font-display);letter-spacing:-.12em;color:rgba(12,11,10,.13)}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-feature{background:#242520}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-feature-caption small,:root[data-theme="dark"] .vayro-shop .vayro-tile-card-copy small{color:#d0cec4}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-sneakers{background:#514b69}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-market{background:#315653}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-business{background:#292923}
+:root[data-theme="dark"] .vayro-shop .vayro-tile-business-mark{color:rgba(240,240,234,.12)}
+@media(max-width:860px){.vayro-shop .vayro-tile-board{min-height:590px}}
+@media(max-width:520px){.vayro-shop .vayro-tile-board{grid-template-columns:1fr 1fr;grid-template-rows:330px 210px;min-height:0;gap:9px}.vayro-shop .vayro-tile-feature{grid-column:1/-1;grid-row:auto}.vayro-shop .vayro-tile-feature-image{inset:13% 3% 24%}.vayro-shop .vayro-tile-feature-caption{left:1rem;right:1rem;bottom:1rem}.vayro-shop .vayro-tile-feature-caption strong{font-size:1.8rem}.vayro-shop .vayro-tile-card-copy{left:.9rem;right:.9rem;bottom:.9rem;display:grid;gap:.45rem}.vayro-shop .vayro-tile-card-copy strong{font-size:1.45rem}.vayro-shop .vayro-tile-card-copy small{font-size:.65rem}.vayro-shop .vayro-tile-art{inset:20% 5% 35%}.vayro-shop .vayro-tile-business-mark{font-size:6rem}}
