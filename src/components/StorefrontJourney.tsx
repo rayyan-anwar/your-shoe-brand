@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import ProductPicture, { type Pic } from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
@@ -70,6 +70,7 @@ const officialBrandSlides = [
 export default function StorefrontJourney({ items }: Props) {
   const [start, setStart] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
   const slides = useMemo(() => {
     const live = items.map((item) => ({ ...item, photo: null as string | null }));
     const liveBrands = new Set(live.map((item) => item.brand.trim().toLowerCase()));
@@ -78,6 +79,20 @@ export default function StorefrontJourney({ items }: Props) {
       .map((item) => ({ brand:item.brand, title:item.title, href:"/products?brand=" + encodeURIComponent(item.brand), price:null, image:null, photo:item.image }));
     return [...live, ...discovery];
   }, [items]);
+
+  useEffect(() => {
+    const resumeOnActivity = (event?: Event) => {
+      if (event?.type === "pointerdown" && boardRef.current?.contains(event.target as Node)) return;
+      setIsPaused(false);
+    };
+    const onOutsideTouch = (event: PointerEvent) => resumeOnActivity(event);
+    window.addEventListener("pointerdown", onOutsideTouch, true);
+    window.addEventListener("scroll", resumeOnActivity, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onOutsideTouch, true);
+      window.removeEventListener("scroll", resumeOnActivity);
+    };
+  }, []);
 
   useEffect(() => {
     if (slides.length <= 4 || isPaused) return;
@@ -90,7 +105,7 @@ export default function StorefrontJourney({ items }: Props) {
   );
   const tileClasses = ["vayro-tile-feature", "vayro-tile-sneakers", "vayro-tile-market", "vayro-tile-business"];
   return (
-    <div className="shop-hero-visual vayro-tile-board" aria-label={isPaused ? "Footwear brand and product slides paused" : "All footwear brands, rotating every three seconds"} data-rotation-paused={isPaused}>
+    <div ref={boardRef} onPointerDown={() => setIsPaused(true)} className="shop-hero-visual vayro-tile-board" aria-label={isPaused ? "Footwear brand and product slides paused" : "All footwear brands, rotating every three seconds"} data-rotation-paused={isPaused}>
       {visible.map((item, slot) => item ? (
         <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`} onClick={() => setIsPaused(true)}>
           <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
