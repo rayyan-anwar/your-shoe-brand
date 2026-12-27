@@ -140,7 +140,7 @@ export async function createSellerProduct(user: SessionUser, i: z.infer<typeof s
     for (const v of variants) {
       const size = await tx.size.upsert({ where: { label: v.size }, create: { label: v.size, sortOrder: Number(v.size) || 0 }, update: {} });
       const color = await tx.color.upsert({ where: { name: v.color }, create: { name: v.color }, update: {} });
-      const pv = await tx.productVariant.create({ data: { productId: p.id, sizeId: size.id, colorId: color.id, sku: `${i.sku}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\\s/g, ""), onHand: v.onHand } });
+      const pv = await tx.productVariant.create({ data: { productId: p.id, sizeId: size.id, colorId: color.id, sku: `${i.sku}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\s/g, ""), onHand: v.onHand } });
       if (v.onHand > 0) await tx.inventoryMovement.create({ data: { variantId: pv.id, delta: v.onHand, reason: "RECEIPT", actorId: user.id, note: "Seller-submitted opening stock; pending R-Alpha review" } });
     }
     if (tiers.length) await tx.priceTier.createMany({ data: tiers.map((t) => ({ productId: p.id, groupId: null, ...t })) });
