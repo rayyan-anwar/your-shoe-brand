@@ -283,13 +283,13 @@ export default async function Home() {
       </nav>
 
       <section className="shop-hero shop-hero-tiles-only" aria-label="VAYRO featured footwear tiles">
-        <StorefrontJourney
-          sneakerImage={<img src={officialBrandPhotos.adidas.url} alt={officialBrandPhotos.adidas.alt} loading="lazy" referrerPolicy="no-referrer"/>}
-          brandsImage={<img src={officialBrandPhotos.nike.url} alt={officialBrandPhotos.nike.alt} loading="lazy" referrerPolicy="no-referrer"/>}
-          sellerImage={<img src={officialBrandPhotos.woodland.url} alt={officialBrandPhotos.woodland.alt} loading="lazy" referrerPolicy="no-referrer"/>}
-        >
-          {products[0]?.image ? <ProductPicture img={products[0].image} sizes="(min-width: 900px) 48vw, 90vw" priority/> : <ShoePlaceholder className="shop-visual-shoe" label="VAYRO footwear collection"/>}
-        </StorefrontJourney>
+        <StorefrontJourney items={publishedMarketplaceCards.map((item) => ({
+          brand: item.brand,
+          title: item.title,
+          href: item.href,
+          price: item.price,
+          image: item.image,
+        }))} />
       </section>
 
       <section className="shop-brand-section vayro-marketplace-section" aria-label="Unified footwear marketplace">
