@@ -54,10 +54,14 @@ jobs:
       - name: Generate VAYRO baseline database SQL
         run: |
           mkdir -p /tmp/vayro-baseline
-          npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/vayro-baseline/migration.sql
-          cat prisma/sql/post-init.sql >> /tmp/vayro-baseline/migration.sql
-          printf '\nCREATE UNIQUE INDEX "Address_one_default_per_user" ON "Address"("userId") WHERE "isDefault" = true;\n' >> /tmp/vayro-baseline/migration.sql
+          cp prisma/migrations/20261227190000_vayro_baseline/migration.sql /tmp/vayro-baseline/migration.sql
           sha256sum /tmp/vayro-baseline/migration.sql > /tmp/vayro-baseline/checksum.txt
+      - name: Validate full baseline on an empty PostgreSQL database
+        run: |
+          createdb -h localhost -U postgres vayro_baseline_test
+          psql -h localhost -U postgres -d vayro_baseline_test -v ON_ERROR_STOP=1 -f prisma/migrations/20261227190000_vayro_baseline/migration.sql
+          test "$(psql -h localhost -U postgres -d vayro_baseline_test -Atc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'")" -eq 46
+          test "$(psql -h localhost -U postgres -d vayro_baseline_test -Atc "SELECT COUNT(*) FROM pg_indexes WHERE schemaname='public' AND indexname='Address_one_default_per_user'")" -eq 1
       - uses: actions/upload-artifact@v4
         with:
           name: vayro-baseline-database-sql
