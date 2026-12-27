@@ -1003,3 +1003,12 @@ html[data-theme="light"] .vayro-shop .vayro-marketplace-card { background:rgba(2
   .vayro-shop .vayro-marketplace-image picture img,
   .vayro-shop .vayro-marketplace-image>img { padding:7px; }
 }
+
+
+/* Four-tile live product rotation: each batch advances every three seconds. */
+.vayro-shop .vayro-tile-board .vayro-tile{animation:vayro-tile-arrive .55s ease both}
+.vayro-shop .vayro-tile-board .vayro-tile:nth-child(2){animation-delay:.06s}
+.vayro-shop .vayro-tile-board .vayro-tile:nth-child(3){animation-delay:.12s}
+.vayro-shop .vayro-tile-board .vayro-tile:nth-child(4){animation-delay:.18s}
+@keyframes vayro-tile-arrive{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.vayro-shop .vayro-tile-board .vayro-tile{animation:none}}
