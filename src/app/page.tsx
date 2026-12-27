@@ -334,7 +334,7 @@ export default async function Home() {
 
   return (
     <main className="vayro-shop">
-      <div className="shop-promo"><span>THE VAYRO MARKETPLACE</span><span>Discover footwear. Shop trusted sellers.</span><Link href="/become-a-distributor">Sell with VAYRO ↗</Link></div>
+      <div className="shop-promo vayro-promo-brand"><span className="vayro-promo-wordmark">VAYRO</span><span>FOOTWEAR, SELECTED WITH PURPOSE.</span><Link href="/become-a-distributor">Partner with VAYRO ↗</Link></div>
       <nav className="shop-categories" aria-label="Shop categories">
         {quickLinks.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
       </nav>
@@ -350,12 +350,12 @@ export default async function Home() {
       </section>
 
       <section className="shop-brand-section" aria-label="All footwear brands">
-        <div className="shop-brand-heading"><span className="shop-kicker">THE VAYRO BRAND WALL</span><h2>Every footwear name. <em>One showcase.</em></h2><p>Explore established international labels, Indian footwear brands and verified new additions. Every brand gets its own product-led spotlight on VAYRO.</p></div>
+        <div className="shop-brand-heading vayro-brand-wall-heading"><span className="vayro-brand-wall-mark">VAYRO</span><h2>Footwear brands.<br/><em>One destination.</em></h2></div>
         <div className="shop-brand-group">
-          <div className="shop-brand-group-heading"><div><span className="shop-kicker">SCROLL, HOVER & DISCOVER</span><h3>Brands on VAYRO</h3></div><span><b data-count-up={allBrandShowcase.length} data-count-suffix=" footwear brands">{allBrandShowcase.length} footwear brands</b></span></div>
+          <div className="shop-brand-group-heading"><div><h3>Explore the collection</h3></div><span><b data-count-up={allBrandShowcase.length} data-count-suffix=" brands">{allBrandShowcase.length} brands</b></span></div>
           <BrandCarousel label="All footwear brands">{allBrandShowcase.map((brand) => { const match = brandProducts.find((item) => item.brand?.toLowerCase() === brand.name.toLowerCase() && item.image); const officialPhoto = officialBrandPhotos[brand.slug]; const productHref = match ? "/products/" + match.slug : "/products?brand=" + encodeURIComponent(brand.name); return <article key={brand.slug} className="shop-brand-tile" role="listitem">
             <Link href={productHref} className="shop-brand-product-link" aria-label={match ? "View " + match.name : "Browse " + brand.name + " on VAYRO"}>
-              <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 24vw, (min-width: 600px) 42vw, 82vw"/> : officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}<span className="shop-brand-region">{brand.region === "India" ? "INDIAN BRAND" : "INTERNATIONAL BRAND"}</span></div>
+              <div className="shop-brand-photo">{match?.image ? <ProductPicture img={match.image} sizes="(min-width: 1000px) 24vw, (min-width: 600px) 42vw, 82vw"/> : officialPhoto ? <><img src={officialPhoto.url} alt={officialPhoto.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="shop-brand-photo-source">{officialPhoto.source}</span></> : <ShoePlaceholder label={brand.name + " footwear collection"}/>}</div>
               <div className="shop-brand-product-info"><span className="shop-brand-name">{brand.name}</span><strong>{match?.name ?? (officialPhoto?.alt.split(",")[0] ?? brand.models[0] ?? "Footwear collection")}</strong><span className="shop-brand-price">{match?.srp ? money(match.srp) : "Price not listed on VAYRO"}</span><small>{match ? "Published seller listing" : officialPhoto ? "Product photo · price not verified" : "Verified product listing awaited"}</small></div>
             </Link>
             <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.name)}>Explore {brand.name} ↗</Link>
