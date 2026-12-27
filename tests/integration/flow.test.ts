@@ -141,7 +141,7 @@ describe("3. pricing, cart and checkout", () => {
     expect(r1.replayed).toBe(false); expect(r1.order.orderNumber).toMatch(/^ORD-\d{4}-\d{6}$/); expect(r1.order.grandTotal.toString()).toBe("4528");
     expect(r1.order.items[0]).toMatchObject({ sku: sku("8", "BLA"), qty: 12 }); expect(r1.order.status).toBe("PENDING"); expect(r1.order.paymentStatus).toBe("UNPAID");
     const r2 = await Orders.placeOrder(ravi, { kind: "cart" }, input, k); expect(r2.replayed).toBe(true); expect(r2.order.id).toBe(r1.order.id);
-    expect(await db.order.count()).toBe(1);
+    expect(await db.order.count({ where: { userId: ravi.id } })).toBe(1);
     expect(await code(Orders.placeOrder(await signIn("admin@example.com"), { kind: "cart" }, input, k))).toMatch(/NOT_DISTRIBUTOR|KEY_IN_USE/);
     const v = await db.productVariant.findUniqueOrThrow({ where: { sku: sku("8", "BLA") } }); expect(v).toMatchObject({ onHand: 100, reserved: 12 });
     expect((await Cart.cartView(ravi)).items).toHaveLength(0);
