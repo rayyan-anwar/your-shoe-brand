@@ -95,8 +95,13 @@ export default function StorefrontJourney({ items }: Props) {
   }, []);
 
   useEffect(() => {
+    setStart(0);
+    setIsPaused(false);
+  }, [slides.length]);
+
+  useEffect(() => {
     if (slides.length <= 4 || isPaused) return;
-    const timer = window.setInterval(() => setStart((current) => (current + 4) % slides.length), 3000);
+    const timer = window.setInterval(() => setStart((current) => (current + 4) % slides.length), 10_000);
     return () => window.clearInterval(timer);
   }, [slides.length, isPaused]);
 
@@ -105,7 +110,7 @@ export default function StorefrontJourney({ items }: Props) {
   );
   const tileClasses = ["vayro-tile-feature", "vayro-tile-sneakers", "vayro-tile-market", "vayro-tile-business"];
   return (
-    <div ref={boardRef} onPointerDown={() => setIsPaused(true)} className="shop-hero-visual vayro-tile-board" aria-label={isPaused ? "Footwear brand and product slides paused" : "All footwear brands, rotating every three seconds"} data-rotation-paused={isPaused}>
+    <div ref={boardRef} onPointerDown={() => setIsPaused(true)} className="shop-hero-visual vayro-tile-board" aria-label={isPaused ? "Footwear brand and product slides paused" : "All footwear brands, rotating every ten seconds"} data-rotation-paused={isPaused}>
       {visible.map((item, slot) => item ? (
         <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`} onClick={() => setIsPaused(true)}>
           <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
@@ -123,7 +128,7 @@ export default function StorefrontJourney({ items }: Props) {
           </div>
         </Link>
       ) : null)}
-      {slides.length > 4 && <span className="vayro-tile-rotation-status" aria-live="polite">{isPaused ? "Paused on selected deck" : "Auto-changing every 3 seconds"} · {Math.min(start + 4, slides.length)} / {slides.length}</span>}
+      {slides.length > 4 && <span className="vayro-tile-rotation-status" aria-live="polite">{isPaused ? "Paused on selected deck" : "Auto-changing every 10 seconds"} · {Math.min(start + 4, slides.length)} / {slides.length}</span>}
     </div>
   );
 }
