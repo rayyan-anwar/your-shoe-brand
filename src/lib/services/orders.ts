@@ -55,7 +55,7 @@ export const ORDER_INCLUDE = {
 async function loadLines(tx: Tx, user: SessionUser, src: OrderSource) {
   if (src.kind === "cart") {
     const items = await tx.cartItem.findMany({ where: { cart: { userId: user.id } }, include: { variant: { include: variantInclude } }, orderBy: { id: "asc" } });
-    return items.map((i) => toLine(i.variant, i.qty, isApprovedDistributor(user) ? undefined : i.variant.product.srp?.toString() ?? null));
+    return items.map((i) => (isApprovedDistributor(user) ? toLine(i.variant, i.qty) : { ...toLine(i.variant, i.qty, i.variant.product.srp?.toString() ?? null), tiers: [] }));
   }
   const q = await tx.quotation.findUnique({ where: { id: src.quotationId }, include: { items: { include: { variant: { include: variantInclude } }, orderBy: { id: "asc" } } } });
   if (!q || q.userId !== user.id) throw new HttpError(404, "Quotation not found.", "NOT_FOUND");
