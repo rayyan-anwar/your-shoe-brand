@@ -250,7 +250,7 @@ export default async function Home() {
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
-      db.product.findMany({ where: { status: "PUBLISHED" }, select: { brand: true, name: true, slug: true, srp: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 500 }).then((rows) => rows.map((r) => ({ brand: r.brand, name: r.name, slug: r.slug, srp: r.srp?.toString() ?? null, image: r.images[0] ?? null }))),
+      db.product.findMany({ where: { status: "PUBLISHED" }, select: { brand: true, name: true, slug: true, srp: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }).then((rows) => rows.map((r) => ({ brand: r.brand, name: r.name, slug: r.slug, srp: r.srp?.toString() ?? null, image: r.images[0] ?? null }))),
       db.product.findMany({ where: { status: "PUBLISHED", category: { slug: { in: ["sneakers", "casual", "formal", "sports"] } } }, select: { category: { select: { slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ categorySlug: r.category.slug, image: r.images[0] ?? null }))),
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
