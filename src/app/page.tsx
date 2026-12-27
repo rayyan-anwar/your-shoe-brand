@@ -7,6 +7,7 @@ import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
 import BrandCarousel from "@/components/BrandCarousel";
+import StorefrontJourney from "@/components/StorefrontJourney";
 
 export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
@@ -353,12 +354,9 @@ export default async function Home() {
           <div className="shop-hero-actions"><Link className="shop-primary" href="/products">Shop all footwear <span>→</span></Link><Link className="shop-secondary" href="/finder">Find your perfect pair</Link></div>
           <div className="shop-trust"><span>Curated footwear</span><i/> <span>Retail & wholesale</span><i/> <span>Approved sellers</span></div>
         </div>
-        <div className="shop-hero-visual" aria-label="Footwear collection">
-          <div className="shop-visual-label"><b>VAYRO</b><span>THE FOOTWEAR EDIT</span></div>
-          <div className="shop-visual-disc disc-a"/><div className="shop-visual-disc disc-b"/>
+        <StorefrontJourney>
           {products[0]?.image ? <ProductPicture img={products[0].image} sizes="(min-width: 900px) 48vw, 90vw" priority/> : <ShoePlaceholder className="shop-visual-shoe" label="VAYRO footwear collection"/>}
-          <span className="shop-visual-caption">FIND YOUR EVERYDAY ICON</span>
-        </div>
+        </StorefrontJourney>
       </section>
 
       <section className="shop-brand-section" aria-label="All footwear brands">
