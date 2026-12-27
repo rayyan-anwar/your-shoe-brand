@@ -17,8 +17,15 @@ export const listQuery = z.object({
 });
 type Q = z.infer<typeof listQuery>;
 const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
+// Public catalogue visibility is default-deny for third-party inventory:
+ // first-party legacy products (sellerId = null) remain visible, while seller-owned
+ // products require an approved seller even when the caller does not filter by seller.
+const approvedSellerOrFirstParty: Prisma.ProductWhereInput = {
+  OR: [{ sellerId: null }, { seller: { is: { status: "APPROVED" } } }],
+};
 const where = (p: Q): Prisma.ProductWhereInput => ({
   status: "PUBLISHED",
+  AND: [approvedSellerOrFirstParty],
   ...(p.q ? { OR: [{ name: contains(p.q) }, { sku: contains(p.q) }, { description: contains(p.q) }] } : {}),
   ...(p.brand ? { brand: contains(p.brand) } : {}),
   ...(p.sellerId ? { sellerId: p.sellerId, seller: { is: { status: "APPROVED" } } } : {}),
@@ -37,7 +44,7 @@ export async function publicProducts(p: Q) {
   return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, srp: r.srp?.toString() ?? null, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
 }
 export async function publicProduct(slug: string) {
-  const r = await db.product.findFirst({ where: { slug, status: "PUBLISHED" }, include: { category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" } }, variants: { include: { size: true, color: true } } } });
+  const r = await db.product.findFirst({ where: { slug, status: "PUBLISHED", AND: [approvedSellerOrFirstParty] }, include: { category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" } }, variants: { include: { size: true, color: true } } } });
   if (!r) throw new HttpError(404, "Product not found.", "NOT_FOUND");
   const { variants, tiers: _t, ...rest } = r as typeof r & { tiers?: unknown };
   return { id: rest.id, slug: rest.slug, sku: rest.sku, name: rest.name, description: rest.description, brand: rest.brand, srp: rest.srp?.toString() ?? null, material: rest.material, soleMaterial: rest.soleMaterial, productType: rest.productType, countryOfOrigin: rest.countryOfOrigin, moq: rest.moq, packQty: rest.packQty, dispatchDays: rest.dispatchDays, specs: rest.specs, seoTitle: rest.seoTitle, seoDescription: rest.seoDescription, category: rest.category, images: rest.images.map(({ url, alt, width, height, baseKey, widths }) => ({ url, alt, width, height, baseKey, widths })),
