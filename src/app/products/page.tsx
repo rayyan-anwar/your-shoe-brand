@@ -34,20 +34,29 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <main className="vayro-catalogue">
       <div className="catalogue-heading"><div><span className="shop-kicker">THE VAYRO STORE</span><h1>Find your next pair</h1><p className="lead">Shop footwear across brands, styles and everyday essentials.</p></div><span className="catalogue-count">{r.total} styles listed</span></div>
-      <form method="get" className="catalogue-filter" role="search">
-        <div className="filter-search"><label htmlFor="q">Search</label><input id="q" name="q" type="search" placeholder="Search shoes, brands or SKU" defaultValue={q.q ?? ""}/></div>
-        <div><label htmlFor="brand">Brand</label><select id="brand" name="brand" defaultValue={q.brand ?? ""}><option value="">All brands</option>{brands.map((b) => b.brand && <option key={b.brand} value={b.brand}>{b.brand}</option>)}</select></div>
-        <div><label htmlFor="sellerId">Seller</label><select id="sellerId" name="sellerId" defaultValue={q.sellerId ?? ""}><option value="">All sellers</option>{sellers.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></div>
-        <div><label htmlFor="category">Category</label><select id="category" name="category" defaultValue={q.category ?? ""}><option value="">All categories</option>{cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</select></div>
-        <div><label htmlFor="size">Size</label><select id="size" name="size" defaultValue={q.size ?? ""}><option value="">Any size</option>{sizes.map((s) => <option key={s.label} value={s.label}>{s.label}</option>)}</select></div>
-        <div><label htmlFor="color">Colour</label><select id="color" name="color" defaultValue={q.color ?? ""}><option value="">Any colour</option>{colors.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}</select></div>
-        <div><label htmlFor="material">Material</label><select id="material" name="material" defaultValue={q.material ?? ""}><option value="">Any material</option>{materials.map((m) => m.material && <option key={m.material} value={m.material}>{m.material}</option>)}</select></div>
-        <div><label htmlFor="productType">Shoe type</label><select id="productType" name="productType" defaultValue={q.productType ?? ""}><option value="">All shoe types</option>{productTypes.map((t) => t.productType && <option key={t.productType} value={t.productType}>{t.productType}</option>)}</select></div>
-        <div><label htmlFor="priceMin">Min price (₹)</label><input id="priceMin" name="priceMin" type="number" min="0" placeholder="0" defaultValue={q.priceMin ?? ""}/></div>
-        <div><label htmlFor="priceMax">Max price (₹)</label><input id="priceMax" name="priceMax" type="number" min="0" placeholder="Any" defaultValue={q.priceMax ?? ""}/></div>
-        <div><label htmlFor="sort">Sort by</label><select id="sort" name="sort" defaultValue={q.sort}><option value="newest">Newest first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option></select></div>
-        <label className="filter-stock"><input type="checkbox" name="inStock" value="1" defaultChecked={q.inStock === "1"}/> In stock only</label>
-        <div className="filter-actions"><button type="submit">Apply filters</button><Link href="/products" className="btn btn-ghost">Clear all</Link></div>
+      <form method="get" className="catalogue-filter catalogue-search-shell" role="search">
+        <div className="catalogue-search-row">
+          <label className="sr-only" htmlFor="q">Search shoes, brands or SKU</label>
+          <input id="q" name="q" type="search" placeholder="Search shoes, brands or SKU" defaultValue={q.q ?? ""}/>
+          <button className="catalogue-search-submit" type="submit" aria-label="Search products">Search</button>
+          <details className="catalogue-filter-drawer" open={filtered(sp) && !q.q ? true : undefined}>
+            <summary aria-label="Open product filters">Filters <span aria-hidden="true">⌄</span></summary>
+            <div className="catalogue-filter-panel">
+              <div><label htmlFor="brand">Brand</label><select id="brand" name="brand" defaultValue={q.brand ?? ""}><option value="">All brands</option>{brands.map((b) => b.brand && <option key={b.brand} value={b.brand}>{b.brand}</option>)}</select></div>
+              <div><label htmlFor="sellerId">Seller</label><select id="sellerId" name="sellerId" defaultValue={q.sellerId ?? ""}><option value="">All sellers</option>{sellers.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></div>
+              <div><label htmlFor="category">Category</label><select id="category" name="category" defaultValue={q.category ?? ""}><option value="">All categories</option>{cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</select></div>
+              <div><label htmlFor="size">Size</label><select id="size" name="size" defaultValue={q.size ?? ""}><option value="">Any size</option>{sizes.map((s) => <option key={s.label} value={s.label}>{s.label}</option>)}</select></div>
+              <div><label htmlFor="color">Colour</label><select id="color" name="color" defaultValue={q.color ?? ""}><option value="">Any colour</option>{colors.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}</select></div>
+              <div><label htmlFor="material">Material</label><select id="material" name="material" defaultValue={q.material ?? ""}><option value="">Any material</option>{materials.map((m) => m.material && <option key={m.material} value={m.material}>{m.material}</option>)}</select></div>
+              <div><label htmlFor="productType">Shoe type</label><select id="productType" name="productType" defaultValue={q.productType ?? ""}><option value="">All shoe types</option>{productTypes.map((t) => t.productType && <option key={t.productType} value={t.productType}>{t.productType}</option>)}</select></div>
+              <div><label htmlFor="priceMin">Min price (₹)</label><input id="priceMin" name="priceMin" type="number" min="0" placeholder="0" defaultValue={q.priceMin ?? ""}/></div>
+              <div><label htmlFor="priceMax">Max price (₹)</label><input id="priceMax" name="priceMax" type="number" min="0" placeholder="Any" defaultValue={q.priceMax ?? ""}/></div>
+              <div><label htmlFor="sort">Sort by</label><select id="sort" name="sort" defaultValue={q.sort}><option value="newest">Newest first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option></select></div>
+              <label className="filter-stock"><input type="checkbox" name="inStock" value="1" defaultChecked={q.inStock === "1"}/> In stock only</label>
+              <div className="filter-actions"><button type="submit">Apply filters</button><Link href="/products" className="btn btn-ghost">Clear all</Link></div>
+            </div>
+          </details>
+        </div>
       </form>
       <div className="catalogue-results-bar"><span>{r.total} matching products</span><span>Prices shown where seller has provided an MRP.</span></div>
       {r.items.length === 0 ? <div className="shop-empty"><span>NO MATCHES FOUND</span><p>Try changing your seller, brand, size or price filters.</p><Link href="/products">Clear filters ↗</Link></div> : <ul className="catalogue-product-grid">{r.items.map((i, n) => (<li key={i.id} className="catalogue-product-card" data-reveal="" style={stagger(n % 6)}>
