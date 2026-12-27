@@ -51,6 +51,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Generate VAYRO baseline database SQL
+        run: |
+          mkdir -p /tmp/vayro-baseline
+          npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/vayro-baseline/migration.sql
+          cat prisma/sql/post-init.sql >> /tmp/vayro-baseline/migration.sql
+          printf '\\nCREATE UNIQUE INDEX \\\"Address_one_default_per_user\\\" ON \\\"Address\\\"(\\\"userId\\\") WHERE \\\"isDefault\\\" = true;\\n' >> /tmp/vayro-baseline/migration.sql
+          sha256sum /tmp/vayro-baseline/migration.sql > /tmp/vayro-baseline/checksum.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vayro-baseline-database-sql
+          path: /tmp/vayro-baseline/
       - name: Install PDF inspection utility
         run: sudo apt-get install -y poppler-utils
       - name: Validate discovery migration on a clean PostgreSQL database
