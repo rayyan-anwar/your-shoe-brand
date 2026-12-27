@@ -5,58 +5,11 @@ import { getSetting } from "@/lib/services/common";
 import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
-import BrandProductImage from "@/components/BrandProductImage";
 import JsonLd from "@/components/JsonLd";
 import StorefrontJourney from "@/components/StorefrontJourney";
 
 export const revalidate = 900;
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
-
-const brandShowcase = [
-  { name: "Nike", slug: "nike", region: "International", models: ["Air Force 1","Air Max 90","Dunk Low"] },
-  { name: "Jordan", slug: "jordan", region: "International", models: ["Air Jordan 1 Retro","Air Jordan 4","Jordan 1 Low"] },
-  { name: "adidas", slug: "adidas", region: "International", models: ["Samba OG","Superstar","Ultraboost"] },
-  { name: "PUMA", slug: "puma", region: "International", models: ["Suede Classic","RS-X","Speedcat"] },
-  { name: "New Balance", slug: "newbalance", region: "International", models: ["574","990 Series","327"] },
-  { name: "Reebok", slug: "reebok", region: "International", models: ["Club C 85","Classic Leather","Nano"] },
-  { name: "ASICS", slug: "asics", region: "International", models: ["GEL-KAYANO","GEL-NIMBUS","GEL-1130"] },
-  { name: "Skechers", slug: "skechers", region: "International", models: ["GO WALK","D'Lites","Arch Fit"] },
-  { name: "Converse", slug: "converse", region: "International", models: ["Chuck Taylor All Star","Chuck 70","One Star"] },
-  { name: "Vans", slug: "vans", region: "International", models: ["Old Skool","Authentic","Sk8-Hi"] },
-  { name: "Under Armour", slug: "underarmour", region: "International", models: ["Curry","HOVR Phantom","Charged Assert"] },
-  { name: "Fila", slug: "fila", region: "International", models: ["Disruptor II","Ray Tracer","Original Fitness"] },
-  { name: "Crocs", slug: "crocs", region: "International", models: ["Classic Clog","Echo Clog","Brooklyn Sandal"] },
-  { name: "Clarks", slug: "clarks", region: "International", models: ["Desert Boot","Wallabee","Unstructured"] },
-  { name: "Timberland", slug: "timberland", region: "International", models: ["6-Inch Premium Boot","Euro Hiker","Bradstreet"] },
-  { name: "Dr. Martens", slug: "drmartens", region: "International", models: ["1460 Boot","1461 Shoe","Jadon Boot"] },
-  { name: "HOKA", slug: "hoka", region: "International", models: ["Clifton","Bondi","Speedgoat"] },
-  { name: "Salomon", slug: "salomon", region: "International", models: ["XT-6","Speedcross","ACS Pro"] },
-  { name: "Mizuno", slug: "mizuno", region: "International", models: ["Wave Rider","Wave Prophecy","Morelia"] },
-  { name: "Birkenstock", slug: "birkenstock", region: "International", models: ["Arizona","Boston","Gizeh"] },
-  { name: "Campus", slug: "campus", region: "India", models: ["OXYFIT","Nitro","Camp-Force"] },
-  { name: "Relaxo", slug: "relaxo", region: "India", models: ["Bahamas","Hawaii","Casual Sandals"] },
-  { name: "Bahamas", slug: "bahamas", region: "India", models: ["BHG 246","BHG 339","Flip-Flops"] },
-  { name: "Sparx", slug: "sparx", region: "India", models: ["SM-661","SM-680","Sports Sandals"] },
-  { name: "Flite", slug: "flite", region: "India", models: ["Flip-Flops","Everyday Slides","Casual Sandals"] },
-  { name: "Liberty", slug: "liberty", region: "India", models: ["Force 10","Prefect","Leap"] },
-  { name: "Red Tape", slug: "redtape", region: "India", models: ["Athleisure Sneakers","Casual Lace-Ups","Running Shoes"] },
-  { name: "Woodland", slug: "woodland", region: "India", models: ["G 407","Euro Trek","Adventure Boots"] },
-  { name: "Action", slug: "action", region: "India", models: ["School Time","Campus Sports","Casual Sneakers"] },
-  { name: "Paragon", slug: "paragon", region: "India", models: ["PUK Sandals","Everyday Slippers","Casual Sandals"] },
-  { name: "VKC", slug: "vkc", region: "India", models: ["Pride Sandals","Casual Slides","Formal Footwear"] },
-  { name: "Khadim's", slug: "khadims", region: "India", models: ["British Walkers","Lazard","School Shoes"] },
-  { name: "Lakhani", slug: "lakhani", region: "India", models: ["Sports Shoes","Casual Sneakers","School Shoes"] },
-  { name: "Aqualite", slug: "aqualite", region: "India", models: ["Floaters","Sports Sandals","Everyday Slippers"] },
-  { name: "Walkaroo", slug: "walkaroo", region: "India", models: ["Wario","Casual Sandals","Sports Slides"] },
-  { name: "Metro", slug: "metro", region: "India", models: ["Formal Collection","Everyday Comfort","Party Wear"] },
-  { name: "Mochi", slug: "mochi", region: "India", models: ["Casual Sneakers","Formal Lace-Ups","Everyday Loafers"] },
-  { name: "Neeman's", slug: "neemans", region: "India", models: ["Everyday Sneakers","Wool Joggers","Daily Wear"] },
-  { name: "Comet", slug: "comet", region: "India", models: ["OG Sneakers","X Lows","Comet 2.0"] },
-  { name: "Yoho", slug: "yoho", region: "India", models: ["Everyday Slides","Comfort Sandals","Casual Sneakers"] },
-  { name: "Plaeto", slug: "plaeto", region: "India", models: ["Play Shoes","Everyday Sneakers","Kids Collection"] },
-  { name: "Solethreads", slug: "solethreads", region: "India", models: ["Flip-Flops","Slides","Clogs"] },
-  { name: "Bacca Bucci", slug: "baccabucci", region: "India", models: ["High-Tops","Chunky Sneakers","Casual Boots"] },
-];
 
 const officialBrandPhotos: Record<string, { url: string; alt: string; source: string }> = {
   skechers: {
@@ -276,28 +229,6 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
   },
 };
 
-const officialBrandLinks: Record<string, string> = {
-  nike: "https://www.nike.com/in/", jordan: "https://www.nike.com/jordan", adidas: "https://www.adidas.co.in/",
-  puma: "https://in.puma.com/", newbalance: "https://www.newbalance.com/", reebok: "https://www.reebok.com/",
-  asics: "https://www.asics.co.in/", skechers: "https://www.skechers.in/", converse: "https://converse.in/",
-  vans: "https://www.vans.com/", underarmour: "https://www.underarmour.in/", fila: "https://fila.co.in/",
-  crocs: "https://www.crocs.in/", clarks: "https://www.clarks.in/", drmartens: "https://www.drmartens.com/",
-  hoka: "https://in.hoka.com/", salomon: "https://www.salomon.com/", mizuno: "https://www.mizuno.com/",
-  birkenstock: "https://www.birkenstock.com/", campus: "https://www.campusshoes.com/", relaxo: "https://relaxofootwear.com/",
-  redtape: "https://redtape.com/", woodland: "https://www.woodlandworldwide.com/", timberland: "https://www.timberland.com/", metro: "https://www.metroshoes.com/",
-  neemans: "https://neemans.com/", comet: "https://www.wearcomet.com/", walkaroo: "https://www.walkaroo.in/",
-  aqualite: "https://www.aqualiteindia.com/", liberty: "https://www.libertyshoesonline.com/",
-  khadims: "https://www.khadims.com/", mochi: "https://www.mochishoes.com/",
-  lakhani: "https://www.lakhanifootwear.com/", action: "https://www.actionlifestyle.com/",
-  vkc: "https://vkcpride.com/", plaeto: "https://plaeto.in/", yoho: "https://yoholife.in/",
-  solethreads: "https://solethreads.com/",
-  sparx: "https://relaxofootwear.com/products/sneakers-for-men-sm-1086-pwng",
-  flite: "https://relaxofootwear.com/products/flite-slippers-for-men-pug-91-brbr",
-  bahamas: "https://relaxofootwear.com/products/bahamas-flip-flops-for-men-bhg-246-olsa",
-  paragon: "https://paragonfootwear.com/products/paragon-700042-women-black-sandals-700042-black",
-  baccabucci: "https://baccabucci.com/products/bacca-bucci-essential-all-purpose-walking-running-sports-shoes-for-men",
-};
-
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 
 const quickLinks = [
@@ -312,12 +243,10 @@ export default async function Home() {
   let brandProducts: { brand: string | null; name: string; slug: string; srp: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
-  let discoveredBrands: { name: string; slug: string; region: string; models: string[] }[] = [];
   try {
-    [cats, biz, discoveredBrands] = await Promise.all([
+    [cats, biz] = await Promise.all([
       db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
       getSetting(db, "business"),
-      db.brandDiscoveryCandidate.findMany({ where: { status: "VERIFIED", countryCode: { not: null } }, select: { name: true, countryCode: true }, orderBy: { name: "asc" }, take: 100 }).then((rows) => rows.map((b) => ({ name: b.name, slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), region: b.countryCode === "IN" ? "India" : "International", models: [] }))),
     ]);
     [products, brandProducts, categoryProducts] = await Promise.all([
       publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
@@ -326,7 +255,6 @@ export default async function Home() {
     ]);
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
-  const allBrandShowcase = [...brandShowcase, ...discoveredBrands.filter((candidate) => !brandShowcase.some((known) => known.name.toLowerCase() === candidate.name.toLowerCase()))];
   const publishedMarketplaceCards = brandProducts.map((item) => ({
     key: "product-" + item.slug,
     brand: item.brand || "VAYRO",
@@ -339,25 +267,6 @@ export default async function Home() {
     photoSource: "",
     status: "PUBLISHED PRODUCT",
   }));
-  const brandDirectoryCards = allBrandShowcase
-    .filter((brand) => !brandProducts.some((item) => item.brand?.toLowerCase() === brand.name.toLowerCase()))
-    .map((brand) => {
-      const photo = officialBrandPhotos[brand.slug];
-      return {
-        key: "brand-" + brand.slug,
-        brand: brand.name,
-        title: photo?.alt.split(",")[0] ?? brand.models[0] ?? (brand.name + " footwear"),
-        href: "/products?brand=" + encodeURIComponent(brand.name),
-        price: null as string | null,
-        image: null,
-        photo: photo?.url ?? null,
-        photoAlt: photo?.alt ?? (brand.name + " footwear collection"),
-        photoSource: photo?.source ?? "",
-        status: "BRAND CATALOGUE",
-      };
-    });
-  const combinedMarketplaceCards = [...publishedMarketplaceCards, ...brandDirectoryCards];
-
   const categoryNames = cats.length ? cats : [
     { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
     { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
@@ -383,10 +292,10 @@ export default async function Home() {
       <section className="shop-brand-section vayro-marketplace-section" aria-label="Unified footwear marketplace">
         <div className="shop-brand-heading vayro-marketplace-heading">
           <div><span className="vayro-brand-wall-mark">VAYRO</span><h2>All footwear.<br/><em>All brands. One marketplace.</em></h2></div>
-          <p>Shop published products and discover footwear brands together in one catalogue.</p>
+          <p>Every published shoe appears with its company name, product image and verified seller price.</p>
         </div>
         <div className="vayro-marketplace-toolbar">
-          <strong>{combinedMarketplaceCards.length.toLocaleString("en-IN")} products & brands</strong>
+          <strong>{combinedMarketplaceCards.length.toLocaleString("en-IN")} products</strong>
           <Link href="/products">Browse complete catalogue ↗</Link>
         </div>
         {combinedMarketplaceCards.length ? (
@@ -394,15 +303,15 @@ export default async function Home() {
             {combinedMarketplaceCards.map((item) => (
               <article className="vayro-marketplace-card" key={item.key}>
                 <Link href={item.href} className="vayro-marketplace-image" aria-label={"View " + item.title + " by " + item.brand}>
-                  {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1200px) 18vw, (min-width: 700px) 25vw, 46vw"/> : item.photo ? <BrandProductImage src={item.photo} alt={item.photoAlt}/> : <ShoePlaceholder label={item.photoAlt}/>}
-                  <span className="vayro-marketplace-status">{item.status}</span>
+                  {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1200px) 18vw, (min-width: 700px) 25vw, 46vw"/> : <ShoePlaceholder label={item.title + " product image unavailable"}/>}
+                  
                 </Link>
                 <div className="vayro-marketplace-card-copy">
                   <span className="vayro-marketplace-brand">{item.brand}</span>
                   <h3><Link href={item.href}>{item.title}</Link></h3>
                   <strong className="vayro-marketplace-price">{item.price ? money(item.price) : "Price not listed on VAYRO"}</strong>
-                  <small>{item.price ? "Price from published seller listing" : item.photoSource ? "Official product image · price not verified" : "Brand discovery · product listing awaited"}</small>
-                  <Link className="vayro-marketplace-view" href={item.href}>{item.status === "PUBLISHED PRODUCT" ? "View product" : "Explore brand"} ↗</Link>
+                  <small>{item.price ? "Published seller price" : "Price on request"}</small>
+                  <Link className="vayro-marketplace-view" href={item.href}>View product ↗</Link>
                 </div>
               </article>
             ))}
