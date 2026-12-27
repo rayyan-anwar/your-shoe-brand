@@ -5,6 +5,7 @@ import { getSetting } from "@/lib/services/common";
 import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
+import BrandProductImage from "@/components/BrandProductImage";
 import JsonLd from "@/components/JsonLd";
 import StorefrontJourney from "@/components/StorefrontJourney";
 
@@ -393,7 +394,7 @@ export default async function Home() {
             {combinedMarketplaceCards.map((item) => (
               <article className="vayro-marketplace-card" key={item.key}>
                 <Link href={item.href} className="vayro-marketplace-image" aria-label={"View " + item.title + " by " + item.brand}>
-                  {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1200px) 18vw, (min-width: 700px) 25vw, 46vw"/> : item.photo ? <><ShoePlaceholder label={item.photoAlt}/><img src={item.photo} alt={item.photoAlt} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = "none"; }}/></> : <ShoePlaceholder label={item.photoAlt}/>}
+                  {item.image ? <ProductPicture img={item.image} sizes="(min-width: 1200px) 18vw, (min-width: 700px) 25vw, 46vw"/> : item.photo ? <BrandProductImage src={item.photo} alt={item.photoAlt}/> : <ShoePlaceholder label={item.photoAlt}/>}
                   <span className="vayro-marketplace-status">{item.status}</span>
                 </Link>
                 <div className="vayro-marketplace-card-copy">
