@@ -148,7 +148,7 @@ describe("3. pricing, cart and checkout", () => {
     expect(await code(Orders.placeOrder(ravi, { kind: "cart" }, input, "short"))).toBe("IDEMPOTENCY_KEY");
     // price changes after purchase never touch the stored order
     await Cat.setTiers(admin.id, productId, null, [{ minQty: 12, maxQty: null, unitPrice: "999.00" }]);
-    expect((await db.orderItem.findFirstOrThrow()).unitPrice.toString()).toBe("350");
+    expect((await db.orderItem.findFirstOrThrow({ where: { orderId: r1.order.id } })).unitPrice.toString()).toBe("350");
     await Cat.setTiers(admin.id, productId, null, [{ minQty: 12, maxQty: 49, unitPrice: "350.00" }, { minQty: 50, maxQty: 199, unitPrice: "320.00" }, { minQty: 200, maxQty: null, unitPrice: "290.00" }]);
   });
   it("never oversells: two simultaneous orders for the last stock → exactly one wins", async () => {
