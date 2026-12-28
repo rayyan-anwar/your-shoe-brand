@@ -1602,3 +1602,56 @@ html[data-theme="light"] .vayro-shop .vayro-marketplace-card { background:rgba(2
  .vayro-shop a,.vayro-shop img{transition:none!important}
  .vayro-shop .vayro-tile-board .vayro-tile{animation:none!important}
 }
+
+
+/* VAYRO: plain, static tiles. Remove decorative motion and 3D effects. */
+.vayro-shop .vayro-tile,
+.vayro-shop .vayro-tile:hover,
+.vayro-shop .shop-category-tile,
+.vayro-shop .shop-category-tile:hover,
+.vayro-shop .vayro-marketplace-card,
+.vayro-shop .vayro-marketplace-card:hover {
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+  box-shadow:none!important;
+}
+.vayro-shop .vayro-tile-feature-image img,
+.vayro-shop .vayro-tile-feature-image picture,
+.vayro-shop .vayro-tile-photo img,
+.vayro-shop .shop-category-image img,
+.vayro-shop .vayro-marketplace-card img {
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+  filter:none!important;
+}
+.vayro-shop .vayro-tile-orbit,
+.vayro-shop .vayro-tile-rotation-status,
+.vayro-shop .vayro-tile-board::before,
+.vayro-shop .vayro-tile-board::after {
+  display:none!important;
+  animation:none!important;
+}
+.vayro-shop .vayro-tile {
+  border-radius:12px!important;
+  cursor:pointer;
+}
+.vayro-shop .vayro-tile:hover {
+  border-color:var(--vayro-line)!important;
+}
+.vayro-shop .shop-category-tile,
+.vayro-shop .vayro-marketplace-card {
+  border-radius:12px!important;
+}
+.vayro-shop .shop-category-image img {
+  object-fit:contain;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .vayro-shop .vayro-tile,
+  .vayro-shop .shop-category-tile,
+  .vayro-shop .vayro-marketplace-card,
+  .vayro-shop img {
+    transition:none!important;
+  }
+}
