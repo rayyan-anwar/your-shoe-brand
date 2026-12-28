@@ -59,7 +59,18 @@ export async function confirmRazorpayPayment(user: SessionUser, i: { razorpay_or
   if (!verifyCheckoutSignature(i.razorpay_order_id, i.razorpay_payment_id, i.razorpay_signature, cfg.keySecret)) throw new HttpError(400, "Payment verification failed.", "BAD_SIGNATURE");
   const p = await db.payment.findFirst({ where: { providerOrderId: i.razorpay_order_id, order: { userId: user.id } } });
   if (!p) throw new HttpError(404, "Payment not found.", "NOT_FOUND");
-  try { const changed = await db.$transaction((tx) => settle(tx, p.id, i.razorpay_payment_id, null, user.id)); if (changed) notifyPayment(p.orderId, p.amount.toString()); return { status: "PAID", duplicate: !changed }; }
+  // A valid checkout signature alone is not proof that funds were captured. Confirm the payment directly with Razorpay.
+  const provider = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(i.razorpay_payment_id)}`, {
+    headers: { Authorization: "Basic " + Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString("base64") },
+    cache: "no-store",
+  });
+  if (!provider.ok) { console.error("razorpay payment lookup failed", provider.status); throw new HttpError(502, "The payment provider could not confirm this payment. Please refresh your order and try again.", "PROVIDER_VERIFY_ERROR"); }
+  const detail = await provider.json().catch(() => null) as { id?: string; order_id?: string; amount?: number; currency?: string; status?: string } | null;
+  if (!detail || detail.id !== i.razorpay_payment_id || detail.order_id !== i.razorpay_order_id || detail.currency !== "INR" || !Number.isSafeInteger(detail.amount)) {
+    throw new HttpError(422, "The payment details do not match this VAYRO order.", "PAYMENT_DETAILS_MISMATCH");
+  }
+  if (detail.status !== "captured") throw new HttpError(409, "Razorpay has not captured this payment yet. Your order will update after capture is confirmed.", "PAYMENT_NOT_CAPTURED");
+  try { const changed = await db.$transaction((tx) => settle(tx, p.id, i.razorpay_payment_id, detail.amount!, user.id)); if (changed) notifyPayment(p.orderId, p.amount.toString()); return { status: "PAID", duplicate: !changed }; }
   catch (e) { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { status: "PAID", duplicate: true }; throw e; }
 }
 /** Webhook path. Raw body is verified before anything is parsed; the event row, processing and result commit atomically. */
