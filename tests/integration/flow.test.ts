@@ -18,6 +18,7 @@ import * as Admin from "../../src/lib/services/admin";
 import * as Settings from "../../src/lib/services/settings";
 import * as SellerServices from "../../src/lib/services/sellers";
 import * as SellerReview from "../../src/lib/services/seller-review";
+import { sharedRateLimit } from "../../src/lib/rate-limit";
 
 const PW = "correct-horse-battery";
 const addr = { name: "Ravi Traders", line1: "12 Market Road", city: "Kochi", state: "Kerala", pin: "682001" };
@@ -39,6 +40,17 @@ beforeAll(async () => {
   expect(process.env.DATABASE_URL).toContain("shoe_test");
   const t = await db.$queryRaw<{ tablename: string }[]>`SELECT tablename::text AS tablename FROM pg_tables WHERE schemaname = 'public'`;
   await db.$executeRawUnsafe(`TRUNCATE ${t.map((x) => `"${x.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
+});
+
+describe("shared serverless rate limiting", () => {
+  it("enforces one fixed-window limit across requests using the shared database counter", async () => {
+    const key = `integration-rate-limit:${crypto.randomUUID()}`;
+    expect((await sharedRateLimit(key, 2, 60_000)).ok).toBe(true);
+    expect((await sharedRateLimit(key, 2, 60_000)).ok).toBe(true);
+    const blocked = await sharedRateLimit(key, 2, 60_000);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.retryAfter).toBeGreaterThan(0);
+  });
 });
 
 describe("1. setup, settings, catalogue", () => {
