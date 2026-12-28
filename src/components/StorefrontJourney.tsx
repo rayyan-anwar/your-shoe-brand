@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import ProductPicture, { type Pic } from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
@@ -68,9 +68,6 @@ const officialBrandSlides = [
 ];
 
 export default function StorefrontJourney({ items }: Props) {
-  const [start, setStart] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const boardRef = useRef<HTMLDivElement>(null);
   const slides = useMemo(() => {
     const live = items.map((item) => ({ ...item, photo: null as string | null }));
     const liveBrands = new Set(live.map((item) => item.brand.trim().toLowerCase()));
@@ -80,39 +77,14 @@ export default function StorefrontJourney({ items }: Props) {
     return [...live, ...discovery];
   }, [items]);
 
-  useEffect(() => {
-    const resumeOnActivity = (event?: Event) => {
-      if (event?.type === "pointerdown" && boardRef.current?.contains(event.target as Node)) return;
-      setIsPaused(false);
-    };
-    const onOutsideTouch = (event: PointerEvent) => resumeOnActivity(event);
-    window.addEventListener("pointerdown", onOutsideTouch, true);
-    window.addEventListener("scroll", resumeOnActivity, { passive: true });
-    return () => {
-      window.removeEventListener("pointerdown", onOutsideTouch, true);
-      window.removeEventListener("scroll", resumeOnActivity);
-    };
-  }, []);
-
-  useEffect(() => {
-    setStart(0);
-    setIsPaused(false);
-  }, [slides.length]);
-
-  useEffect(() => {
-    if (slides.length <= 4 || isPaused) return;
-    const timer = window.setInterval(() => setStart((current) => (current + 4) % slides.length), 10_000);
-    return () => window.clearInterval(timer);
-  }, [slides.length, isPaused]);
-
   const visible = Array.from({ length: Math.min(4, slides.length) }, (_, slot) =>
-    slides.length ? slides[(start + slot) % slides.length] : null
+    slides.length ? slides[slot] : null
   );
   const tileClasses = ["vayro-tile-feature", "vayro-tile-sneakers", "vayro-tile-market", "vayro-tile-business"];
   return (
-    <div ref={boardRef} onPointerDown={() => setIsPaused(true)} className="shop-hero-visual vayro-tile-board" aria-label={isPaused ? "Footwear brand and product slides paused" : "All footwear brands, rotating every ten seconds"} data-rotation-paused={isPaused}>
+    <div className="shop-hero-visual vayro-tile-board" aria-label="Featured footwear brands and products">
       {visible.map((item, slot) => item ? (
-        <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`} onClick={() => setIsPaused(true)}>
+        <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`}>
           <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
             {item.image ? <ProductPicture img={item.image} sizes="(min-width: 900px) 45vw, 90vw" priority={slot === 0} /> :
               item.photo ? <img src={item.photo} alt={item.brand + " " + item.title + " official product photo"} loading={slot === 0 ? "eager" : "lazy"} /> :
@@ -128,7 +100,6 @@ export default function StorefrontJourney({ items }: Props) {
           </div>
         </Link>
       ) : null)}
-      {slides.length > 4 && <span className="vayro-tile-rotation-status" aria-live="polite">{isPaused ? "Paused on selected deck" : "Auto-changing every 10 seconds"} · {Math.min(start + 4, slides.length)} / {slides.length}</span>}
     </div>
   );
 }
