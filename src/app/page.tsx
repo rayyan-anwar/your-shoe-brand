@@ -282,7 +282,17 @@ export default async function Home() {
         {quickLinks.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
       </nav>
 
-      <section className="shop-hero shop-hero-tiles-only" aria-label="VAYRO featured footwear tiles">
+      <section className="shop-hero shop-hero-tiles-only" aria-label="VAYRO footwear discovery">
+        <div className="shop-hero-copy">
+          <span className="shop-kicker">THE VAYRO FOOTWEAR MARKETPLACE</span>
+          <h1>Find your <em>next pair.</em></h1>
+          <p>Explore footwear brands, discover approved seller listings, or bring your own collection to a marketplace built for retail and wholesale.</p>
+          <div className="shop-hero-actions">
+            <Link className="shop-primary" href="/products">Shop all footwear <span>↗</span></Link>
+            <Link className="shop-secondary" href="/become-a-distributor">Sell on VAYRO</Link>
+          </div>
+          <small className="shop-hero-note">Featured brand imagery is for discovery. Live prices and availability appear only on approved product listings.</small>
+        </div>
         <StorefrontJourney items={publishedMarketplaceCards.map((item) => ({
           brand: item.brand,
           title: item.title,
@@ -319,7 +329,7 @@ export default async function Home() {
               </article>
             ))}
           </div>
-        ) : <div className="shop-empty"><p>Footwear listings are being prepared.</p><Link href="/products">Explore products ↗</Link></div>}
+        ) : <div className="shop-empty"><p>No approved seller products are available yet.</p><span>Brand discovery is available above. Product prices and stock will appear here after sellers submit listings and VAYRO approves them.</span><Link href="/become-a-distributor">Apply to sell on VAYRO ↗</Link></div>}
         <div className="shop-brand-discovery shop-brand-invitation"><strong>Are you a footwear brand or seller?</strong><span>Apply to join VAYRO and list your products in this marketplace.</span><Link href="/become-a-distributor">Sell on VAYRO ↗</Link></div>
       </section>
 
