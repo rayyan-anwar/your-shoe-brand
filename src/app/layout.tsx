@@ -2,6 +2,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/fraunces";
 import "./globals.css";
 import "./storefront.css";
+import "./vayro-motion.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Analytics from "@/components/Analytics";

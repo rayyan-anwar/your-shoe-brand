@@ -1,0 +1,23 @@
+/* VAYRO editorial entrance motion. Inspired by Animista's lightweight CSS workflow.
+   Original, minimal CSS; no third-party animation code or assets copied verbatim.
+   Footwear tiles and product imagery intentionally remain static. */
+@keyframes vayro-editorial-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.vayro-shop .shop-promo {
+  animation: vayro-editorial-enter 560ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.vayro-shop .shop-categories {
+  animation: vayro-editorial-enter 680ms cubic-bezier(.16, 1, .3, 1) 90ms both;
+}
+.vayro-shop .shop-hero-copy {
+  animation: vayro-editorial-enter 760ms cubic-bezier(.16, 1, .3, 1) 140ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vayro-shop .shop-promo,
+  .vayro-shop .shop-categories,
+  .vayro-shop .shop-hero-copy {
+    animation: none !important;
+  }
+}
