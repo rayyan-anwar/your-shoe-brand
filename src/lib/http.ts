@@ -20,7 +20,7 @@ const err = (status: number, message: string, code: string, extra?: Record<strin
 
 async function run<U>(opts: Opts, need: Perm | true | false, req: Request, rc: Route | undefined, fn: (c: Ctx<U>) => Promise<unknown>): Promise<Response> {
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown"; // only trustworthy behind your own proxy/CDN
+    const ip = req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown"; // prefer Vercel edge IP; fall back to the nearest proxy hop
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && opts.csrf !== false && !sameOrigin(req)) throw new HttpError(403, "Cross-site request blocked.", "CSRF");
     if (opts.limit) { const r = await sharedRateLimit(`${opts.limit.name}:${ip}`, opts.limit.max, opts.limit.windowMs); if (!r.ok) return err(429, "Too many requests. Try again later.", "RATE_LIMITED", {}, { "Retry-After": String(r.retryAfter) }); }
     const user = need === false ? null : await getCurrentUser();
