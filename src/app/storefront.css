@@ -1655,3 +1655,44 @@ html[data-theme="light"] .vayro-shop .vayro-marketplace-card { background:rgba(2
     transition:none!important;
   }
 }
+
+/* VAYRO homepage intro: clear first-visit message and direct actions. */
+.vayro-shop .shop-hero-tiles-only .shop-hero-copy{
+  max-width:900px;
+  margin:clamp(1.8rem,4vw,3.2rem) auto clamp(1.4rem,2.5vw,2rem);
+  padding:0 clamp(.25rem,1vw,.8rem);
+}
+.vayro-shop .shop-hero-tiles-only .shop-hero-copy h1{
+  max-width:none;
+  margin:.65rem 0 .85rem;
+  color:var(--vayro-ink);
+  font-size:clamp(2.8rem,6.4vw,5.8rem);
+  line-height:.98;
+  letter-spacing:-.075em;
+  font-weight:480;
+}
+.vayro-shop .shop-hero-tiles-only .shop-hero-copy h1 em{
+  color:var(--vayro-lav-deep);
+  font-style:normal;
+}
+.vayro-shop .shop-hero-tiles-only .shop-hero-copy>p{
+  max-width:58ch;
+  margin:0;
+  color:var(--vayro-muted);
+  font-size:clamp(.92rem,1.3vw,1.05rem);
+  line-height:1.7;
+}
+.vayro-shop .shop-hero-actions{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.25rem}
+.vayro-shop .shop-hero-actions .shop-primary,
+.vayro-shop .shop-hero-actions .shop-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;text-decoration:none;font-size:.82rem;font-weight:750}
+.vayro-shop .shop-hero-note{display:block;margin-top:.9rem;color:var(--vayro-muted);font-size:.68rem;line-height:1.5}
+.vayro-shop .shop-empty{display:grid;justify-items:center;gap:.65rem;padding:clamp(1.5rem,4vw,2.5rem);text-align:center}
+.vayro-shop .shop-empty p{margin:0;color:var(--vayro-ink);font-size:1rem;font-weight:750}
+.vayro-shop .shop-empty span{max-width:58ch;color:var(--vayro-muted);font-size:.82rem;line-height:1.65}
+.vayro-shop .shop-empty a{margin-top:.25rem}
+@media(max-width:600px){
+ .vayro-shop .shop-hero-tiles-only .shop-hero-copy{margin:1.2rem auto 1rem;padding:0 .15rem}
+ .vayro-shop .shop-hero-tiles-only .shop-hero-copy h1{font-size:clamp(2.7rem,13vw,4rem)}
+ .vayro-shop .shop-hero-actions{gap:.55rem}
+ .vayro-shop .shop-hero-actions a{flex:1 1 auto}
+}
