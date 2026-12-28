@@ -15,7 +15,7 @@ export const _resetRateLimits = () => hits.clear();
 let lastCleanup = 0;
 export async function sharedRateLimit(key: string, max: number, windowMs: number, now = Date.now()) {
   const windowStart = Math.floor(now / windowMs) * windowMs;
-  const fingerprint = createHash("sha256").update(`${process.env.IP_HASH_SALT ?? "vayro-rate-limit"}:${key}`).digest("hex").slice(0, 32);
+  const fingerprint = createHash("sha256").update(`${process.env.IP_HASH_SALT ?? process.env.CRON_SECRET ?? "vayro-rate-limit"}:${key}`).digest("hex").slice(0, 32);
   const bucketKey = `rl:${fingerprint}:${windowStart}`;
   const bucket = await db.counter.upsert({ where: { key: bucketKey }, create: { key: bucketKey, value: 1 }, update: { value: { increment: 1 } } });
   if (now - lastCleanup > 60 * 60_000) {
