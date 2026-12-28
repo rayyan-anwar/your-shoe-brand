@@ -1,8 +1,10 @@
 import { HttpError, authed } from "@/lib/http";
 import { db } from "@/lib/db";
 import { addProductImage, readFile } from "@/lib/services/media";
+import { storageAvailable } from "@/lib/storage";
 
 export const POST = authed(true, { limit: { name: "seller-img", max: 20, windowMs: 60_000 } }, async (c) => {
+  if (!storageAvailable()) throw new HttpError(503, "Product photo storage is not configured. Please configure Cloudflare R2 before uploading images.", "STORAGE_NOT_CONFIGURED");
   const seller = await db.seller.findUnique({ where: { ownerUserId: c.user.id }, select: { id: true, status: true } });
   if (!seller || seller.status !== "APPROVED") throw new HttpError(403, "Only approved sellers can upload product photos.", "SELLER_NOT_APPROVED");
   const product = await db.product.findFirst({ where: { id: c.params.id, sellerId: seller.id, status: "DRAFT" }, select: { id: true } });

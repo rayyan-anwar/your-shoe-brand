@@ -18,6 +18,7 @@ import * as Admin from "../../src/lib/services/admin";
 import * as Settings from "../../src/lib/services/settings";
 import * as SellerServices from "../../src/lib/services/sellers";
 import * as SellerReview from "../../src/lib/services/seller-review";
+import { sharedRateLimit } from "../../src/lib/rate-limit";
 
 const PW = "correct-horse-battery";
 const addr = { name: "Ravi Traders", line1: "12 Market Road", city: "Kochi", state: "Kerala", pin: "682001" };
@@ -39,6 +40,17 @@ beforeAll(async () => {
   expect(process.env.DATABASE_URL).toContain("shoe_test");
   const t = await db.$queryRaw<{ tablename: string }[]>`SELECT tablename::text AS tablename FROM pg_tables WHERE schemaname = 'public'`;
   await db.$executeRawUnsafe(`TRUNCATE ${t.map((x) => `"${x.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
+});
+
+describe("shared serverless rate limiting", () => {
+  it("enforces one fixed-window limit across requests using the shared database counter", async () => {
+    const key = `integration-rate-limit:${crypto.randomUUID()}`;
+    expect((await sharedRateLimit(key, 2, 60_000)).ok).toBe(true);
+    expect((await sharedRateLimit(key, 2, 60_000)).ok).toBe(true);
+    const blocked = await sharedRateLimit(key, 2, 60_000);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.retryAfter).toBeGreaterThan(0);
+  });
 });
 
 describe("1. setup, settings, catalogue", () => {
@@ -253,6 +265,30 @@ describe("4. fulfilment, payments, invoices", () => {
     expect(await code(Orders.cancelOwnOrder(ravi, o.id))).toBe("NOT_CANCELLABLE"); // paid orders need staff
     const cancelled = await Orders.changeOrderStatus(admin.id, o.id, V.statusChangeSchema.parse({ to: "CANCELLED" })); expect(cancelled.refundRequired).toBe(true);
   });
+
+  it("does not mark Razorpay payments paid until the provider confirms captured status and exact amount", async () => {
+    const ravi = await signIn("ravi@example.com");
+    await Cart.setCartItem(ravi, { variantSku: sku("8", "BLA") }, 12);
+    const o = (await Orders.placeOrder(ravi, { kind: "cart" }, V.checkoutSchema.parse({ paymentMethod: "RAZORPAY", shippingAddress: addr }), key())).order;
+    await db.$transaction([
+      db.payment.create({ data: { orderId: o.id, method: "RAZORPAY", mode: "TEST", status: "PENDING", amount: o.grandTotal, providerOrderId: "order_TEST_CONFIRM" } }),
+      db.order.update({ where: { id: o.id }, data: { paymentStatus: "PENDING" } })
+    ]);
+    const paymentId = "pay_TEST_CONFIRM";
+    const signature = createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!).update(`order_TEST_CONFIRM|${paymentId}`).digest("hex");
+    const payload = (status: string) => new Response(JSON.stringify({ id: paymentId, order_id: "order_TEST_CONFIRM", amount: 452800, currency: "INR", status }), { status: 200, headers: { "Content-Type": "application/json" } });
+    const providerFetch = vi.fn().mockResolvedValueOnce(payload("authorized")).mockResolvedValueOnce(payload("captured"));
+    vi.stubGlobal("fetch", providerFetch);
+    try {
+      expect(await code(Pay.confirmRazorpayPayment(ravi, { razorpay_order_id: "order_TEST_CONFIRM", razorpay_payment_id: paymentId, razorpay_signature: signature }))).toBe("PAYMENT_NOT_CAPTURED");
+      expect((await db.order.findUniqueOrThrow({ where: { id: o.id } })).paymentStatus).toBe("PENDING");
+      expect(await Pay.confirmRazorpayPayment(ravi, { razorpay_order_id: "order_TEST_CONFIRM", razorpay_payment_id: paymentId, razorpay_signature: signature })).toMatchObject({ status: "PAID", duplicate: false });
+      expect((await db.order.findUniqueOrThrow({ where: { id: o.id } })).paymentStatus).toBe("PAID");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
 });
 
 describe("5. quotations and credit", () => {

@@ -864,3 +864,33 @@ html[data-theme="light"] .shop-brand-region{background:rgba(255,255,255,.9);colo
 html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;border-color:rgba(110,87,48,.25)}
 @media(max-width:600px){.shop-brand-group-heading{align-items:flex-start;flex-direction:column}.shop-brand-tile{flex-basis:78vw}}
 @media(prefers-reduced-motion:reduce){.shop-brand-tile,.shop-brand-photo img,.shop-brand-arrow{transition:none!important}.shop-brand-tile:hover{transform:none}}
+
+
+/* Responsive interaction and navigation hardening. */
+.shop-header-main,.shop-header-sub,.shop-header-actions,.shop-search{min-width:0}
+.shop-header-actions>a{min-height:44px}
+.shop-header-sub nav a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.25rem;flex:0 0 auto}
+.shop-header-sub nav{min-width:0;max-width:100%;scrollbar-width:none;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+.shop-header-sub nav a{scroll-snap-align:start}
+.vayro-footer-top a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:900px){
+ .shop-header-main{min-width:0}
+ .shop-header-actions{min-width:0;flex-wrap:wrap}
+ .shop-header-sub nav{width:100%;padding-bottom:2px}
+}
+@media(max-width:600px){
+ html,body{max-width:100%;overflow-x:clip}
+ .shop-header-main{grid-template-columns:minmax(0,1fr) auto}
+ .shop-brand{min-width:0}
+ .shop-header-actions{justify-content:flex-end;gap:.45rem;flex-wrap:nowrap}
+ .shop-header-actions>a{min-width:36px;justify-content:center}
+ .shop-header-sub nav{gap:.65rem}
+ .shop-header-sub nav a{padding-inline:.25rem;min-height:46px}
+ .shop-search{width:100%;min-width:0}
+ .vayro-footer-top a{min-height:44px}
+ .shell .side{display:flex;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+ .shell .side a{flex:0 0 auto;min-height:44px;padding:.5rem .65rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .shop-header-sub nav{scroll-behavior:auto}
+}

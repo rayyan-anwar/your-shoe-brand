@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { db } from "../src/lib/db";
 import { processProductImage } from "../src/lib/images";
 import { storage } from "../src/lib/storage";
-const cats = ["Men's Shoes", "Women's Shoes", "Sports Shoes", "Sneakers", "Casual Shoes", "Formal Shoes", "Sandals", "Slippers", "School Shoes"];
+const cats = ["Men", "Women", "Men's Shoes", "Women's Shoes", "Sports Shoes", "Sneakers", "Casual Shoes", "Formal Shoes", "Sandals", "Slippers", "School Shoes"];
 async function main() {
   const slug = (s: string) => s.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   for (const [i, name] of cats.entries()) await db.category.upsert({ where: { slug: slug(name) }, create: { name, slug: slug(name), sortOrder: i }, update: {} });

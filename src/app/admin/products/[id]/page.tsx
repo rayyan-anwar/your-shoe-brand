@@ -5,9 +5,11 @@ import { listPricingGroups } from "@/lib/services/applications";
 import ImageUploader from "@/components/ImageUploader";
 import JsonForm from "@/components/JsonForm";
 import { Badge, DataTable } from "@/components/ui";
+import { storageAvailable } from "@/lib/storage";
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; await requirePerm("admin:catalogue", `/admin/products/${id}`);
   const [p, groups] = await Promise.all([getAdminProduct(id), listPricingGroups()]); if (!p) notFound();
+  const canUploadPhotos = storageAvailable();
   return (<><h1>{p.name}</h1><p>SKU {p.sku} · {p.category.name} · <Badge>{p.status}</Badge> · /products/{p.slug}</p>
     <h2>Details</h2><JsonForm action={`/api/admin/products/${id}`} method="PATCH" refresh keepForm submit="Save details" fields={[
       { name: "name", label: "Name", required: true }, { name: "description", label: "Description", type: "textarea", required: true }, { name: "moq", label: "Minimum order quantity", type: "int" }, { name: "packQty", label: "Pack quantity", type: "int" }, { name: "gstRate", label: "GST rate %" },
@@ -20,6 +22,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <h2>Photos</h2><p className="mute">Uploads are converted to AVIF and WebP in several sizes with a JPEG fallback; location data is stripped and the original is kept privately. The first photo is the main one. Alt text is read aloud by screen readers and used by search engines: describe only what is visible.</p>
     {p.images.length === 0 ? <p className="mute">No photos yet.</p> : <div className="grid">{p.images.map((im) => (<div key={im.id} className="card">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/media/${im.baseKey}-${im.widths[0]}.webp`} alt={im.alt} width={im.widths[0]} style={{ maxWidth: "100%", height: "auto", borderRadius: "var(--r-sm)" }} />
       <JsonForm compact refresh action={`/api/admin/images/${im.id}`} method="PATCH" submit="Save alt text" fields={[{ name: "alt", label: "Alt text", required: true }]} defaults={{ alt: im.alt }} /><JsonForm compact refresh action={`/api/admin/images/${im.id}`} method="DELETE" submit="Remove photo" fields={[]} success="Removed." /></div>))}</div>}
-    <ImageUploader productId={id} />
+    {canUploadPhotos ? <ImageUploader productId={id} /> : <p className="err" role="status">Photo uploads are unavailable until Cloudflare R2 storage is configured in Vercel.</p>}
     <h2>Variants</h2><DataTable caption="Stock is adjusted on the Inventory page" head={["SKU", "Size", "Colour", "On hand", "Reserved"]} rows={p.variants.map((v) => [v.sku, v.size.label, v.color.name, v.onHand, v.reserved])} /></>);
 }
