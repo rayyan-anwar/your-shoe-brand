@@ -10,6 +10,10 @@ const root = () => path.resolve(process.env.STORAGE_DIR ?? "./storage");
 const file = (k: string) => { const p = path.join(root(), safeKey(k)); if (!p.startsWith(root() + path.sep)) throw new Error("Invalid storage key"); return p; };
 const MIME: Record<string, string> = { webp: "image/webp", avif: "image/avif", jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" };
 export const mimeFor = (k: string) => MIME[k.split(".").pop() ?? ""] ?? "application/octet-stream";
+export function storageAvailable() {
+  if (process.env.VERCEL !== "1") return true;
+  return [process.env.R2_ACCOUNT_ID, process.env.R2_ACCESS_KEY_ID, process.env.R2_SECRET_ACCESS_KEY, process.env.R2_BUCKET_NAME].every(Boolean);
+}
 
 type R2Config = { account: string; access: string; secret: string; bucket: string };
 function r2Config(): R2Config | null {
