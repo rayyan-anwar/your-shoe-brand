@@ -864,3 +864,64 @@ html[data-theme="light"] .shop-brand-region{background:rgba(255,255,255,.9);colo
 html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;border-color:rgba(110,87,48,.25)}
 @media(max-width:600px){.shop-brand-group-heading{align-items:flex-start;flex-direction:column}.shop-brand-tile{flex-basis:78vw}}
 @media(prefers-reduced-motion:reduce){.shop-brand-tile,.shop-brand-photo img,.shop-brand-arrow{transition:none!important}.shop-brand-tile:hover{transform:none}}
+
+
+/* VAYRO tile motion removal: tiles never resize, merge, rotate, float, or auto-scroll. */
+.vayro-shop .vayro-tile,
+.vayro-shop .vayro-tile:hover,
+.vayro-shop .vayro-tile:focus-visible,
+.vayro-shop .shop-brand-tile,
+.vayro-shop .shop-brand-tile:hover,
+.vayro-shop .shop-brand-tile:focus-within,
+.vayro-shop .shop-category-tile,
+.vayro-shop .shop-category-tile:hover,
+.vayro-shop .vayro-marketplace-card,
+.vayro-shop .vayro-marketplace-card:hover {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+  scale: none !important;
+  box-shadow: none !important;
+}
+.vayro-shop .vayro-tile *,
+.vayro-shop .vayro-tile:hover *,
+.vayro-shop .shop-brand-tile *,
+.vayro-shop .shop-brand-tile:hover *,
+.vayro-shop .shop-category-tile *,
+.vayro-shop .shop-category-tile:hover * {
+  animation: none !important;
+  transition: none !important;
+}
+.vayro-shop .vayro-tile img,
+.vayro-shop .vayro-tile:hover img,
+.vayro-shop .shop-brand-tile img,
+.vayro-shop .shop-brand-tile:hover img,
+.vayro-shop .shop-category-tile img,
+.vayro-shop .shop-category-tile:hover img {
+  transform: none !important;
+  filter: none !important;
+  scale: none !important;
+}
+.vayro-shop .vayro-tile::before,
+.vayro-shop .vayro-tile::after,
+.vayro-shop .vayro-tile-orbit,
+.vayro-shop .vayro-tile-rotation-status {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+.vayro-shop .shop-brand-carousel {
+  perspective: none !important;
+}
+.vayro-shop .shop-brand-carousel .shop-brand-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)) !important;
+  overflow: visible !important;
+  scroll-snap-type: none !important;
+  transform: none !important;
+}
+@media (max-width: 600px) {
+  .vayro-shop .shop-brand-carousel .shop-brand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
