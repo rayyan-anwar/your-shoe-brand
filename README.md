@@ -2,6 +2,10 @@
 Developer: Rayyan Anwar. Next.js 16 · TypeScript · Prisma 6 (client engine + `@prisma/adapter-pg`) · PostgreSQL · Zod · argon2id.
 VAYRO is planned as a retail + wholesale marketplace where independent footwear businesses can apply to sell. R-Alpha approves every seller, brand and product before publication. The current application is still a single-operator wholesale platform; the marketplace target architecture is documented in `docs/VAYRO-MARKETPLACE-ARCHITECTURE.md`.
 
+## Codebase guide
+
+For a plain-language map of the folders, readable-code conventions, safe change workflow and current marketplace rules, see [docs/CODEBASE-GUIDE.md](docs/CODEBASE-GUIDE.md). The codebase is editable; make focused changes and keep business rules, access checks and tests intact.
+
 ## Run locally
 1. `npm install`, then copy `.env.example` to `.env` and set `DATABASE_URL` and `FIRST_ADMIN_SETUP_TOKEN`.
 2. `npx prisma migrate dev --create-only --name init`, then **append `prisma/sql/post-init.sql` to the generated `migration.sql`** (stock CHECKs, partial unique indexes), then `npx prisma migrate dev`.
