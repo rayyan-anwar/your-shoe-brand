@@ -22,7 +22,7 @@ function BrandWordmark({ children, className = "" }: { children: ReactNode; clas
 // Official product photography already curated in the VAYRO homepage.
 // These are discovery slides, not fabricated marketplace inventory or prices.
 const officialBrandSlides = [
-  { brand:"Skechers", title:"GO RUN 400", image:"https://images.skechers.com/image%3Bwidth%3D1120%2Cformat%3Dauto/54351ID_BLU_HERO_LG?width=800" },
+  { brand:"Skechers", title:"GO RUN 400", image:"https://images.skechers.com/image;width=1120,format=auto/54351ID_BLU_HERO_LG?width=800" },
   { brand:"PUMA", title:"Suede Classic", image:"https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_600%2Ch_600/global/399781/15/sv01/fnd/IND/fmt/png/Suede-Classic-Sneakers" },
   { brand:"adidas", title:"Samba OG", image:"https://assets.adidas.com/images/w_500%2Cf_auto%2Cq_auto/4c70105150234ac4b948a8bf01187e0c_9366/Samba_OG_Shoes_Black_B75807_01_standard.jpg" },
   { brand:"Converse", title:"Chuck Taylor All Star", image:"https://converse.in/cdn/shop/files/m9160c_a_107x1-web_7a2ad499-86c8-475f-9795-210bfd542e40.jpg?v=1785503368&width=3840" },
