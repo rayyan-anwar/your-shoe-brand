@@ -1,7 +1,5 @@
 const PREFIX = "vayro:catalogue";
 const VERSION_KEY = `${PREFIX}:version`;
-const ttl = 90;
-
 function config() {
   const url = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/$/, "");
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -27,7 +25,7 @@ async function command<T>(args: (string | number)[]): Promise<T | null> {
   }
 }
 async function version() {
-  return (await command<string | number>(["GET", VERSION_KEY]))?.toString() ?? "1";
+  return (await command<string | number>(["GET", VERSION_KEY]))?.toString() ?? "0";
 }
 export async function cached<T>(key: string, seconds: number, load: () => Promise<T>): Promise<T> {
   const v = await version();
