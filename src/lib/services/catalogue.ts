@@ -8,6 +8,7 @@ import { D, s2 } from "../money";
 import type { SessionUser } from "../auth/session";
 import type { categorySchema, productPatchSchema, productSchema, sellerProductSchema, stockSchema, tierSchema } from "../validation";
 import { audit, safeRevalidate } from "./common";
+import { cached, invalidateCatalogueCache } from "../cache/redis";
 
 export const listQuery = z.object({
   q: z.string().trim().max(80).optional(), category: z.string().max(80).optional(), size: z.string().max(10).optional(), color: z.string().max(40).optional(),
@@ -39,17 +40,21 @@ const card = { id: true, slug: true, name: true, sku: true, brand: true, srp: tr
 
 /** Public retail listing: exposes the seller-entered SRP, never private wholesale tiers or stock counts. */
 export async function publicProducts(p: Q) {
-  const w = where(p);
-  const [total, rows] = await db.$transaction([db.product.count({ where: w }), db.product.findMany({ where: w, select: card, orderBy: p.sort === "name" ? { name: "asc" } : p.sort === "price-asc" ? { srp: "asc" } : p.sort === "price-desc" ? { srp: "desc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize })]);
-  return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, srp: r.srp?.toString() ?? null, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
+  return cached(`products:${JSON.stringify(p)}`, 60, async () => {
+    const w = where(p);
+    const [total, rows] = await db.$transaction([db.product.count({ where: w }), db.product.findMany({ where: w, select: card, orderBy: p.sort === "name" ? { name: "asc" } : p.sort === "price-asc" ? { srp: "asc" } : p.sort === "price-desc" ? { srp: "desc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize })]);
+    return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, srp: r.srp?.toString() ?? null, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
+  });
 }
 export async function publicProduct(slug: string) {
+  return cached(`product:${slug}`, 180, async () => {
   const r = await db.product.findFirst({ where: { slug, status: "PUBLISHED", AND: [approvedSellerOrFirstParty] }, include: { category: { select: { name: true, slug: true } }, seller: { select: { code: true, displayName: true, status: true } }, images: { orderBy: { sortOrder: "asc" } }, variants: { include: { size: true, color: true } } } });
   if (!r) throw new HttpError(404, "Product not found.", "NOT_FOUND");
   const { variants, tiers: _t, ...rest } = r as typeof r & { tiers?: unknown };
   return { id: rest.id, slug: rest.slug, sku: rest.sku, name: rest.name, description: rest.description, brand: rest.brand, srp: rest.srp?.toString() ?? null, material: rest.material, soleMaterial: rest.soleMaterial, productType: rest.productType, countryOfOrigin: rest.countryOfOrigin, moq: rest.moq, packQty: rest.packQty, dispatchDays: rest.dispatchDays, specs: rest.specs, seoTitle: rest.seoTitle, seoDescription: rest.seoDescription, category: rest.category, seller: rest.seller?.status === "APPROVED" ? { code: rest.seller.code, displayName: rest.seller.displayName } : null, images: rest.images.map(({ url, alt, width, height, baseKey, widths }) => ({ url, alt, width, height, baseKey, widths })),
     sizes: [...new Map(variants.map((v) => [v.size.label, v.size.sortOrder])).entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]), colors: [...new Set(variants.map((v) => v.color.name))],
-    availability: variants.map((v) => ({ size: v.size.label, color: v.color.name, inStock: v.onHand - v.reserved > 0 })) };
+    availability: variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size.label, color: v.color.name, available: Math.max(v.onHand - v.reserved, 0), inStock: v.onHand - v.reserved > 0 })) };
+  });
 }
 export const categories = () => db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, slug: true, name: true, parentId: true, description: true } });
 
@@ -86,7 +91,7 @@ export async function createProduct(actorId: string, i: z.infer<typeof productSc
     if (tiers.length) await tx.priceTier.createMany({ data: tiers.map((t) => ({ productId: p.id, groupId: null, ...t })) });
     await audit(tx, actorId, "product.create", "product", p.id, { sku: i.sku });
     return { id: p.id, slug: p.slug };
-  }).then((r) => { safeRevalidate("/products", "/sitemap.xml"); return r; });
+  }).then(async (r) => { await invalidateCatalogueCache(); safeRevalidate("/products", "/sitemap.xml"); return r; });
 }
 export async function updateProduct(actorId: string, id: string, patch: z.infer<typeof productPatchSchema>) {
   return db.$transaction(async (tx) => {
@@ -94,7 +99,7 @@ export async function updateProduct(actorId: string, id: string, patch: z.infer<
     const p = await tx.product.update({ where: { id }, data: { ...patch, ...(patch.status === "PUBLISHED" ? { publishedAt: new Date() } : {}) } }); // slug and SKU never change here
     await audit(tx, actorId, "product.update", "product", id, patch);
     return { id: p.id, slug: p.slug, status: p.status };
-  }).then((r) => { safeRevalidate("/products", `/products/${r.slug}`, "/sitemap.xml"); return r; });
+  }).then(async (r) => { await invalidateCatalogueCache(); safeRevalidate("/products", `/products/${r.slug}`, "/sitemap.xml"); return r; });
 }
 export async function setTiers(actorId: string, productId: string, groupId: string | null, tiers: z.infer<typeof tierSchema>[]) {
   const m = validateTierSet(tiers); if (m) throw new HttpError(422, m, "BAD_TIERS");
