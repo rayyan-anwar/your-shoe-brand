@@ -41,7 +41,7 @@ export default function SiteHeader() {
       <div className="shop-header-sub">
         <span className="shop-delivery"><b>⌖</b><span><small>Marketplace by R-Alpha</small><strong>Shop footwear across brands</strong></span></span>
         <nav aria-label="Main navigation">
-          <Link href="/products">Shop all</Link><Link href="/finder">Shoe finder</Link><Link href="/custom-orders">Custom orders</Link><Link href="/become-a-distributor">Sell on VAYRO</Link><Link href="/contact">Help</Link>
+          <Link href="/products">Shop all</Link><Link href="/finder">Shoe finder</Link><Link href="/stores">Seller directory</Link><Link href="/custom-orders">Custom orders</Link><Link href="/become-a-distributor">Sell on VAYRO</Link><Link href="/contact">Help</Link>
         </nav>
       </div>
     </header>

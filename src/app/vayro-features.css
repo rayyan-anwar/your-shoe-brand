@@ -1,0 +1,35 @@
+/* VAYRO shopping experience additions. Keeps the brand discovery tiles untouched. */
+.vayro-assist-card,.vayro-trust-card,.vayro-store-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(1rem,2.5vw,1.5rem);color:var(--ink)}
+.vayro-assist-card{margin:1.25rem 0;display:grid;gap:.9rem}
+.vayro-assist-card h2,.vayro-trust-card h2,.vayro-store-card h2{font:500 clamp(1.25rem,2vw,1.65rem)/1.15 var(--font-display);margin:.35rem 0}
+.vayro-assist-card p,.vayro-trust-card p,.vayro-store-card p{color:var(--muted);margin:0;line-height:1.65}
+.vayro-assist-eyebrow{color:var(--accent);font-size:.68rem;font-weight:800;letter-spacing:.14em}
+.vayro-price-watch-form,.vayro-size-form{display:grid;gap:.5rem;max-width:520px}
+.vayro-price-watch-form label,.vayro-size-form label{font-size:.8rem;font-weight:700}
+.vayro-price-watch-row{display:flex;gap:.6rem;flex-wrap:wrap}
+.vayro-price-watch-row input{flex:1;min-width:150px}
+.vayro-price-watch-row button{min-height:44px;padding:.65rem 1rem;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--surface);font-weight:700}
+.vayro-price-watch-row button:disabled{opacity:.5}
+.vayro-assist-card small{font-size:.72rem;color:var(--muted)}
+.vayro-assist-note,.vayro-assist-alert{padding:.7rem .85rem;border-radius:10px;background:var(--surface-2);font-size:.86rem}
+.vayro-assist-alert{border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.vayro-text-button{border:0;background:none;color:var(--accent);text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;margin-left:.5rem}
+.vayro-trust-page,.vayro-stores-page,.vayro-storefront-page{max-width:1240px}
+.vayro-trust-page>h1,.vayro-stores-page>h1,.vayro-storefront-page>h1{max-width:14ch;font-size:clamp(2.5rem,6vw,4.8rem);margin:.6rem 0 1rem}
+.vayro-trust-grid,.vayro-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:2rem 0}
+.vayro-trust-card>span{font-size:.7rem;letter-spacing:.15em;color:var(--accent);font-weight:800}
+.vayro-trust-card h2{margin:.8rem 0 .5rem}
+.vayro-trust-caveat{margin:1.5rem 0;padding:1.3rem;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 14px 14px 0}
+.vayro-trust-caveat p{color:var(--muted);max-width:75ch}
+.vayro-store-card{display:flex;flex-direction:column;gap:.65rem;min-height:190px}
+.vayro-store-card a{margin-top:auto;color:var(--accent);font-weight:750;text-decoration:none}
+.vayro-storefront-meta{display:flex;flex-wrap:wrap;gap:1rem;margin:1.25rem 0;padding:1rem;border-block:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.vayro-storefront-meta strong{color:var(--ok)}
+.vayro-storefront-page .catalogue-product-grid{margin-top:1.5rem}
+.vayro-catalogue .catalogue-seller-link{display:inline-flex;margin:.5rem .85rem 0;font-size:.72rem;font-weight:700;color:var(--accent);text-decoration:none}
+.vayro-product-seller{margin:1rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.vayro-product-seller a{color:var(--accent);font-weight:750}
+@media(max-width:650px){.vayro-trust-grid,.vayro-store-grid{grid-template-columns:1fr}.vayro-price-watch-row{align-items:stretch}.vayro-price-watch-row button{width:100%}}
+
+.vayro-finder-form{display:grid;gap:1rem}.vayro-finder-form>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vayro-finder-form>label{font-weight:700}
+@media(min-width:850px){.vayro-finder-form>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

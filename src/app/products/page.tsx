@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <div className="catalogue-product-meta"><span>{i.brand || "VAYRO MARKETPLACE"}</span><span>{i.category.name}</span></div>
         <h2><Link href={`/products/${i.slug}`}>{i.name}</Link></h2>
         <div className="catalogue-product-price">{money(i.srp) ?? <span>Price on request</span>}</div>
-        <p className="catalogue-product-foot">SKU {i.sku} · Minimum order {i.moq} pair{i.moq === 1 ? "" : "s"}</p>
+        <p className="catalogue-product-foot">SKU {i.sku} · Minimum order {i.moq} pair{i.moq === 1 ? "" : "s"}</p>{i.seller && <Link className="catalogue-seller-link" href={`/stores/${encodeURIComponent(i.seller.code)}`}>Seller: {i.seller.displayName} ↗</Link>}
       </li>))}</ul>}
       <p className="mute">{r.total} product{r.total === 1 ? "" : "s"}</p>
       <CatalogueCompare products={r.items.map(({ id, slug, name, sku, brand, material, productType, moq, category, inStock }) => ({ id, slug, name, sku, brand, material, productType, moq, category, inStock }))}/>

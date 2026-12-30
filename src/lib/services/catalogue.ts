@@ -35,7 +35,7 @@ const where = (p: Q): Prisma.ProductWhereInput => ({
   ...(p.priceMin !== undefined || p.priceMax !== undefined ? { srp: { ...(p.priceMin !== undefined ? { gte: p.priceMin } : {}), ...(p.priceMax !== undefined ? { lte: p.priceMax } : {}) } } : {}),
   ...(p.size || p.color || p.inStock ? { variants: { some: { ...(p.size ? { size: { label: p.size } } : {}), ...(p.color ? { color: { name: p.color } } : {}), ...(p.inStock ? { onHand: { gt: 0 } } : {}) } } } : {}),
 });
-const card = { id: true, slug: true, name: true, sku: true, brand: true, srp: true, material: true, productType: true, moq: true, category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } }, variants: { select: { onHand: true, reserved: true } } } satisfies Prisma.ProductSelect;
+const card = { id: true, slug: true, name: true, sku: true, brand: true, srp: true, material: true, productType: true, moq: true, category: { select: { name: true, slug: true } }, seller: { select: { code: true, displayName: true, status: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } }, variants: { select: { onHand: true, reserved: true } } } satisfies Prisma.ProductSelect;
 
 /** Public retail listing: exposes the seller-entered SRP, never private wholesale tiers or stock counts. */
 export async function publicProducts(p: Q) {
@@ -44,10 +44,10 @@ export async function publicProducts(p: Q) {
   return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, srp: r.srp?.toString() ?? null, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
 }
 export async function publicProduct(slug: string) {
-  const r = await db.product.findFirst({ where: { slug, status: "PUBLISHED", AND: [approvedSellerOrFirstParty] }, include: { category: { select: { name: true, slug: true } }, images: { orderBy: { sortOrder: "asc" } }, variants: { include: { size: true, color: true } } } });
+  const r = await db.product.findFirst({ where: { slug, status: "PUBLISHED", AND: [approvedSellerOrFirstParty] }, include: { category: { select: { name: true, slug: true } }, seller: { select: { code: true, displayName: true, status: true } }, images: { orderBy: { sortOrder: "asc" } }, variants: { include: { size: true, color: true } } } });
   if (!r) throw new HttpError(404, "Product not found.", "NOT_FOUND");
   const { variants, tiers: _t, ...rest } = r as typeof r & { tiers?: unknown };
-  return { id: rest.id, slug: rest.slug, sku: rest.sku, name: rest.name, description: rest.description, brand: rest.brand, srp: rest.srp?.toString() ?? null, material: rest.material, soleMaterial: rest.soleMaterial, productType: rest.productType, countryOfOrigin: rest.countryOfOrigin, moq: rest.moq, packQty: rest.packQty, dispatchDays: rest.dispatchDays, specs: rest.specs, seoTitle: rest.seoTitle, seoDescription: rest.seoDescription, category: rest.category, images: rest.images.map(({ url, alt, width, height, baseKey, widths }) => ({ url, alt, width, height, baseKey, widths })),
+  return { id: rest.id, slug: rest.slug, sku: rest.sku, name: rest.name, description: rest.description, brand: rest.brand, srp: rest.srp?.toString() ?? null, material: rest.material, soleMaterial: rest.soleMaterial, productType: rest.productType, countryOfOrigin: rest.countryOfOrigin, moq: rest.moq, packQty: rest.packQty, dispatchDays: rest.dispatchDays, specs: rest.specs, seoTitle: rest.seoTitle, seoDescription: rest.seoDescription, category: rest.category, seller: rest.seller?.status === "APPROVED" ? { code: rest.seller.code, displayName: rest.seller.displayName } : null, images: rest.images.map(({ url, alt, width, height, baseKey, widths }) => ({ url, alt, width, height, baseKey, widths })),
     sizes: [...new Map(variants.map((v) => [v.size.label, v.size.sortOrder])).entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]), colors: [...new Set(variants.map((v) => v.color.name))],
     availability: variants.map((v) => ({ size: v.size.label, color: v.color.name, inStock: v.onHand - v.reserved > 0 })) };
 }
