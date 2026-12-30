@@ -276,7 +276,6 @@ export default async function Home() {
 
   return (
     <main className="vayro-shop">
-      <h1 className="sr-only">Shop footwear at VAYRO</h1>
       <div className="shop-promo vayro-promo-brand"><span className="vayro-promo-wordmark">VAYRO</span><span>FOOTWEAR, SELECTED WITH PURPOSE.</span><Link href="/become-a-distributor">Partner with VAYRO ↗</Link></div>
       <nav className="shop-categories" aria-label="Shop categories">
         {quickLinks.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
