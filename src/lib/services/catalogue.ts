@@ -79,14 +79,11 @@ async function createVariantsBatch(
 ) {
   const sizeLabels = [...new Set(variants.map((v) => v.size))];
   const colorNames = [...new Set(variants.map((v) => v.color))];
-  await Promise.all([
-    tx.size.createMany({ data: sizeLabels.map((label) => ({ label, sortOrder: Number(label) || 0 })), skipDuplicates: true }),
-    tx.color.createMany({ data: colorNames.map((name) => ({ name })), skipDuplicates: true }),
-  ]);
-  const [sizes, colors] = await Promise.all([
-    tx.size.findMany({ where: { label: { in: sizeLabels } }, select: { id: true, label: true } }),
-    tx.color.findMany({ where: { name: { in: colorNames } }, select: { id: true, name: true } }),
-  ]);
+  // Interactive Prisma transactions use one PostgreSQL client; keep queries sequential.
+  await tx.size.createMany({ data: sizeLabels.map((label) => ({ label, sortOrder: Number(label) || 0 })), skipDuplicates: true });
+  await tx.color.createMany({ data: colorNames.map((name) => ({ name })), skipDuplicates: true });
+  const sizes = await tx.size.findMany({ where: { label: { in: sizeLabels } }, select: { id: true, label: true } });
+  const colors = await tx.color.findMany({ where: { name: { in: colorNames } }, select: { id: true, name: true } });
   const sizeIds = new Map(sizes.map((s) => [s.label, s.id]));
   const colorIds = new Map(colors.map((v) => [v.name, v.id]));
   const rows = variants.map((v) => ({
