@@ -207,10 +207,15 @@
   position: relative;
   isolation: isolate;
 }
+.vayro-shop .shop-hero-copy,
+.vayro-shop .shop-hero-visual {
+  position: relative;
+  z-index: 1;
+}
 .vayro-shop .shop-hero::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   width: min(72vw, 760px);
   height: min(72vw, 760px);
