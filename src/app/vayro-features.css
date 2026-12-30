@@ -30,3 +30,6 @@
 .vayro-product-seller{margin:1rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
 .vayro-product-seller a{color:var(--accent);font-weight:750}
 @media(max-width:650px){.vayro-trust-grid,.vayro-store-grid{grid-template-columns:1fr}.vayro-price-watch-row{align-items:stretch}.vayro-price-watch-row button{width:100%}}
+
+.vayro-finder-form{display:grid;gap:1rem}.vayro-finder-form>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vayro-finder-form>label{font-weight:700}
+@media(min-width:850px){.vayro-finder-form>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
