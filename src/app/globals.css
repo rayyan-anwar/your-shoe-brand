@@ -927,39 +927,45 @@ html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;borde
 }
 
 
-/* VAYRO theme reveal: the new palette expands from the actual header toggle. */
+/* VAYRO theme reveal: a deliberately gentle, full-page wave from the header switch. */
 :root {
   --theme-origin-x: calc(100vw - 7rem);
   --theme-origin-y: 2rem;
   --theme-origin-radius: 180vmax;
 }
 ::view-transition-group(root) {
-  animation-duration: 2900ms;
-  animation-timing-function: cubic-bezier(.22,.68,.18,1);
+  animation-duration: 3800ms;
+  animation-timing-function: cubic-bezier(.42, 0, .22, 1);
+}
+::view-transition-image-pair(root) {
+  isolation: isolate;
 }
 ::view-transition-old(root) {
-  animation: vayro-theme-old 2900ms cubic-bezier(.22,.68,.18,1) both;
+  animation: vayro-theme-old 3800ms cubic-bezier(.42, 0, .22, 1) both;
 }
 ::view-transition-new(root) {
   z-index: 2;
-  animation: vayro-theme-reveal 2900ms cubic-bezier(.22,.68,.18,1) both;
+  will-change: clip-path;
+  animation: vayro-theme-reveal 3800ms cubic-bezier(.42, 0, .22, 1) both;
 }
 @keyframes vayro-theme-reveal {
-  from { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); }
-  to { clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y)); }
+  0% { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); }
+  72% { clip-path: circle(calc(var(--theme-origin-radius) * .82) at var(--theme-origin-x) var(--theme-origin-y)); }
+  100% { clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y)); }
 }
 @keyframes vayro-theme-old {
-  to { opacity: .94; }
+  0%, 78% { opacity: 1; }
+  100% { opacity: .985; }
 }
-/* Fallback for browsers without View Transitions: surfaces and typography ease together. */
+/* Fallback browsers interpolate the complete colour system without moving or resizing tiles. */
 html.theme-colour-flow,
 html.theme-colour-flow body,
 html.theme-colour-flow body *,
 html.theme-colour-flow body *::before,
 html.theme-colour-flow body *::after {
   transition-property: background-color, background, color, border-color, box-shadow, fill, stroke !important;
-  transition-duration: 2900ms !important;
-  transition-timing-function: cubic-bezier(.22,.68,.18,1) !important;
+  transition-duration: 3800ms !important;
+  transition-timing-function: cubic-bezier(.42, 0, .22, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(root),
