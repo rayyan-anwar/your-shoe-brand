@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 
 export default function SizeFitAssistant({ sizes }: { sizes: string[] }) {
   const [length, setLength] = useState("");
   const [result, setResult] = useState<{ estimate: number; available: string | null } | null>(null);
   const numericSizes = useMemo(() => sizes.map((size) => ({ size, number: Number(size) })).filter((item) => Number.isFinite(item.number) && item.size.trim() !== ""), [sizes]);
 
-  function calculate(event: React.FormEvent<HTMLFormElement>) {
+  function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cm = Number(length);
     if (!Number.isFinite(cm) || cm < 18 || cm > 33) return;
