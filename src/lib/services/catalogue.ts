@@ -56,7 +56,7 @@ export async function publicProduct(slug: string) {
     availability: variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size.label, color: v.color.name, available: Math.max(v.onHand - v.reserved, 0), inStock: v.onHand - v.reserved > 0 })) };
   });
 }
-export const categories = () => db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, slug: true, name: true, parentId: true, description: true } });
+export const categories = () => cached("categories", 300, () => db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, slug: true, name: true, parentId: true, description: true } }));
 
 const effective = (user: SessionUser, tiers: { groupId: string | null; minQty: number; maxQty: number | null; unitPrice: Prisma.Decimal }[]) =>
   tiersForGroup(tiers.map((t) => ({ groupId: t.groupId, minQty: t.minQty, maxQty: t.maxQty, unitPrice: t.unitPrice.toString() })), user.distributor?.pricingGroupId ?? null)
@@ -72,7 +72,7 @@ export async function wholesaleProducts(user: SessionUser, p: Q) {
 // ---------- admin ----------
 export async function createCategory(actorId: string, i: z.infer<typeof categorySchema>) {
   const c = await db.category.create({ data: { name: i.name, slug: slugify(i.slug ?? i.name), description: i.description, parentId: i.parentId, seoTitle: i.seoTitle, seoDescription: i.seoDescription } });
-  await audit(db, actorId, "category.create", "category", c.id); return c;
+  await audit(db, actorId, "category.create", "category", c.id); await invalidateCatalogueCache(); return c;
 }
 export async function createProduct(actorId: string, i: z.infer<typeof productSchema>) {
   const keys = i.variants.map((v) => `${v.size.toLowerCase()}|${v.color.toLowerCase()}`);
@@ -111,7 +111,7 @@ export async function setTiers(actorId: string, productId: string, groupId: stri
   });
 }
 export async function adjustStock(actorId: string, variantId: string, i: z.infer<typeof stockSchema>) {
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     const n = await tx.$executeRaw`UPDATE "ProductVariant" SET "onHand" = "onHand" + ${i.delta} WHERE "id" = ${variantId} AND "onHand" + ${i.delta} >= "reserved"`;
     if (n !== 1) throw new HttpError(409, "Stock cannot drop below the quantity already reserved for orders (or the variant does not exist).", "STOCK_CONFLICT");
     await tx.inventoryMovement.create({ data: { variantId, delta: i.delta, reason: i.reason, actorId, note: i.note } });
@@ -119,6 +119,8 @@ export async function adjustStock(actorId: string, variantId: string, i: z.infer
     const v = await tx.productVariant.findUniqueOrThrow({ where: { id: variantId }, select: { onHand: true, reserved: true } });
     return { onHand: v.onHand, reserved: v.reserved };
   });
+  await invalidateCatalogueCache();
+  return result;
 }
 export const adminProducts = (q: string | undefined, page: number) => db.product.findMany({ where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}, include: { category: { select: { name: true } }, seller: { select: { code: true, displayName: true, status: true } }, variants: { select: { id: true, sku: true, onHand: true, reserved: true } }, tiers: true }, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25 });
 
