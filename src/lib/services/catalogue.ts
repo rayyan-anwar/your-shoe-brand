@@ -69,6 +69,44 @@ export async function wholesaleProducts(user: SessionUser, p: Q) {
   return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, tiers, ...r }) => ({ ...r, image: images[0] ?? null, tiers: effective(user, tiers), variants: variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size.label, color: v.color.name, available: Math.max(v.onHand - v.reserved, 0) })) })) };
 }
 
+async function createVariantsBatch(
+  tx: Prisma.TransactionClient,
+  productId: string,
+  variants: { size: string; color: string; onHand: number }[],
+  skuPrefix: string,
+  actorId: string,
+  note: string,
+) {
+  const sizeLabels = [...new Set(variants.map((v) => v.size))];
+  const colorNames = [...new Set(variants.map((v) => v.color))];
+  await Promise.all([
+    tx.size.createMany({ data: sizeLabels.map((label) => ({ label, sortOrder: Number(label) || 0 })), skipDuplicates: true }),
+    tx.color.createMany({ data: colorNames.map((name) => ({ name })), skipDuplicates: true }),
+  ]);
+  const [sizes, colors] = await Promise.all([
+    tx.size.findMany({ where: { label: { in: sizeLabels } }, select: { id: true, label: true } }),
+    tx.color.findMany({ where: { name: { in: colorNames } }, select: { id: true, name: true } }),
+  ]);
+  const sizeIds = new Map(sizes.map((s) => [s.label, s.id]));
+  const colorIds = new Map(colors.map((v) => [v.name, v.id]));
+  const rows = variants.map((v) => ({
+    productId,
+    sizeId: sizeIds.get(v.size)!,
+    colorId: colorIds.get(v.color)!,
+    sku: `${skuPrefix}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\\s/g, ""),
+    onHand: v.onHand,
+  }));
+  await tx.productVariant.createMany({ data: rows });
+  const inserted = await tx.productVariant.findMany({
+    where: { productId, sku: { in: rows.map((v) => v.sku) } },
+    select: { id: true, onHand: true },
+  });
+  const movements = inserted.filter((v) => v.onHand > 0).map((v) => ({
+    variantId: v.id, delta: v.onHand, reason: "RECEIPT" as const, actorId, note,
+  }));
+  if (movements.length) await tx.inventoryMovement.createMany({ data: movements });
+}
+
 // ---------- admin ----------
 export async function createCategory(actorId: string, i: z.infer<typeof categorySchema>) {
   const c = await db.category.create({ data: { name: i.name, slug: slugify(i.slug ?? i.name), description: i.description, parentId: i.parentId, seoTitle: i.seoTitle, seoDescription: i.seoDescription } });
@@ -82,12 +120,7 @@ export async function createProduct(actorId: string, i: z.infer<typeof productSc
   return db.$transaction(async (tx) => {
     const { variants, tiers, ...base } = i;
     const p = await tx.product.create({ data: { ...base, slug: slugify(`${i.name} ${i.sku}`), gstRate: i.gstRate, specs: i.specs, publishedAt: i.status === "PUBLISHED" ? new Date() : null } });
-    for (const v of variants) {
-      const size = await tx.size.upsert({ where: { label: v.size }, create: { label: v.size, sortOrder: Number(v.size) || 0 }, update: {} });
-      const color = await tx.color.upsert({ where: { name: v.color }, create: { name: v.color }, update: {} });
-      const pv = await tx.productVariant.create({ data: { productId: p.id, sizeId: size.id, colorId: color.id, sku: `${i.sku}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\s/g, ""), onHand: v.onHand } });
-      if (v.onHand > 0) await tx.inventoryMovement.create({ data: { variantId: pv.id, delta: v.onHand, reason: "RECEIPT", actorId, note: "Opening stock" } });
-    }
+    await createVariantsBatch(tx, p.id, variants, i.sku, actorId, "Opening stock");
     if (tiers.length) await tx.priceTier.createMany({ data: tiers.map((t) => ({ productId: p.id, groupId: null, ...t })) });
     await audit(tx, actorId, "product.create", "product", p.id, { sku: i.sku });
     return { id: p.id, slug: p.slug };
@@ -144,12 +177,7 @@ export async function createSellerProduct(user: SessionUser, i: z.infer<typeof s
   return db.$transaction(async (tx) => {
     const { variants, tiers, ...base } = i;
     const p = await tx.product.create({ data: { ...base, slug: slugify(`${i.name} ${i.sku}`), sellerId: seller.id, status: "DRAFT", publishedAt: null } });
-    for (const v of variants) {
-      const size = await tx.size.upsert({ where: { label: v.size }, create: { label: v.size, sortOrder: Number(v.size) || 0 }, update: {} });
-      const color = await tx.color.upsert({ where: { name: v.color }, create: { name: v.color }, update: {} });
-      const pv = await tx.productVariant.create({ data: { productId: p.id, sizeId: size.id, colorId: color.id, sku: `${i.sku}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\s/g, ""), onHand: v.onHand } });
-      if (v.onHand > 0) await tx.inventoryMovement.create({ data: { variantId: pv.id, delta: v.onHand, reason: "RECEIPT", actorId: user.id, note: "Seller-submitted opening stock; pending R-Alpha review" } });
-    }
+    await createVariantsBatch(tx, p.id, variants, i.sku, user.id, "Seller-submitted opening stock; pending R-Alpha review");
     if (tiers.length) await tx.priceTier.createMany({ data: tiers.map((t) => ({ productId: p.id, groupId: null, ...t })) });
     await audit(tx, user.id, "seller.product_submitted", "product", p.id, { sellerId: seller.id, sellerCode: seller.code });
     return { id: p.id, slug: p.slug, status: p.status };
