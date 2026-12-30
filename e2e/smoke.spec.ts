@@ -29,5 +29,5 @@ test("analytics asks first and loads nothing before consent", async ({ page }) =
 test("reduced motion keeps content visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("region", { name: "VAYRO featured footwear tiles" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "VAYRO footwear discovery" })).toBeVisible();
 });
