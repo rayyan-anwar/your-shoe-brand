@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const seller = await db.seller.findFirst({ where: { code: (await params).code, status: "APPROVED" }, select: { displayName: true } });
-  return pageMeta({ title: seller ? `${seller.displayName} Storefront` : "Seller storefront", description: "Published footwear listings from an approved VAYRO marketplace seller.", path: "/stores" });
+  return pageMeta({ title: seller ? `${seller.displayName} Storefront` : "Seller storefront", description: "Published footwear listings from an approved VAYRO marketplace seller.", path: `/stores/${(await params).code}` });
 }
 
 export default async function StorefrontPage({ params }: { params: Promise<{ code: string }> }) {
