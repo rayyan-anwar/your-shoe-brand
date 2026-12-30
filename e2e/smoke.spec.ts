@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-test("home page shows the rotating footwear tiles and working catalogue navigation", async ({ page }) => {
+test("home page shows the static footwear discovery and working catalogue navigation", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Shop footwear at VAYRO");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find your next pair.");
   await expect(page.getByRole("navigation", { name: "Shop categories" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "VAYRO featured footwear tiles" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "VAYRO footwear discovery" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Browse complete catalogue/ })).toBeVisible();
   const tiles = page.locator(".vayro-tile");
   if (await tiles.count()) {
@@ -29,5 +29,5 @@ test("analytics asks first and loads nothing before consent", async ({ page }) =
 test("reduced motion keeps content visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("region", { name: "VAYRO featured footwear tiles" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "VAYRO footwear discovery" })).toBeVisible();
 });

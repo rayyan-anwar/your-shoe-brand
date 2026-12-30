@@ -42,7 +42,12 @@ const card = { id: true, slug: true, name: true, sku: true, brand: true, srp: tr
 export async function publicProducts(p: Q) {
   return cached(`products:${JSON.stringify(p)}`, 60, async () => {
     const w = where(p);
-    const [total, rows] = await db.$transaction([db.product.count({ where: w }), db.product.findMany({ where: w, select: card, orderBy: p.sort === "name" ? { name: "asc" } : p.sort === "price-asc" ? { srp: "asc" } : p.sort === "price-desc" ? { srp: "desc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize })]);
+    // These are independent read-only queries. Let the pool schedule them separately
+    // instead of binding concurrent statements to one transaction client.
+    const [total, rows] = await Promise.all([
+      db.product.count({ where: w }),
+      db.product.findMany({ where: w, select: card, orderBy: p.sort === "name" ? { name: "asc" } : p.sort === "price-asc" ? { srp: "asc" } : p.sort === "price-desc" ? { srp: "desc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize }),
+    ]);
     return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, ...r }) => ({ ...r, srp: r.srp?.toString() ?? null, image: images[0] ?? null, inStock: variants.some((v) => v.onHand - v.reserved > 0) })) };
   });
 }
@@ -65,7 +70,11 @@ const wholesaleSelect = { ...card, variants: { select: { id: true, sku: true, on
 /** Wholesale view (callers must hold wholesale:view). Prices are the caller's own group tiers with their discount applied. */
 export async function wholesaleProducts(user: SessionUser, p: Q) {
   const w = where(p);
-  const [total, rows] = await db.$transaction([db.product.count({ where: w }), db.product.findMany({ where: w, select: wholesaleSelect, orderBy: p.sort === "name" ? { name: "asc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize })]);
+  // Read-only count and list can use separate pooled connections safely.
+  const [total, rows] = await Promise.all([
+    db.product.count({ where: w }),
+    db.product.findMany({ where: w, select: wholesaleSelect, orderBy: p.sort === "name" ? { name: "asc" } : { createdAt: "desc" }, skip: (p.page - 1) * p.pageSize, take: p.pageSize }),
+  ]);
   return { page: p.page, pageSize: p.pageSize, total, items: rows.map(({ images, variants, tiers, ...r }) => ({ ...r, image: images[0] ?? null, tiers: effective(user, tiers), variants: variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size.label, color: v.color.name, available: Math.max(v.onHand - v.reserved, 0) })) })) };
 }
 
@@ -79,14 +88,11 @@ async function createVariantsBatch(
 ) {
   const sizeLabels = [...new Set(variants.map((v) => v.size))];
   const colorNames = [...new Set(variants.map((v) => v.color))];
-  await Promise.all([
-    tx.size.createMany({ data: sizeLabels.map((label) => ({ label, sortOrder: Number(label) || 0 })), skipDuplicates: true }),
-    tx.color.createMany({ data: colorNames.map((name) => ({ name })), skipDuplicates: true }),
-  ]);
-  const [sizes, colors] = await Promise.all([
-    tx.size.findMany({ where: { label: { in: sizeLabels } }, select: { id: true, label: true } }),
-    tx.color.findMany({ where: { name: { in: colorNames } }, select: { id: true, name: true } }),
-  ]);
+  // Interactive Prisma transactions use one PostgreSQL client; keep queries sequential.
+  await tx.size.createMany({ data: sizeLabels.map((label) => ({ label, sortOrder: Number(label) || 0 })), skipDuplicates: true });
+  await tx.color.createMany({ data: colorNames.map((name) => ({ name })), skipDuplicates: true });
+  const sizes = await tx.size.findMany({ where: { label: { in: sizeLabels } }, select: { id: true, label: true } });
+  const colors = await tx.color.findMany({ where: { name: { in: colorNames } }, select: { id: true, name: true } });
   const sizeIds = new Map(sizes.map((s) => [s.label, s.id]));
   const colorIds = new Map(colors.map((v) => [v.name, v.id]));
   const rows = variants.map((v) => ({

@@ -75,7 +75,9 @@ export async function computeOrder(tx: Tx, user: SessionUser, src: OrderSource, 
     if (c.minOrder && D(priced.subtotal).lt(c.minOrder.toString())) throw new HttpError(422, `This coupon needs an order of at least ₹${s2(c.minOrder.toString())}.`, "COUPON_MIN");
     coupon = { id: c.id, discount: couponDiscount(c.type, c.value.toString(), priced.subtotal) };
   }
-  const [business, shipping] = await Promise.all([requireBusiness(tx), getSetting(tx, "shipping")]);
+  // Transaction-scoped queries share one PostgreSQL client and must not overlap.
+  const business = await requireBusiness(tx);
+  const shipping = await getSetting(tx, "shipping");
   const buyerState = placeOfSupply(i.gstin ?? user.distributor?.gstin, i.shippingAddress.state);
   const totals = assembleTotals({ lines: priced.lines.map((l) => ({ lineTotal: l.lineTotal, gstRate: l.gstRate })), couponDiscount: coupon?.discount ?? "0", shipping, sellerState: business.stateCode, buyerState });
   return { priced, totals, coupon, buyerState };
