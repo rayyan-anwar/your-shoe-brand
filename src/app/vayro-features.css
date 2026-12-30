@@ -33,3 +33,8 @@
 
 .vayro-finder-form{display:grid;gap:1rem}.vayro-finder-form>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vayro-finder-form>label{font-weight:700}
 @media(min-width:850px){.vayro-finder-form>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Catalogue performance controls */
+.catalogue-pagination{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;margin:1.5rem 0 2rem}
+.catalogue-pagination>span{font-size:.9rem;color:var(--text-muted,var(--muted,#777));font-variant-numeric:tabular-nums}

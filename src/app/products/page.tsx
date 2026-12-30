@@ -6,6 +6,7 @@ import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import Track from "@/components/Track";
 import CatalogueCompare from "@/components/CatalogueCompare";
+import DebouncedSearchInput from "@/components/DebouncedSearchInput";
 import { pageMeta } from "@/lib/seo";
 import { categories, listQuery, publicProducts } from "@/lib/services/catalogue";
 
@@ -37,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <form method="get" className="catalogue-filter catalogue-search-shell" role="search">
         <div className="catalogue-search-row">
           <label className="sr-only" htmlFor="q">Search shoes, brands or SKU</label>
-          <input id="q" name="q" type="search" placeholder="Search shoes, brands or SKU" defaultValue={q.q ?? ""}/>
+          <DebouncedSearchInput defaultValue={q.q ?? ""}/>
           <button className="catalogue-search-submit" type="submit" aria-label="Search products">Search</button>
           <details className="catalogue-filter-drawer" open={filtered(sp) && !q.q ? true : undefined}>
             <summary aria-label="Open product filters">Filters <span aria-hidden="true">⌄</span></summary>
@@ -66,6 +67,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <div className="catalogue-product-price">{money(i.srp) ?? <span>Price on request</span>}</div>
         <p className="catalogue-product-foot">SKU {i.sku} · Minimum order {i.moq} pair{i.moq === 1 ? "" : "s"}</p>{i.seller && <Link className="catalogue-seller-link" href={`/stores/${encodeURIComponent(i.seller.code)}`}>Seller: {i.seller.displayName} ↗</Link>}
       </li>))}</ul>}
+      {r.total > q.pageSize && <nav className="catalogue-pagination" aria-label="Catalogue pages">
+        {q.page > 1 && <Link className="btn btn-ghost" href={(() => { const params = new URLSearchParams(sp); params.set("page", String(q.page - 1)); return `/products?${params.toString()}`; })()}>Previous</Link>}
+        <span>Page {q.page} of {Math.ceil(r.total / q.pageSize)}</span>
+        {q.page * q.pageSize < r.total && <Link className="btn" href={(() => { const params = new URLSearchParams(sp); params.set("page", String(q.page + 1)); return `/products?${params.toString()}`; })()}>Next</Link>}
+      </nav>}
       <p className="mute">{r.total} product{r.total === 1 ? "" : "s"}</p>
       <CatalogueCompare products={r.items.map(({ id, slug, name, sku, brand, material, productType, moq, category, inStock }) => ({ id, slug, name, sku, brand, material, productType, moq, category, inStock }))}/>
       {q.q ? <Track event="search" params={{ search_term: q.q }}/> : <Track event="view_item_list" params={{ item_list_id: "all", items: r.items.map((i) => ({ item_id: i.sku, item_name: i.name })) }}/>}
