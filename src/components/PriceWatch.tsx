@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type WatchMap = Record<string, number>;
 const KEY = "vayro-price-watch-v1";
@@ -24,7 +24,7 @@ export default function PriceWatch({ slug, currentPrice }: { slug: string; curre
     setReady(true);
   }, [slug, currentPrice]);
 
-  function save(event: React.FormEvent<HTMLFormElement>) {
+  function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(target);
     if (!Number.isFinite(value) || value <= 0) return;
