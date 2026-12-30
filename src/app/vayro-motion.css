@@ -200,3 +200,47 @@
     height: 168px !important;
   }
 }
+
+
+/* VAYRO ambient hero glow: visual depth lives behind the content, never on tiles. */
+.vayro-shop .shop-hero {
+  position: relative;
+  isolation: isolate;
+}
+.vayro-shop .shop-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: min(72vw, 760px);
+  height: min(72vw, 760px);
+  left: 38%;
+  top: 48%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 42%, rgba(209,180,119,.18), transparent 42%),
+    radial-gradient(circle at 68% 58%, rgba(83,111,145,.12), transparent 48%);
+  filter: blur(34px);
+  opacity: .78;
+  transform: translate3d(-50%, -50%, 0);
+  animation: vayro-ambient-drift 18s ease-in-out infinite alternate;
+}
+@keyframes vayro-ambient-drift {
+  from { transform: translate3d(-54%, -48%, 0) scale(.94); opacity: .58; }
+  to { transform: translate3d(-44%, -54%, 0) scale(1.06); opacity: .9; }
+}
+@media (max-width: 760px) {
+  .vayro-shop .shop-hero::before {
+    left: 50%;
+    top: 58%;
+    width: 115vw;
+    height: 115vw;
+    filter: blur(28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vayro-shop .shop-hero::before {
+    animation: none !important;
+    transform: translate3d(-50%, -50%, 0);
+  }
+}
