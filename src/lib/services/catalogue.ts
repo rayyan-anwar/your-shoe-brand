@@ -93,7 +93,7 @@ async function createVariantsBatch(
     productId,
     sizeId: sizeIds.get(v.size)!,
     colorId: colorIds.get(v.color)!,
-    sku: `${skuPrefix}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\\s/g, ""),
+    sku: `${skuPrefix}-${v.size}-${v.color.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase()}`.replace(/\s/g, ""),
     onHand: v.onHand,
   }));
   await tx.productVariant.createMany({ data: rows });
