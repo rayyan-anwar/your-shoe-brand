@@ -9,14 +9,17 @@ test("home page shows the static footwear discovery and working catalogue naviga
   if (await tiles.count()) {
     await expect(tiles.first()).toBeVisible();
     await tiles.first().click();
-    await expect(page).toHaveURL(/\/products\//);
+    await expect(page).toHaveURL(/\\/products\\//);
   } else {
     await page.getByRole("link", { name: /Browse complete catalogue/ }).click();
-    await expect(page).toHaveURL(/\/products/);
+    await expect(page).toHaveURL(/\\/products/);
   }
 });
-test("signed-out visitors are sent to sign in for private areas", async ({ page }) => {
-  await page.goto("/admin"); await expect(page).toHaveURL(/\/login\?next=%2Fadmin/); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
+test("signed-out visitors are sent to the updated customer sign-in page for private areas", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\\/login\\?next=%2Fadmin/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back.");
+  await expect(page.getByRole("link", { name: "Seller sign in" })).toBeVisible();
 });
 test("contact form shows server validation messages", async ({ page }) => {
   await page.goto("/contact"); await page.getByRole("button", { name: "Send enquiry" }).click(); await expect(page.getByRole("alert").first()).toBeVisible();
