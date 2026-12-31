@@ -356,3 +356,25 @@
  .vayro-brand-empty .actions { align-items:stretch; }
  .vayro-brand-empty .actions .btn { width:100%; }
 }
+
+/* Account experiences: clear customer vs seller entry, no generic template cards. */
+.vayro-auth-page{display:grid;place-items:center;min-height:64vh;padding:clamp(2rem,7vw,5.5rem) 1rem}
+.vayro-auth-panel{width:min(100%,560px);padding:clamp(1.35rem,4vw,2.8rem);border:1px solid var(--line-strong);background:var(--surface);box-shadow:0 22px 70px rgba(0,0,0,.08)}
+.vayro-auth-panel h1{margin:.45rem 0 1rem;color:var(--ink);font:500 clamp(2.35rem,6vw,4rem)/.98 var(--font-display);letter-spacing:-.055em}
+.vayro-auth-panel>.lead{margin-bottom:1.7rem;color:var(--muted);line-height:1.7}
+.vayro-auth-panel form{display:grid;gap:1rem}
+.vayro-auth-panel label{color:var(--ink);font-size:.78rem;font-weight:700}
+.vayro-auth-panel input{width:100%;min-height:48px;padding:.75rem .85rem;border:1px solid var(--line-strong);border-radius:2px;background:var(--surface-2);color:var(--ink)}
+.vayro-auth-panel button[type=submit]{min-height:50px;border:1px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--surface);font-weight:750;letter-spacing:.025em}
+.vayro-auth-panel .mute{margin-top:1.2rem;color:var(--muted);font-size:.82rem;line-height:1.6}
+.vayro-auth-panel a{color:var(--accent);font-weight:700;text-decoration-thickness:1px;text-underline-offset:3px}
+.vayro-auth-switch{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;line-height:1.7}
+.vayro-seller-shell{align-items:start}
+.vayro-seller-side{position:sticky;top:1rem;display:flex;flex-direction:column;gap:.35rem}
+.vayro-seller-side-brand{display:grid;gap:.35rem;padding:.6rem .7rem 1.2rem;margin-bottom:.6rem;border-bottom:1px solid var(--line)}
+.vayro-seller-side-brand strong{color:var(--ink);font:500 1.35rem/1.15 var(--font-display)}
+.vayro-seller-side-brand small{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}
+.vayro-seller-side>a{padding:.72rem .75rem;border-radius:2px;color:var(--muted);font-size:.84rem;text-decoration:none}
+.vayro-seller-side>a:hover{background:var(--surface-2);color:var(--ink)}
+.vayro-seller-content{min-width:0}
+@media(max-width:720px){.vayro-auth-panel{box-shadow:none}.vayro-seller-shell{display:block}.vayro-seller-side{position:static;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:1.25rem;padding:.65rem;gap:.35rem}.vayro-seller-side-brand{width:100%;padding:.35rem .4rem .75rem}.vayro-seller-side>a{padding:.55rem .6rem;font-size:.75rem}.vayro-seller-content{width:100%}}
