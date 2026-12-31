@@ -105,3 +105,9 @@ export const officialBrandProductPages: Record<string, string> = {
   "adidas": "https://www.adidas.co.in/samba-og-shoes/B75807.html",
   "Converse": "https://converse.in/products/chuck-taylor-all-star-m9160c-black"
 };
+
+
+// Stable internal VAYRO brand page route.
+export function brandSlug(value: string): string {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
