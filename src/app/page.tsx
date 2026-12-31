@@ -363,7 +363,6 @@ export default async function Home() {
             <article className="shop-brand-tile" key={brand.brand}>
               <a href={officialBrandProductPages[brand.brand] ?? officialBrandStores[brand.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(brand.brand + " official store")} target="_blank" rel="noopener noreferrer" className="shop-brand-photo" aria-label={"Open " + brand.brand + " official store"}>
                 <BrandProductImage src={brand.image} alt={brand.brand + " " + brand.title + " shoe product photograph"} />
-                <span className="shop-brand-photo-source">BRAND DISCOVERY</span>
               </a>
               <div className="shop-brand-meta">
                 <span className="shop-brand-logo" aria-hidden="true">{brand.brand.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span>
