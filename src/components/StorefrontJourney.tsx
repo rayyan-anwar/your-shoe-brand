@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import ProductPicture, { type Pic } from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
+import BrandProductImage from "@/components/BrandProductImage";
 
 type Shoe = {
   brand: string;
@@ -21,7 +22,7 @@ function BrandWordmark({ children, className = "" }: { children: ReactNode; clas
 
 // Official product photography already curated in the VAYRO homepage.
 // These are discovery slides, not fabricated marketplace inventory or prices.
-const officialBrandSlides = [
+export const officialBrandSlides = [
   { brand:"Skechers", title:"GO RUN 400", image:"https://images.skechers.com/image;width=1120,format=auto/54351ID_BLU_HERO_LG?width=800" },
   { brand:"PUMA", title:"Suede Classic", image:"https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_600%2Ch_600/global/399781/15/sv01/fnd/IND/fmt/png/Suede-Classic-Sneakers" },
   { brand:"adidas", title:"Samba OG", image:"https://assets.adidas.com/images/w_500%2Cf_auto%2Cq_auto/4c70105150234ac4b948a8bf01187e0c_9366/Samba_OG_Shoes_Black_B75807_01_standard.jpg" },
@@ -87,7 +88,7 @@ export default function StorefrontJourney({ items }: Props) {
         <Link href={item.href} className={`vayro-tile ${tileClasses[slot]}`} key={item.href + "-" + slot} aria-label={`View ${item.title} by ${item.brand}`}>
           <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
             {item.image ? <ProductPicture img={item.image} sizes="(min-width: 900px) 45vw, 90vw" priority={slot === 0} /> :
-              item.photo ? <img src={item.photo} alt={item.brand + " " + item.title + " official product photo"} loading={slot === 0 ? "eager" : "lazy"} /> :
+              item.photo ? <BrandProductImage src={item.photo} alt={item.brand + " " + item.title + " product photo"} /> :
               <ShoePlaceholder label={item.title + " product image"} />}
           </div>
           <div className={`vayro-tile-brand-lockup ${slot === 0 ? "vayro-lockup-vayro" : ""}`}>
