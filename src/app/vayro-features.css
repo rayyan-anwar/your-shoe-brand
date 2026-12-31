@@ -38,3 +38,166 @@
 /* Catalogue performance controls */
 .catalogue-pagination{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;margin:1.5rem 0 2rem}
 .catalogue-pagination>span{font-size:.9rem;color:var(--text-muted,var(--muted,#777));font-variant-numeric:tabular-nums}
+
+
+/* VAYRO footwear image-position reset.
+   Overrides legacy per-tile transforms and inconsistent crop rules.
+   Product photography is centered, fully visible and contained in its own frame. */
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo {
+  position:absolute!important;
+  inset:13% 7% 23%!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image picture,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo picture,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image>img,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo>img {
+  display:grid!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  place-items:center!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image img,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo img {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  padding:0!important;
+  object-fit:contain!important;
+  object-position:50% 50%!important;
+  transform:none!important;
+  scale:1!important;
+  filter:drop-shadow(0 12px 14px rgba(0,0,0,.2))!important;
+  mix-blend-mode:normal!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image img {
+  padding:1.5%!important;
+}
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-brand-lockup,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-card-copy,
+.vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-caption {
+  z-index:6!important;
+}
+.vayro-shop .shop-brand-photo {
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  aspect-ratio:1.2/1!important;
+  padding:0!important;
+}
+.vayro-shop .shop-brand-photo picture,
+.vayro-shop .shop-brand-photo>img {
+  display:grid!important;
+  width:100%!important;
+  height:100%!important;
+  place-items:center!important;
+}
+.vayro-shop .shop-brand-photo img {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  padding:.7rem!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:none!important;
+  scale:1!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+.vayro-shop .shop-category-image {
+  inset:8% 7% 23%!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+}
+.vayro-shop .shop-category-image picture,
+.vayro-shop .shop-category-image img {
+  display:grid!important;
+  width:100%!important;
+  height:100%!important;
+  place-items:center!important;
+}
+.vayro-shop .shop-category-image img {
+  object-fit:contain!important;
+  object-position:center!important;
+  padding:.4rem!important;
+  transform:none!important;
+  scale:1!important;
+}
+.vayro-shop .catalogue-product-photo {
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  aspect-ratio:1/1!important;
+  padding:.5rem!important;
+}
+.vayro-shop .catalogue-product-photo picture,
+.vayro-shop .catalogue-product-photo picture img,
+.vayro-shop .catalogue-product-photo>img {
+  display:grid!important;
+  width:100%!important;
+  height:100%!important;
+  place-items:center!important;
+}
+.vayro-shop .catalogue-product-photo img {
+  object-fit:contain!important;
+  object-position:center!important;
+  padding:.45rem!important;
+  transform:none!important;
+  scale:1!important;
+}
+.vayro-shop .product-preview-stage {
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+}
+.vayro-shop .product-preview-stage picture,
+.vayro-shop .product-preview-stage picture img {
+  display:grid!important;
+  width:100%!important;
+  height:100%!important;
+  place-items:center!important;
+}
+.vayro-shop .product-preview-stage img,
+.vayro-shop .preview-thumb img,
+.vayro-shop .preview-lightbox-image img {
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:none!important;
+  scale:1!important;
+}
+.vayro-shop .preview-thumb {
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+}
+.vayro-shop .preview-thumb picture {
+  display:grid!important;
+  width:100%!important;
+  height:100%!important;
+  place-items:center!important;
+}
+@media(max-width:700px) {
+  .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-feature-image,
+  .vayro-shop .shop-hero-visual.vayro-tile-board .vayro-tile-photo {
+    inset:14% 6% 24%!important;
+  }
+  .vayro-shop .shop-brand-photo { aspect-ratio:1/1!important; }
+  .vayro-shop .shop-brand-photo img { padding:.45rem!important; }
+  .vayro-shop .catalogue-product-photo { padding:.25rem!important; }
+}
