@@ -974,6 +974,25 @@ html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;borde
   0%, 78% { opacity: 1; }
   100% { opacity: .985; }
 }
+/* Mobile/older-browser fallback: a visible gold wave starts at the measured toggle position. */
+html.theme-colour-flow::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--theme-origin-x) var(--theme-origin-y), rgba(211,180,119,.12), transparent 68%);
+  clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y));
+  filter: drop-shadow(0 0 12px rgba(211,180,119,.72));
+  animation: vayro-fallback-wave 3800ms cubic-bezier(.42, 0, .22, 1) both;
+}
+@keyframes vayro-fallback-wave {
+  0% { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); opacity: .2; }
+  12% { clip-path: circle(calc(var(--theme-origin-radius) * .12) at var(--theme-origin-x) var(--theme-origin-y)); opacity: 1; }
+  58% { clip-path: circle(calc(var(--theme-origin-radius) * .68) at var(--theme-origin-x) var(--theme-origin-y)); opacity: .9; }
+  88% { clip-path: circle(calc(var(--theme-origin-radius) * .96) at var(--theme-origin-x) var(--theme-origin-y)); opacity: .55; }
+  100% { clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y)); opacity: 0; }
+}
 /* Fallback browsers interpolate the complete colour system without moving or resizing tiles. */
 html.theme-colour-flow,
 html.theme-colour-flow body,
