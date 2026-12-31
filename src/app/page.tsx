@@ -6,7 +6,8 @@ import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
-import StorefrontJourney, { officialBrandSlides } from "@/components/StorefrontJourney";
+import StorefrontJourney from "@/components/StorefrontJourney";
+import { officialBrandSlides } from "@/lib/brand-slides";
 import BrandCarousel from "@/components/BrandCarousel";
 import BrandProductImage from "@/components/BrandProductImage";
 
