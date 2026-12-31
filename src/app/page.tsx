@@ -6,7 +6,9 @@ import { listQuery, publicProducts } from "@/lib/services/catalogue";
 import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
-import StorefrontJourney from "@/components/StorefrontJourney";
+import StorefrontJourney, { officialBrandSlides } from "@/components/StorefrontJourney";
+import BrandCarousel from "@/components/BrandCarousel";
+import BrandProductImage from "@/components/BrandProductImage";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta({ title: "VAYRO | Shop Footwear", absoluteTitle: true, description: "Shop footwear from VAYRO and approved brands. Discover everyday shoes, sneakers, formal footwear and wholesale collections.", path: "/" });
@@ -344,6 +346,33 @@ export default async function Home() {
         <div className="shop-category-grid">
           {categoryNames.slice(0, 8).map((cat, i) => { const categoryImage = categoryProducts.find((item) => item.categorySlug === cat.slug)?.image; return <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><div className="shop-category-image">{categoryImage ? <ProductPicture img={categoryImage} sizes="(min-width: 900px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={cat.name + " footwear illustration"}/>}</div><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>; })}
         </div>
+      </section>
+
+      <section className="shop-section shop-brand-directory" aria-label="Footwear brand discovery">
+        <div className="shop-section-heading">
+          <div>
+            <span className="shop-kicker">BRAND DISCOVERY</span>
+            <h2>Explore footwear <em>brands</em></h2>
+            <p>Discover 43 footwear labels. Brand photos are for discovery; listings, prices and stock are shown only after seller approval.</p>
+          </div>
+          <span className="catalogue-count">43 brands</span>
+        </div>
+        <BrandCarousel label="43 footwear brands">
+          {officialBrandSlides.map((brand) => (
+            <article className="shop-brand-tile" key={brand.brand}>
+              <Link href={"/products?brand=" + encodeURIComponent(brand.brand)} className="shop-brand-photo" aria-label={"Explore " + brand.brand + " footwear"}>
+                <BrandProductImage src={brand.image} alt={brand.brand + " " + brand.title + " shoe product photograph"} />
+                <span className="shop-brand-photo-source">BRAND DISCOVERY</span>
+              </Link>
+              <div className="shop-brand-meta">
+                <span className="shop-brand-logo" aria-hidden="true">{brand.brand.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span>
+                <strong className="shop-brand-name">{brand.brand}</strong>
+                <span className="shop-brand-arrow" aria-hidden="true">↗</span>
+              </div>
+              <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.brand)}>Explore collection</Link>
+            </article>
+          ))}
+        </BrandCarousel>
       </section>
 
       <section className="shop-wholesale">
