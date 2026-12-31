@@ -7,7 +7,7 @@ import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
 import StorefrontJourney from "@/components/StorefrontJourney";
-import { officialBrandSlides } from "@/lib/brand-slides";
+import { officialBrandSlides, officialBrandStores } from "@/lib/brand-slides";
 import BrandCarousel from "@/components/BrandCarousel";
 import BrandProductImage from "@/components/BrandProductImage";
 
@@ -361,16 +361,15 @@ export default async function Home() {
         <BrandCarousel label="43 footwear brands">
           {officialBrandSlides.map((brand) => (
             <article className="shop-brand-tile" key={brand.brand}>
-              <Link href={"/products?brand=" + encodeURIComponent(brand.brand)} className="shop-brand-photo" aria-label={"Explore " + brand.brand + " footwear"}>
+              <a href={officialBrandStores[brand.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(brand.brand + " official store")} target="_blank" rel="noopener noreferrer" className="shop-brand-photo" aria-label={"Open " + brand.brand + " official store"}>
                 <BrandProductImage src={brand.image} alt={brand.brand + " " + brand.title + " shoe product photograph"} />
                 <span className="shop-brand-photo-source">BRAND DISCOVERY</span>
-              </Link>
+              </a>
               <div className="shop-brand-meta">
                 <span className="shop-brand-logo" aria-hidden="true">{brand.brand.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span>
                 <strong className="shop-brand-name">{brand.brand}</strong>
                 <span className="shop-brand-arrow" aria-hidden="true">↗</span>
               </div>
-              <Link className="shop-brand-market-link" href={"/products?brand=" + encodeURIComponent(brand.brand)}>Explore collection</Link>
             </article>
           ))}
         </BrandCarousel>
