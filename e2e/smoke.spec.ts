@@ -22,7 +22,7 @@ test("signed-out visitors are sent to the updated customer sign-in page for priv
   await page.goto("/admin");
   await expect.poll(() => page.url()).toContain("/login?next=%2Fadmin");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back.");
-  await expect(page.getByRole("link", { name: "Seller sign in" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Seller" })).toBeVisible();
 });
 
 test("contact form shows server validation messages", async ({ page }) => {
