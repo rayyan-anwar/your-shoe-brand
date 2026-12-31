@@ -927,39 +927,81 @@ html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;borde
 }
 
 
-/* VAYRO theme reveal: the new palette expands from the actual header toggle. */
+/* VAYRO theme wave: the new palette bursts from inside the theme button and travels outward. */
 :root {
   --theme-origin-x: calc(100vw - 7rem);
   --theme-origin-y: 2rem;
   --theme-origin-radius: 180vmax;
 }
 ::view-transition-group(root) {
-  animation-duration: 2900ms;
-  animation-timing-function: cubic-bezier(.22,.68,.18,1);
+  animation-duration: 3800ms;
+  animation-timing-function: cubic-bezier(.42, 0, .22, 1);
+}
+::view-transition-image-pair(root) {
+  isolation: isolate;
 }
 ::view-transition-old(root) {
-  animation: vayro-theme-old 2900ms cubic-bezier(.22,.68,.18,1) both;
+  animation: vayro-theme-old 3800ms cubic-bezier(.42, 0, .22, 1) both;
 }
 ::view-transition-new(root) {
   z-index: 2;
-  animation: vayro-theme-reveal 2900ms cubic-bezier(.22,.68,.18,1) both;
+  will-change: clip-path, filter;
+  animation: vayro-theme-wave 3800ms cubic-bezier(.42, 0, .22, 1) both;
 }
-@keyframes vayro-theme-reveal {
-  from { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); }
-  to { clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y)); }
+@keyframes vayro-theme-wave {
+  0% {
+    clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 0 rgba(211,180,119,0));
+  }
+  12% {
+    clip-path: circle(calc(var(--theme-origin-radius) * .12) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 7px rgba(211,180,119,.9)) drop-shadow(0 0 18px rgba(211,180,119,.55));
+  }
+  58% {
+    clip-path: circle(calc(var(--theme-origin-radius) * .68) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 10px rgba(211,180,119,.72)) drop-shadow(0 0 26px rgba(211,180,119,.32));
+  }
+  88% {
+    clip-path: circle(calc(var(--theme-origin-radius) * .96) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 5px rgba(211,180,119,.28));
+  }
+  100% {
+    clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 0 rgba(211,180,119,0));
+  }
 }
 @keyframes vayro-theme-old {
-  to { opacity: .94; }
+  0%, 78% { opacity: 1; }
+  100% { opacity: .985; }
 }
-/* Fallback for browsers without View Transitions: surfaces and typography ease together. */
+/* Mobile/older-browser fallback: a visible gold wave starts at the measured toggle position. */
+html.theme-colour-flow::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--theme-origin-x) var(--theme-origin-y), rgba(211,180,119,.12), transparent 68%);
+  clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y));
+  filter: drop-shadow(0 0 12px rgba(211,180,119,.72));
+  animation: vayro-fallback-wave 3800ms cubic-bezier(.42, 0, .22, 1) both;
+}
+@keyframes vayro-fallback-wave {
+  0% { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); opacity: .2; }
+  12% { clip-path: circle(calc(var(--theme-origin-radius) * .12) at var(--theme-origin-x) var(--theme-origin-y)); opacity: 1; }
+  58% { clip-path: circle(calc(var(--theme-origin-radius) * .68) at var(--theme-origin-x) var(--theme-origin-y)); opacity: .9; }
+  88% { clip-path: circle(calc(var(--theme-origin-radius) * .96) at var(--theme-origin-x) var(--theme-origin-y)); opacity: .55; }
+  100% { clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y)); opacity: 0; }
+}
+/* Fallback browsers interpolate the complete colour system without moving or resizing tiles. */
 html.theme-colour-flow,
 html.theme-colour-flow body,
 html.theme-colour-flow body *,
 html.theme-colour-flow body *::before,
 html.theme-colour-flow body *::after {
   transition-property: background-color, background, color, border-color, box-shadow, fill, stroke !important;
-  transition-duration: 2900ms !important;
-  transition-timing-function: cubic-bezier(.22,.68,.18,1) !important;
+  transition-duration: 3800ms !important;
+  transition-timing-function: cubic-bezier(.42, 0, .22, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(root),
