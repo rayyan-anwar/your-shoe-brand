@@ -100,7 +100,7 @@ export const officialBrandStores: Record<string, string> = {
 // Remaining discovery cards route to the brand's official storefront until
 // their exact product pages are verified.
 export const officialBrandProductPages: Record<string, string> = {
-  "Skechers": "https://www.skechers.in/go-run-400/54351ID-BLU.html",
+  "Skechers": "https://www.skechers.in/go-run-400/199025845540.html",
   "PUMA": "https://in.puma.com/in/en/pd/suede-classic-sneakers/399781?swatch=04",
   "adidas": "https://www.adidas.co.in/samba-og-shoes/B75807.html",
   "Converse": "https://converse.in/products/chuck-taylor-all-star-m9160c-black"
