@@ -201,3 +201,82 @@
   .vayro-shop .shop-brand-photo img { padding:.45rem!important; }
   .vayro-shop .catalogue-product-photo { padding:.25rem!important; }
 }
+
+
+/* Consistent hero-card typography and image-first discovery interactions. */
+.vayro-shop .vayro-tile {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-end!important;
+  text-decoration:none!important;
+  text-align:left!important;
+  min-width:0!important;
+}
+.vayro-shop .vayro-tile-brand-lockup {
+  position:absolute!important;
+  inset:auto 1rem auto 1rem!important;
+  top:1rem!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:.55rem!important;
+  min-width:0!important;
+  z-index:7!important;
+}
+.vayro-shop .vayro-tile-brand-lockup .vayro-brand-wordmark {
+  display:block!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  line-height:1.15!important;
+}
+.vayro-shop .vayro-tile-feature-caption,
+.vayro-shop .vayro-tile-card-copy {
+  position:absolute!important;
+  inset:auto 1rem 1rem 1rem!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-end!important;
+  gap:.35rem!important;
+  min-width:0!important;
+  max-width:calc(100% - 2rem)!important;
+  text-align:left!important;
+  z-index:7!important;
+}
+.vayro-shop .vayro-tile-feature-caption strong,
+.vayro-shop .vayro-tile-card-copy strong {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+}
+.vayro-shop .vayro-tile-feature-caption small,
+.vayro-shop .vayro-tile-card-copy small {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  line-height:1.35!important;
+  opacity:.82!important;
+}
+.vayro-shop .shop-brand-tile { display:flex!important; flex-direction:column!important; min-width:0!important; }
+.vayro-shop .shop-brand-meta { display:flex!important; align-items:center!important; gap:.65rem!important; min-height:3.25rem!important; }
+.vayro-shop .shop-brand-name { flex:1 1 auto!important; min-width:0!important; overflow:hidden!important; text-overflow:ellipsis!important; white-space:nowrap!important; }
+.vayro-shop .shop-brand-photo { cursor:pointer!important; }
+.vayro-shop .shop-brand-photo-source { pointer-events:none!important; }
+@media(max-width:700px) {
+  .vayro-shop .vayro-tile-brand-lockup { top:.65rem!important; inset-inline:.7rem!important; }
+  .vayro-shop .vayro-tile-feature-caption,
+  .vayro-shop .vayro-tile-card-copy { inset-inline:.7rem!important; bottom:.7rem!important; max-width:calc(100% - 1.4rem)!important; }
+  .vayro-shop .vayro-tile-feature-caption strong,
+  .vayro-shop .vayro-tile-card-copy strong { font-size:clamp(.75rem,2.7vw,.95rem)!important; }
+  .vayro-shop .vayro-tile-feature-caption small,
+  .vayro-shop .vayro-tile-card-copy small { font-size:clamp(.62rem,2.2vw,.76rem)!important; }
+}
