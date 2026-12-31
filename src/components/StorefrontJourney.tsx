@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import ProductPicture, { type Pic } from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import BrandProductImage from "@/components/BrandProductImage";
-import { officialBrandSlides, officialBrandStores } from "@/lib/brand-slides";
+import { officialBrandSlides, officialBrandStores, officialBrandProductPages } from "@/lib/brand-slides";
 
 type Shoe = {
   brand: string;
@@ -34,8 +34,8 @@ export default function StorefrontJourney({ items }: Props) {
       .filter((item) => !liveBrands.has(item.brand.toLowerCase()))
       .map((item) => ({
         brand: item.brand, title: item.title,
-        href: officialBrandStores[item.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(item.brand + " official store"),
-        destination: officialBrandStores[item.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(item.brand + " official store"),
+        href: officialBrandProductPages[item.brand] ?? officialBrandStores[item.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(item.brand + " official store"),
+        destination: officialBrandProductPages[item.brand] ?? officialBrandStores[item.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(item.brand + " official store"),
         price: null, image: null, photo: item.image, live: false,
       }));
     return [...live, ...discovery];
@@ -75,7 +75,7 @@ export default function StorefrontJourney({ items }: Props) {
                 ? money(item.price) + " · VAYRO checkout"
                 : item.live
                   ? "View product · VAYRO marketplace"
-                  : "Official online store · Live price at source"}
+                  : "Official product page · Price & checkout at source"}
             </small>
           </div>
         </a>
