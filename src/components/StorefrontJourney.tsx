@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import ProductPicture, { type Pic } from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import BrandProductImage from "@/components/BrandProductImage";
-import { officialBrandSlides, officialBrandStores, officialBrandProductPages } from "@/lib/brand-slides";
+import { officialBrandSlides, brandSlug } from "@/lib/brand-slides";
 
 type Shoe = {
   brand: string;
@@ -34,8 +34,8 @@ export default function StorefrontJourney({ items }: Props) {
       .filter((item) => !liveBrands.has(item.brand.toLowerCase()))
       .map((item) => ({
         brand: item.brand, title: item.title,
-        href: officialBrandProductPages[item.brand] ?? officialBrandStores[item.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(item.brand + " official store"),
-        destination: officialBrandProductPages[item.brand] ?? officialBrandStores[item.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(item.brand + " official store"),
+        href: "/brands/" + brandSlug(item.brand),
+        destination: "/brands/" + brandSlug(item.brand),
         price: null, image: null, photo: item.image, live: false,
       }));
     return [...live, ...discovery];
@@ -51,13 +51,12 @@ export default function StorefrontJourney({ items }: Props) {
       {visible.map((item, slot) => item ? (
         <a
           href={item.destination}
-          target={item.live ? undefined : "_blank"}
-          rel={item.live ? undefined : "noopener noreferrer"}
+          
           className={`vayro-tile ${tileClasses[slot]}`}
           key={item.brand + "-" + item.title + "-" + slot}
           aria-label={item.live
             ? `View ${item.title} by ${item.brand} on VAYRO`
-            : `Open ${item.brand} official online store`}
+            : `Explore ${item.brand} footwear on VAYRO`}
         >
           <div className={slot === 0 ? "vayro-tile-feature-image" : "vayro-tile-photo"}>
             {item.image ? <ProductPicture img={item.image} sizes="(min-width: 900px) 45vw, 90vw" priority={slot === 0} /> :
@@ -75,7 +74,7 @@ export default function StorefrontJourney({ items }: Props) {
                 ? money(item.price) + " · VAYRO checkout"
                 : item.live
                   ? "View product · VAYRO marketplace"
-                  : "Official product page · Price & checkout at source"}
+                   : "Explore collection on VAYRO"}
             </small>
           </div>
         </a>
