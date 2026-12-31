@@ -378,3 +378,39 @@
 .vayro-seller-side>a:hover{background:var(--surface-2);color:var(--ink)}
 .vayro-seller-content{min-width:0}
 @media(max-width:720px){.vayro-auth-panel{box-shadow:none}.vayro-seller-shell{display:block}.vayro-seller-side{position:static;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:1.25rem;padding:.65rem;gap:.35rem}.vayro-seller-side-brand{width:100%;padding:.35rem .4rem .75rem}.vayro-seller-side>a{padding:.55rem .6rem;font-size:.75rem}.vayro-seller-content{width:100%}}
+
+
+/* VAYRO account experience: editorial split layout, clear role switching and accessible form states. */
+.vayro-auth-page{max-width:1240px;min-height:calc(100svh - 76px);display:grid;place-items:center;padding:clamp(1.2rem,4vw,3.5rem) clamp(1rem,4vw,2rem)}
+.vayro-auth-layout{width:100%;max-width:1080px;min-height:620px;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,.88fr);border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh-lg)}
+.vayro-auth-story{display:flex;flex-direction:column;justify-content:space-between;min-height:620px;padding:clamp(2rem,5vw,4.25rem);background:var(--surface-2);color:var(--ink);border-right:1px solid var(--line)}
+.vayro-auth-wordmark{align-self:flex-start;color:var(--ink);font-size:1.05rem;font-weight:850;letter-spacing:.24em;text-decoration:none}
+.vayro-auth-wordmark span{font-size:.58em;vertical-align:top;letter-spacing:0;margin-left:2px}
+.vayro-auth-overline{margin:0 0 .8rem;color:var(--accent);font-size:.68rem;font-weight:800;letter-spacing:.17em}
+.vayro-auth-story h1{max-width:10ch;margin:.3rem 0 1.2rem;font:500 clamp(3.2rem,6vw,5.4rem)/.98 var(--font-display);letter-spacing:-.06em}
+.vayro-auth-story>div>p:last-child{max-width:38ch;color:var(--muted);font-size:1rem;line-height:1.8}
+.vayro-auth-story-foot{margin:0;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;letter-spacing:.04em}
+.vayro-auth-panel{align-self:center;width:100%;max-width:560px;margin:auto;padding:clamp(1.5rem,4vw,3.5rem);border:0;background:var(--surface);box-shadow:none;color:var(--ink)}
+.vayro-auth-panel h2{margin:.2rem 0 .55rem;color:var(--ink);font:500 clamp(2.4rem,4vw,3.5rem)/1.02 var(--font-display);letter-spacing:-.05em}
+.vayro-auth-intro{margin:0 0 1.7rem;color:var(--muted);font-size:.93rem}
+.vayro-auth-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;padding:.3rem;margin:0 0 1.5rem;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.vayro-auth-role-switch a,.vayro-auth-role-switch span{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:7px;color:var(--muted);font-size:.84rem;font-weight:700;text-decoration:none}
+.vayro-auth-role-switch .is-active{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+.vayro-login-form{display:grid;gap:1.15rem}
+.vayro-login-field{min-width:0}
+.vayro-login-field label{display:block;margin:0 0 .45rem;color:var(--ink);font-size:.79rem;font-weight:750}
+.vayro-login-field input{width:100%;min-height:52px;padding:.8rem .95rem;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font:500 .92rem var(--font-sans)}
+.vayro-login-field input::placeholder{color:var(--muted);opacity:.75}
+.vayro-login-label-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.vayro-password-toggle{min-height:auto;padding:.1rem .2rem;border:0;background:transparent;color:var(--accent);font-size:.76rem;font-weight:750}
+.vayro-password-toggle::after{display:none}
+.vayro-login-submit{display:flex;width:100%;min-height:54px;align-items:center;justify-content:space-between;padding:0 1.1rem;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:var(--surface);font-size:.88rem;font-weight:750}
+.vayro-login-submit:disabled{opacity:.65}
+.vayro-login-security{margin:0;color:var(--muted);font-size:.72rem;line-height:1.55}
+.vayro-login-security span{margin-right:.35rem;color:var(--accent)}
+.vayro-login-error{margin:0;padding:.7rem .85rem;border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);border-radius:8px;background:color-mix(in srgb,var(--danger) 7%,var(--surface));color:var(--danger);font-size:.8rem}
+.vayro-auth-create{margin:1.5rem 0 0;padding-top:1.1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+.vayro-auth-help{margin:.8rem 0 0;color:var(--muted);font-size:.76rem}
+.vayro-auth-panel a{color:var(--accent);font-weight:750;text-underline-offset:3px}
+@media(max-width:800px){.vayro-auth-layout{grid-template-columns:1fr;max-width:560px;min-height:0}.vayro-auth-story{min-height:0;gap:2.5rem;padding:1.5rem 1.5rem 1.8rem;border-right:0;border-bottom:1px solid var(--line)}.vayro-auth-story h1{font-size:clamp(2.5rem,10vw,4rem)}.vayro-auth-story-foot{display:none}.vayro-auth-panel{padding:1.6rem 1.5rem 2rem}}
+@media(max-width:420px){.vayro-auth-page{padding:.75rem}.vayro-auth-story{padding:1.25rem}.vayro-auth-panel{padding:1.35rem 1.1rem 1.6rem}.vayro-auth-story h1{font-size:2.65rem}}
