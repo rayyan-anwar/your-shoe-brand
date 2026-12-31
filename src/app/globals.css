@@ -927,7 +927,7 @@ html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;borde
 }
 
 
-/* VAYRO theme reveal: a deliberately gentle, full-page wave from the header switch. */
+/* VAYRO theme wave: the new palette bursts from inside the theme button and travels outward. */
 :root {
   --theme-origin-x: calc(100vw - 7rem);
   --theme-origin-y: 2rem;
@@ -945,13 +945,30 @@ html[data-theme="light"] .shop-brand-logo{color:#60491f;background:#f4efe4;borde
 }
 ::view-transition-new(root) {
   z-index: 2;
-  will-change: clip-path;
-  animation: vayro-theme-reveal 3800ms cubic-bezier(.42, 0, .22, 1) both;
+  will-change: clip-path, filter;
+  animation: vayro-theme-wave 3800ms cubic-bezier(.42, 0, .22, 1) both;
 }
-@keyframes vayro-theme-reveal {
-  0% { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); }
-  72% { clip-path: circle(calc(var(--theme-origin-radius) * .82) at var(--theme-origin-x) var(--theme-origin-y)); }
-  100% { clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y)); }
+@keyframes vayro-theme-wave {
+  0% {
+    clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 0 rgba(211,180,119,0));
+  }
+  12% {
+    clip-path: circle(calc(var(--theme-origin-radius) * .12) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 7px rgba(211,180,119,.9)) drop-shadow(0 0 18px rgba(211,180,119,.55));
+  }
+  58% {
+    clip-path: circle(calc(var(--theme-origin-radius) * .68) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 10px rgba(211,180,119,.72)) drop-shadow(0 0 26px rgba(211,180,119,.32));
+  }
+  88% {
+    clip-path: circle(calc(var(--theme-origin-radius) * .96) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 5px rgba(211,180,119,.28));
+  }
+  100% {
+    clip-path: circle(var(--theme-origin-radius) at var(--theme-origin-x) var(--theme-origin-y));
+    filter: drop-shadow(0 0 0 rgba(211,180,119,0));
+  }
 }
 @keyframes vayro-theme-old {
   0%, 78% { opacity: 1; }
