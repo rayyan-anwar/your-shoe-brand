@@ -280,3 +280,38 @@
   .vayro-shop .vayro-tile-feature-caption small,
   .vayro-shop .vayro-tile-card-copy small { font-size:clamp(.62rem,2.2vw,.76rem)!important; }
 }
+
+
+/* VAYRO editorial commerce finish: restrained surfaces, deliberate type and reliable contrast. */
+.vayro-shop .shop-brand-directory { margin-top:clamp(3.5rem,7vw,6.5rem)!important; }
+.vayro-shop .shop-brand-directory .shop-section-heading { align-items:end!important; gap:1.5rem!important; margin-bottom:1.35rem!important; }
+.vayro-shop .shop-brand-directory .shop-section-heading h2 { color:var(--ink)!important; font-size:clamp(2rem,4vw,3.25rem)!important; letter-spacing:-.045em!important; line-height:1.02!important; }
+.vayro-shop .shop-brand-directory .shop-section-heading h2 em { color:var(--accent)!important; font-style:normal!important; }
+.vayro-shop .shop-brand-directory .shop-section-heading p { max-width:54ch!important; color:var(--muted)!important; font-size:.92rem!important; line-height:1.65!important; }
+.vayro-shop .shop-brand-directory .shop-kicker { color:var(--accent)!important; font-size:.66rem!important; font-weight:800!important; letter-spacing:.17em!important; }
+.vayro-shop .shop-brand-directory .catalogue-count { color:var(--muted)!important; border:1px solid var(--line-strong)!important; background:var(--surface)!important; border-radius:3px!important; padding:.45rem .7rem!important; font-size:.72rem!important; letter-spacing:.08em!important; text-transform:uppercase!important; white-space:nowrap!important; }
+.vayro-shop .shop-brand-grid { gap:1px!important; background:var(--line)!important; border:1px solid var(--line)!important; }
+.vayro-shop .shop-brand-tile { background:var(--surface)!important; padding:0 0 .75rem!important; border:0!important; border-radius:0!important; overflow:hidden!important; transition:background-color .22s ease!important; }
+.vayro-shop .shop-brand-photo { background:var(--surface-2)!important; aspect-ratio:1.15/1!important; padding:1rem!important; border:0!important; border-radius:0!important; }
+.vayro-shop .shop-brand-photo img { padding:.55rem!important; transition:filter .22s ease!important; }
+.vayro-shop .shop-brand-meta { padding:.7rem .85rem 0!important; min-height:2.5rem!important; gap:.55rem!important; color:var(--ink)!important; }
+.vayro-shop .shop-brand-logo { display:grid!important; place-items:center!important; flex:0 0 1.8rem!important; width:1.8rem!important; height:1.8rem!important; border:1px solid var(--line-strong)!important; border-radius:50%!important; color:var(--muted)!important; background:transparent!important; font-size:.58rem!important; font-weight:800!important; letter-spacing:.04em!important; }
+.vayro-shop .shop-brand-name { color:var(--ink)!important; font-size:.83rem!important; font-weight:700!important; letter-spacing:-.015em!important; }
+.vayro-shop .shop-brand-arrow { color:var(--accent)!important; font-size:1rem!important; }
+@media(hover:hover) {
+ .vayro-shop .shop-brand-tile:hover { background:var(--surface-2)!important; }
+ .vayro-shop .shop-brand-tile:hover .shop-brand-photo img { filter:contrast(1.035)!important; }
+}
+.vayro-shop .vayro-tile { border:1px solid var(--line-strong)!important; border-radius:4px!important; box-shadow:none!important; color:var(--ink)!important; background:var(--surface)!important; overflow:hidden!important; }
+.vayro-shop .vayro-tile-brand-lockup .vayro-brand-wordmark { color:var(--ink)!important; font-size:.72rem!important; font-weight:800!important; letter-spacing:.14em!important; }
+.vayro-shop .vayro-tile-feature-caption strong,.vayro-shop .vayro-tile-card-copy strong { color:var(--ink)!important; font-family:var(--font-display)!important; font-size:clamp(1rem,1.6vw,1.35rem)!important; font-weight:500!important; letter-spacing:-.025em!important; }
+.vayro-shop .vayro-tile-feature-caption small,.vayro-shop .vayro-tile-card-copy small { color:var(--muted)!important; font-size:.72rem!important; font-weight:550!important; }
+.vayro-shop .shop-brand-photo:focus-visible,.vayro-shop .vayro-tile:focus-visible { outline:2px solid var(--accent)!important; outline-offset:3px!important; }
+@media(max-width:700px) {
+ .vayro-shop .shop-brand-directory .shop-section-heading { align-items:start!important; }
+ .vayro-shop .shop-brand-directory .shop-section-heading p { font-size:.82rem!important; }
+ .vayro-shop .shop-brand-meta { padding:.55rem .55rem 0!important; gap:.4rem!important; }
+ .vayro-shop .shop-brand-name { font-size:.74rem!important; }
+ .vayro-shop .shop-brand-logo { flex-basis:1.55rem!important; width:1.55rem!important; height:1.55rem!important; font-size:.52rem!important; }
+ .vayro-shop .shop-brand-photo { aspect-ratio:1/1!important; padding:.55rem!important; }
+}
