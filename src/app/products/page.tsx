@@ -60,7 +60,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </div>
       </form>
       <div className="catalogue-results-bar"><span>{r.total} matching products</span><span>Prices shown where seller has provided an MRP.</span></div>
-      {r.items.length === 0 ? <div className="shop-empty"><span>NO MATCHES FOUND</span><p>Try changing your seller, brand, size or price filters.</p><Link href="/products">Clear filters ↗</Link></div> : <ul className="catalogue-product-grid">{r.items.map((i, n) => (<li key={i.id} className="catalogue-product-card" data-reveal="" style={stagger(n % 6)}>
+      {r.items.length === 0 ? <div className="shop-empty">
+        <span>{r.total === 0 && !filtered(sp) ? "CATALOGUE COMING ONLINE" : "NO MATCHES FOUND"}</span>
+        <p>{r.total === 0 && !filtered(sp)
+          ? "There are no approved shoe listings yet. Brand discovery is available on the homepage; real products, prices, sizes and stock will appear after sellers submit listings and VAYRO approves them."
+          : q.brand
+            ? "No approved " + q.brand + " products match this search yet. Try another brand or browse all footwear."
+            : "Try changing your seller, brand, size or price filters."}</p>
+        <div className="actions">
+          <Link href="/products">Browse all footwear ↗</Link>
+          <Link href="/">Explore brands ↗</Link>
+          <Link href="/become-a-distributor">List shoes on VAYRO ↗</Link>
+        </div>
+      </div> : <ul className="catalogue-product-grid">{r.items.map((i, n) => (<li key={i.id} className="catalogue-product-card" data-reveal="" style={stagger(n % 6)}>
         <Link href={`/products/${i.slug}`} className="catalogue-product-photo" aria-label={`View ${i.name}`}>{i.image ? <ProductPicture img={i.image} sizes="(min-width: 1100px) 22vw, (min-width: 650px) 33vw, 50vw"/> : <ShoePlaceholder label={i.name + " product image unavailable"}/>}<small>{i.inStock ? "IN STOCK" : "OUT OF STOCK"}</small></Link>
         <div className="catalogue-product-meta"><span>{i.brand || "VAYRO MARKETPLACE"}</span><span>{i.category.name}</span></div>
         <h2><Link href={`/products/${i.slug}`}>{i.name}</Link></h2>
