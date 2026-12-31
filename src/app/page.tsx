@@ -7,7 +7,7 @@ import ProductPicture from "@/components/ProductPicture";
 import ShoePlaceholder from "@/components/ShoePlaceholder";
 import JsonLd from "@/components/JsonLd";
 import StorefrontJourney from "@/components/StorefrontJourney";
-import { officialBrandSlides, officialBrandStores } from "@/lib/brand-slides";
+import { officialBrandSlides, officialBrandStores, officialBrandProductPages } from "@/lib/brand-slides";
 import BrandCarousel from "@/components/BrandCarousel";
 import BrandProductImage from "@/components/BrandProductImage";
 
@@ -361,7 +361,7 @@ export default async function Home() {
         <BrandCarousel label="43 footwear brands">
           {officialBrandSlides.map((brand) => (
             <article className="shop-brand-tile" key={brand.brand}>
-              <a href={officialBrandStores[brand.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(brand.brand + " official store")} target="_blank" rel="noopener noreferrer" className="shop-brand-photo" aria-label={"Open " + brand.brand + " official store"}>
+              <a href={officialBrandProductPages[brand.brand] ?? officialBrandStores[brand.brand] ?? "https://www.google.com/search?q=" + encodeURIComponent(brand.brand + " official store")} target="_blank" rel="noopener noreferrer" className="shop-brand-photo" aria-label={"Open " + brand.brand + " official store"}>
                 <BrandProductImage src={brand.image} alt={brand.brand + " " + brand.title + " shoe product photograph"} />
                 <span className="shop-brand-photo-source">BRAND DISCOVERY</span>
               </a>
