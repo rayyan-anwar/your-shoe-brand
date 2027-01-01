@@ -241,21 +241,21 @@ const quickLinks = [
 ];
 
 export default async function Home() {
-  let cats: { slug: string; name: string }[] = [];
-  let products: Awaited<ReturnType<typeof publicProducts>>["items"] = [];
   let brandProducts: { brand: string | null; name: string; slug: string; srp: string | null; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
-  let categoryProducts: { categorySlug: string; image: { url: string; alt: string; width: number; height: number; baseKey: string; widths: number[] } | null }[] = [];
   let biz = null as Awaited<ReturnType<typeof getSetting<"business">>> | null;
   try {
-    [cats, biz] = await Promise.all([
-      db.category.findMany({ select: { slug: true, name: true }, orderBy: { sortOrder: "asc" }, take: 8 }),
-      getSetting(db, "business"),
-    ]);
-    [products, brandProducts, categoryProducts] = await Promise.all([
-      publicProducts(listQuery.parse({ pageSize: 8, sort: "newest" })).then((r) => r.items),
-      db.product.findMany({ where: { status: "PUBLISHED" }, select: { brand: true, name: true, slug: true, srp: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" } }).then((rows) => rows.map((r) => ({ brand: r.brand, name: r.name, slug: r.slug, srp: r.srp?.toString() ?? null, image: r.images[0] ?? null }))),
-      db.product.findMany({ where: { status: "PUBLISHED", category: { slug: { in: ["sneakers", "casual", "formal", "sports"] } } }, select: { category: { select: { slug: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } } }, orderBy: { createdAt: "desc" }, take: 100 }).then((rows) => rows.map((r) => ({ categorySlug: r.category.slug, image: r.images[0] ?? null }))),
-    ]);
+    biz = await getSetting(db, "business");
+    brandProducts = await db.product.findMany({
+      where: { status: "PUBLISHED" },
+      select: {
+        brand: true, name: true, slug: true, srp: true,
+        images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, width: true, height: true, baseKey: true, widths: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }).then((rows) => rows.map((r) => ({
+      brand: r.brand, name: r.name, slug: r.slug,
+      srp: r.srp?.toString() ?? null, image: r.images[0] ?? null,
+    })));
   } catch { /* Keep shopping discovery usable when catalogue services are unavailable. */ }
 
   const publishedMarketplaceCards = brandProducts.map((item) => ({
