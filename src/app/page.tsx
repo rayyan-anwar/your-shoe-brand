@@ -235,9 +235,9 @@ const officialBrandPhotos: Record<string, { url: string; alt: string; source: st
 const money = (value: string | null) => value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : null;
 
 const quickLinks = [
-  ["All footwear", "/products"], ["Men", "/categories/men"], ["Women", "/categories/women"],
-  ["Sneakers", "/categories/sneakers"], ["Sports", "/categories/sports"], ["Formal", "/categories/formal"],
-  ["Casual", "/categories/casual"], ["Wholesale", "/become-a-distributor"],
+  ["All footwear", "/products"],
+  ["Brands", "#brand-discovery"],
+  ["Wholesale", "/become-a-distributor"],
 ];
 
 export default async function Home() {
@@ -272,15 +272,10 @@ export default async function Home() {
   }));
   const combinedMarketplaceCards = publishedMarketplaceCards;
 
-  const categoryNames = cats.length ? cats : [
-    { slug: "sneakers", name: "Sneakers" }, { slug: "sports", name: "Sports shoes" },
-    { slug: "formal", name: "Formal" }, { slug: "casual", name: "Casual" },
-  ];
-
-  return (
+    return (
     <main className="vayro-shop">
       <div className="shop-promo vayro-promo-brand"><span className="vayro-promo-wordmark">VAYRO</span><span>FOOTWEAR, SELECTED WITH PURPOSE.</span><Link href="/become-a-distributor">Partner with VAYRO ↗</Link></div>
-      <nav className="shop-categories" aria-label="Shop categories">
+      <nav className="shop-categories" aria-label="Shop navigation">
         {quickLinks.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
       </nav>
 
@@ -342,14 +337,7 @@ export default async function Home() {
         <div><b>04</b><span><strong>Seller support</strong><small>One place to grow your business</small></span></div>
       </section>
 
-      <section className="shop-section">
-        <div className="shop-section-heading"><div><span className="shop-kicker">BROWSE THE EDIT</span><h2>Shop by <em>category</em></h2></div><Link href="/products">Browse all footwear ↗</Link></div>
-        <div className="shop-category-grid">
-          {categoryNames.slice(0, 8).map((cat, i) => { const categoryImage = categoryProducts.find((item) => item.categorySlug === cat.slug)?.image; return <Link href={"/categories/" + cat.slug} className={"shop-category-tile tile-" + (i % 4)} key={cat.slug}><span className="tile-number">0{i + 1}</span><div className="shop-category-image">{categoryImage ? <ProductPicture img={categoryImage} sizes="(min-width: 900px) 22vw, (min-width: 600px) 40vw, 80vw"/> : <ShoePlaceholder label={cat.name + " footwear illustration"}/>}</div><strong>{cat.name}</strong><span className="tile-arrow">↗</span></Link>; })}
-        </div>
-      </section>
-
-      <section className="shop-section shop-brand-directory" aria-label="Footwear brand discovery">
+      <section id="brand-discovery" className="shop-section shop-brand-directory" aria-label="Footwear brand discovery">
         <div className="shop-section-heading">
           <div>
             <span className="shop-kicker">BRAND DISCOVERY</span>
