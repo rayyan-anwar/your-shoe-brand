@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 test("home page shows the static footwear discovery and working catalogue navigation", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find your next pair.");
-  await expect(page.getByRole("navigation", { name: "Shop categories" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Shop navigation" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Shop navigation" }).getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Shop by category" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "VAYRO footwear discovery" })).toBeVisible();
   const browse = page.getByRole("link", { name: /Browse complete catalogue/ });
   await expect(browse).toBeVisible();
